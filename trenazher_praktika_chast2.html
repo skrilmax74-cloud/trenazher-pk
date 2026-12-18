@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Рабочая практика (Часть 2)</title>
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 50%, #f0f9ff 100%);
+    --card: #ffffff;
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --primary-soft: #eef2ff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --ok-bg: #ecfdf5;
+    --ok-border: #10b981;
+    --ok-text: #065f46;
+    --err-bg: #fff1f2;
+    --err-border: #f43f5e;
+    --err-text: #9f1239;
+    --hint-bg: #fffbeb;
+    --hint-border: #f59e0b;
+    --hint-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    line-height: 1.5;
+  }
+  .container {
+    width: 100%;
+    max-width: 700px;
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
+    padding: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+  }
+  @media (max-width: 540px) {
+    .container { padding: 22px 18px; border-radius: 20px; }
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    font-weight: 700; font-size: 13px; padding: 6px 14px;
+    border-radius: 999px; margin-bottom: 14px;
+  }
+  h1 { font-size: 25px; font-weight: 800; margin-bottom: 10px; line-height: 1.25; }
+  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+  .name-box {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 20px;
+  }
+  .name-box label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+  .name-input {
+    width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: 1.5px solid #cbd5e1; font-size: 15px; outline: none;
+  }
+  .name-input:focus { border-color: var(--primary); }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 13.5px; font-weight: 600;
+  }
+  .progress-bg { width: 100%; height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #6366f1, #ec4899);
+    width: 0%; transition: width 0.35s ease;
+  }
+  .topic-tag {
+    display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary);
+    background: var(--primary-soft); padding: 4px 10px; border-radius: 8px; margin-bottom: 10px;
+  }
+  .q-text { font-size: 19px; font-weight: 700; margin-bottom: 18px; line-height: 1.38; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .opt-btn {
+    display: flex; align-items: flex-start; gap: 12px; width: 100%;
+    text-align: left; padding: 14px 16px; border: 2px solid var(--border);
+    border-radius: 14px; background: #fff; cursor: pointer; font-size: 15px;
+    color: var(--text); transition: all 0.15s; font-family: inherit; line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #a5b4fc; background: #f8fafc; }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 8px; background: #f1f5f9;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; flex-shrink: 0; color: #475569;
+  }
+  .opt-btn.selected .opt-letter { background: var(--primary); color: #fff; }
+  .opt-btn.correct .opt-letter { background: var(--ok-border); color: #fff; }
+  .opt-btn.wrong .opt-letter { background: var(--err-border); color: #fff; }
+  .feedback {
+    display: none; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;
+  }
+  .feedback.ok { display: block; background: var(--ok-bg); border: 1.5px solid #6ee7b7; color: var(--ok-text); }
+  .feedback.hint { display: block; background: var(--hint-bg); border: 1.5px solid #fcd34d; color: var(--hint-text); }
+  .fb-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+  .fb-text { font-size: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px 20px; border-radius: 14px; border: none;
+    font-size: 15.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(99,102,241,0.3); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+  .btn-save { background: #0ea5e9; color: #fff; margin-bottom: 10px; }
+  .btn-save:hover { background: #0284c7; }
+  .btn-repeat { background: #10b981; color: #fff; margin-top: 10px; box-shadow: 0 4px 14px rgba(16,185,129,0.25); }
+  .btn-repeat:hover { background: #059669; }
+  .btn-secondary { background: #f1f5f9; color: #0f172a; margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .score-circle {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .score-big { font-size: 27px; font-weight: 800; line-height: 1.1; }
+  .score-small { font-size: 12px; opacity: 0.9; }
+  .center { text-align: center; }
+  .summary-box {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 16px; margin: 18px 0;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid #e2e8f0; font-size: 13.5px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .tag-ok { background: #d1fae5; color: #065f46; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .tag-warn { background: #fef3c7; color: #92400e; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; z-index: 99;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Экран 1: Старт -->
+  <div id="start-screen">
+    <div class="badge">📊 Часть 2 • 20 рабочих кейсов</div>
+    <h1>Рабочая практика и ситуации</h1>
+    <p class="subtitle">20 реальных задач из повседневной удалённой работы: таблицы, Google Диск, PDF, почта и созвоны.</p>
+    <div class="name-box">
+      <label for="user-name">Твоё имя (для сохранения результата в файл):</label>
+      <input type="text" id="user-name" class="name-input" placeholder="Например: Аня">
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тренажёр 🚀</button>
+    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- Экран 2: Вопросы -->
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-meta">
+      <span id="step-label" style="color: var(--primary);">Вопрос 1</span>
+      <span id="score-live" style="color: var(--muted);">Верно: 0</span>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="topic-tag" id="topic-tag">Тема</div>
+    <div class="q-text" id="q-text">Текст вопроса</div>
+
+    <div class="options" id="options-list"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-text" id="fb-text"></div>
+    </div>
+
+    <button class="btn btn-primary" id="action-btn" disabled onclick="handleAction()">Ответить</button>
+  </div>
+
+  <!-- Экран 3: Итоги -->
+  <div id="end-screen" class="hidden">
+    <div class="center">
+      <div class="score-circle">
+        <div class="score-big" id="final-score">0/0</div>
+        <div class="score-small">верно</div>
+      </div>
+      <h1 id="end-title">Отличный результат! 🎉</h1>
+      <p class="subtitle" id="end-desc"></p>
+    </div>
+
+    <div class="summary-box" id="summary-list"></div>
+
+    <button class="btn btn-save" onclick="downloadReport()">💾 Сохранить результат (файл)</button>
+    <button class="btn btn-primary" onclick="copyReport()">📋 Скопировать в буфер</button>
+    <button class="btn btn-repeat" onclick="startQuiz()">🔄 Пройти ещё раз</button>
+    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden">Готово!</div>
+
+<script>
+  const questions = [{"t": "Таблицы (Excel / Google)", "q": "Тебе нужно сложить 50 чисел в одном столбце таблицы. Как сделать это быстрее и без ошибок?", "o": ["Использовать формулу =СУММ(...) или кнопку «Автосумма» (Σ)", "Посчитать всё на калькуляторе и вписать число вручную", "Сложить числа в уме и записать в блокнот", "Переписать числа в Word и посчитать там"], "c": 0, "p": "Автосумма считает любой столбец за секунду и сама пересчитает итог, если цифры изменятся.", "h": "В таблицах есть специальная функция со значком греческой буквы Σ."}, {"t": "Таблицы (Excel / Google)", "q": "Ты написала в первой ячейке «Январь» (или дату «01.12.2026») и хочешь быстро заполнить остальные месяцы или даты вниз по столбцу. Что сделать?", "o": ["Потянуть мышкой за маленький квадратик в правом нижнем углу выделенной ячейки", "Печатать каждый месяц вручную в каждую ячейку", "Скопировать слово «Январь» и везде исправлять его руками", "Создать новый лист для каждого месяца"], "c": 0, "p": "Маркер автозаполнения (плюсик в углу ячейки) сам продлевает даты, месяцы и числа.", "h": "Обрати внимание на маленький квадратик в правом нижнем углу рамки ячейки."}, {"t": "Таблицы (Excel / Google)", "q": "В таблице 300 строк, и при прокрутке вниз верхняя строка с названиями столбцов уезжает за экран. Как оставить её на месте?", "o": ["Использовать функцию «Закрепить верхнюю строку» (Вид → Закрепить)", "Уменьшить масштаб экрана до 25%", "Скопировать шапку таблицы через каждые 10 строк", "Распечатать таблицу на бумаге и положить рядом"], "c": 0, "p": "Закрепление области держит шапку таблицы всегда перед глазами при любой прокрутке.", "h": "Эта настройка находится в меню «Вид» и буквально фиксирует верхнюю строку."}, {"t": "Таблицы (Excel / Google)", "q": "Из огромной таблицы клиентов нужно быстро оставить на экране только тех, кто из Москвы. Какой инструмент поможет?", "o": ["Включить «Фильтр» (значок воронки) и выбрать нужный город", "Удалить все остальные строки вручную", "Перекрасить строки с Москвой в жёлтый цвет", "Создать новую пустую таблицу"], "c": 0, "p": "Фильтр в пару кликов скрывает лишние строки, не удаляя их из документа.", "h": "Этот инструмент обозначается значком воронки на панели инструментов."}, {"t": "Таблицы (Excel / Google)", "q": "В ячейке таблицы вместо длинного текста или числа вдруг появились символы «###» или текст обрезался. Что случилось?", "o": ["Столбец слишком узкий — нужно просто раздвинуть его границу пошире", "Файл сломался и данные потеряны", "В компьютере закончилась память", "Нужно перезагрузить роутер"], "c": 0, "p": "Достаточно потянуть за границу между буквами столбцов сверху (или дважды кликнуть по ней).", "h": "Данным просто не хватает ширины колонки, чтобы поместиться целиком."}, {"t": "Google Диск и доступ", "q": "Ты отправляешь коллеге ссылку на файл в Google Диске, но он пишет: «Нет доступа, просит запросить разрешение». Что поправить?", "o": ["В настройках доступа по ссылке выбрать «Все, у кого есть ссылка» (Читатель или Редактор)", "Отправить ту же самую ссылку ещё раз в другое время", "Переименовать файл на английский язык", "Выключить и включить браузер"], "c": 0, "p": "По умолчанию файлы на Google Диске закрыты — нужно открыть доступ для тех, у кого есть ссылка.", "h": "Нажми синюю кнопку «Настройки доступа» в правом верхнем углу документа."}, {"t": "Google Диск и доступ", "q": "Тебе нужно отправить клиенту прайс-лист в Google Таблицах так, чтобы он мог его смотреть, но случайно ничего не удалил и не исправил. Какую роль выбрать?", "o": ["«Читатель» (Просмотр)", "«Редактор»", "«Владелец»", "Удалить таблицу и прислать скриншот"], "c": 0, "p": "Роль «Читатель» защищает таблицу от случайных правок со стороны клиента.", "h": "Выбери роль, которая разрешает только чтение документа."}, {"t": "Работа с текстом (Word)", "q": "В договоре на 15 страниц нужно поменять название компании «ООО Старт» на «ООО Вектор» во всех местах сразу. Как это сделать быстро?", "o": ["Нажать Ctrl + H («Найти и заменить») и нажать «Заменить все»", "Читать весь договор с начала до конца и менять вручную", "Удалить договор и напечатать заново", "Попросить коллег искать по очереди"], "c": 0, "p": "Комбинация Ctrl + H заменяет любое слово по всему документу за одну секунду.", "h": "Вспомни функцию «Найти и заменить» (горячая клавиша Ctrl + H)."}, {"t": "Работа с текстом (Word)", "q": "Ты копируешь абзац с сайта и вставляешь в свой документ, а он вставляется огромным шрифтом и на сером фоне. Как вставить только чистый текст без чужого оформления?", "o": ["Использовать «Вставить только текст» (Ctrl + Shift + V)", "Вставить как обычно и потом 20 минут перекрашивать каждую букву", "Напечатать весь абзац заново вручную", "Сделать скриншот текста и вставить картинкой"], "c": 0, "p": "Ctrl + Shift + V подстраивает вставляемый текст под шрифт твоего документа.", "h": "К обычной вставке (Ctrl + V) добавляется клавиша Shift."}, {"t": "Файлы и PDF", "q": "Ты подготовила счёт или договор в Word и отправляешь его клиенту на подпись. В какой формат лучше сохранить файл перед отправкой, чтобы ничего не «поехало»?", "o": ["Сохранить как PDF («Файл» → «Сохранить как» → PDF)", "Отправить в формате .txt (Блокнот)", "Отправить в формате .exe", "Сфотографировать экран на телефон"], "c": 0, "p": "PDF гарантирует, что клиент увидит документ ровно таким, каким ты его оформила.", "h": "Универсальный формат электронных документов, который открывается везде одинаково."}, {"t": "Электронная почта", "q": "Тебе нужно отправить одно письмо сразу 20 клиентам так, чтобы они не видели адреса почты друг друга. В какое поле вставить их адреса?", "o": ["В поле «Скрытая копия» (СК / BCC)", "В основное поле «Кому»", "В тему письма", "В текст самого письма"], "c": 0, "p": "Скрытая копия (BCC) скрывает список получателей друг от друга — это правило делового этикета.", "h": "Обрати внимание на специальное поле рядом с «Кому» и «Копия»."}, {"t": "Электронная почта", "q": "В почте накопилось много писем, и нужно срочно найти письмо от Ирины со словом «акт», которое приходило примерно месяц назад. Как быстрее всего найти?", "o": ["Ввести в строку поиска сверху почты: Ирина акт", "Листать все страницы «Входящих» вручную вниз", "Открывать каждое письмо подряд с самого начала", "Написать Ирине и попросить прислать заново"], "c": 0, "p": "Поиск в почте мгновенно находит письма и по имени отправителя, и по словам внутри текста.", "h": "В верхней части любой почты есть поисковая строка с лупой."}, {"t": "Мессенджеры и скриншоты", "q": "Коллега просит прислать скриншот таблицы, чтобы разобрать мелкие цифры. Как отправить его в Telegram, чтобы картинка не сжалась и цифры не размылись?", "o": ["Отправить «Без сжатия» (как файл) или вставить из буфера как документ", "Сфотографировать экран на камеру телефона сбоку", "Отправить обычным фото с сильным сжатием", "Переписать цифры голосовым сообщением"], "c": 0, "p": "Отправка без сжатия сохраняет идеальную чёткость даже самого мелкого шрифта.", "h": "В Telegram при отправке картинки можно убрать галочку «Сжать изображение»."}, {"t": "Созвоны и экран", "q": "Во время созвона тебе нужно показать коллегам только окно с таблицей, чтобы они не видели открытые личные вкладки и мессенджер. Что выбрать при запуске демонстрации?", "o": ["Выбрать показ конкретного окна (вкладки браузера или Excel), а не «Весь экран»", "Включить «Весь экран» и быстро закрывать все всплывающие сообщения", "Выключить камеру и микрофон", "Повернуть ноутбук экраном к окну"], "c": 0, "p": "Демонстрация отдельного окна или вкладки защищает твою приватность на созвонах.", "h": "При нажатии «Демонстрация экрана» можно выбрать не весь монитор, а одно конкретное окно."}, {"t": "Браузер и вкладки", "q": "Ты случайно закрыла важную вкладку в браузере, где заполняла длинную форму. Как вернуть её за одну секунду?", "o": ["Нажать Ctrl + Shift + T", "Закрыть браузер полностью и открыть заново", "Перезагрузить компьютер", "Нажать клавишу Delete"], "c": 0, "p": "Ctrl + Shift + T восстанавливает только что закрытую вкладку вместе с её содержимым.", "h": "К комбинации открытия новой вкладки (Ctrl + T) добавляется Shift."}, {"t": "Браузер и закладки", "q": "Каждый рабочий день ты открываешь одни и те же 4 сайта (CRM, почта, таблица отчётов, календарь). Как сделать так, чтобы не искать их заново каждое утро?", "o": ["Добавить их на панель закладок (нажать на звёздочку ⭐ в адресной строке)", "Записать все адреса в тетрадку", "Каждый раз искать их через поисковик", "Не выключать компьютер никогда"], "c": 0, "p": "Панель закладок сверху браузера открывает нужные рабочие сервисы в один клик.", "h": "В правом краю адресной строки браузера есть значок звёздочки."}, {"t": "Файлы и порядок", "q": "На рабочем столе накопилось 40 файлов с названиями «Документ (1)», «Новый файл 2», «Без имени». Как лучше организовать работу, чтобы не путаться?", "o": ["Создать тематические папки (например, «Отчёты», «Договоры») и давать файлам понятные имена с датой", "Оставить всё как есть и каждый раз открывать файлы наугад", "Удалить все файлы в корзину", "Переместить всё в папку «Загрузки»"], "c": 0, "p": "Понятные названия файлов и папки по темам экономят массу времени каждый день.", "h": "Порядок в папках и понятные названия помогают находить любой документ за секунды."}, {"t": "Архивы", "q": "Тебе нужно отправить по почте сразу 15 фотографий и документов одним файлом, чтобы получателю было удобно скачать всё сразу. Что лучше сделать?", "o": ["Выделить файлы → правая кнопка мыши → «Сжать в ZIP-архив» и прикрепить один архив", "Прикреплять по одному файлу в 15 разных писем", "Вставить все 15 файлов в один документ Word", "Отправить ссылки на каждый файл отдельно"], "c": 0, "p": "ZIP-архив объединяет любое количество файлов в одну удобную папку для отправки.", "h": "В меню правой кнопки мыши есть пункт для упаковки файлов в единый архив."}, {"t": "Диагностика проблем", "q": "Сайт или рабочий сервис перестал открываться: крутится загрузка, а потом пишет «Нет подключения к интернету». С чего начать проверку?", "o": ["Проверить значок Wi-Fi в правом нижнем углу экрана и попробовать открыть любой другой сайт", "Сразу переустанавливать Windows", "Удалить браузер с компьютера", "Купить новую клавиатуру"], "c": 0, "p": "Сначала всегда проверяем, есть ли интернет на самом компьютере и открываются ли другие сайты.", "h": "Нужно убедиться, что проблема именно в конкретном сайте, а не в пропавшем Wi-Fi."}, {"t": "Горячие клавиши", "q": "Ты отходишь от рабочего ноутбука на 5 минут в кафе или офисе. Как за секунду заблокировать экран, чтобы никто посторонний не заглянул в рабочие чаты?", "o": ["Нажать Win + L", "Выключить монитор кнопкой", "Просто свернуть браузер", "Закрыть одну вкладку"], "c": 0, "p": "Win + L (от слова Lock — «заблокировать») мгновенно ставит экран на пароль.", "h": "Клавиша Windows (со значком флажка) + первая буква слова Lock."}];
+
+  const praises = [
+    "Молодец, всё правильно! 🎉",
+    "Умница, совершенно верно! 🌟",
+    "Отлично, в самую точку! ✨",
+    "Супер, так держать! 🙌",
+    "Браво, отличный ответ! 💫"
+  ];
+
+  let current = 0;
+  let score = 0;
+  let selectedIdx = null;
+  let answered = false;
+  let userName = "";
+  let resultsLog = [];
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    setTimeout(() => t.classList.add("hidden"), 2800);
+  }
+
+  function startQuiz() {
+    userName = document.getElementById("user-name").value.trim() || "Участница";
+    current = 0;
+    score = 0;
+    resultsLog = [];
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("end-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    selectedIdx = null;
+    const item = questions[current];
+
+    document.getElementById("step-label").textContent = `Вопрос ${current + 1} из ${questions.length}`;
+    document.getElementById("score-live").textContent = `Верно: ${score}`;
+    document.getElementById("progress-fill").style.width = `${(current / questions.length) * 100}%`;
+    document.getElementById("topic-tag").textContent = item.t;
+    document.getElementById("q-text").textContent = item.q;
+
+    const fb = document.getElementById("feedback");
+    fb.className = "feedback";
+    fb.style.display = "none";
+
+    const btn = document.getElementById("action-btn");
+    btn.textContent = "Ответить";
+    btn.disabled = true;
+
+    const list = document.getElementById("options-list");
+    list.innerHTML = "";
+    const letters = ["А", "Б", "В", "Г"];
+
+    item.o.forEach((optText, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt-btn";
+      b.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+      b.onclick = () => selectOption(idx, b);
+      list.appendChild(b);
+    });
+  }
+
+  function selectOption(idx, el) {
+    if (answered) return;
+    selectedIdx = idx;
+    document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+    el.classList.add("selected");
+    document.getElementById("action-btn").disabled = false;
+  }
+
+  function handleAction() {
+    if (!answered) {
+      checkAnswer();
+    } else {
+      nextQuestion();
+    }
+  }
+
+  function checkAnswer() {
+    answered = true;
+    const item = questions[current];
+    const btns = document.querySelectorAll(".opt-btn");
+    btns.forEach(b => b.disabled = true);
+
+    const isOk = selectedIdx === item.c;
+    const fb = document.getElementById("feedback");
+    const fbTitle = document.getElementById("fb-title");
+    const fbText = document.getElementById("fb-text");
+
+    if (isOk) {
+      score++;
+      document.getElementById("score-live").textContent = `Верно: ${score}`;
+      btns[selectedIdx].classList.add("correct");
+      fb.className = "feedback ok";
+      fbTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
+      fbText.textContent = item.p;
+    } else {
+      btns[selectedIdx].classList.add("wrong");
+      fb.className = "feedback hint";
+      fbTitle.textContent = "Немного не так — вот подсказка 💡";
+      fbText.textContent = item.h;
+    }
+    fb.style.display = "block";
+
+    resultsLog.push({
+      num: current + 1,
+      topic: item.t,
+      question: item.q,
+      chosen: item.o[selectedIdx],
+      isOk
+    });
+
+    const btn = document.getElementById("action-btn");
+    btn.textContent = current === questions.length - 1 ? "Посмотреть итоги 🏁" : "Следующий вопрос →";
+    document.getElementById("progress-fill").style.width = `${((current + 1) / questions.length) * 100}%`;
+  }
+
+  function nextQuestion() {
+    if (current < questions.length - 1) {
+      current++;
+      renderQuestion();
+    } else {
+      showSummary();
+    }
+  }
+
+  function showSummary() {
+    document.getElementById("quiz-screen").classList.add("hidden");
+    document.getElementById("end-screen").classList.remove("hidden");
+
+    document.getElementById("final-score").textContent = `${score}/${questions.length}`;
+    document.getElementById("end-title").textContent = `${userName}, ты молодец! 🎉`;
+
+    const pct = Math.round((score / questions.length) * 100);
+    let desc = "";
+    if (pct >= 85) desc = "Отличный уровень! База на высоте, можно спокойно переходить к следующим разделам.";
+    else if (pct >= 60) desc = "Хороший результат! Большинство тем уже знакомо, а пару моментов легко разберём вместе.";
+    else desc = "Отличная разминка! Теперь понятно, какие темы стоит спокойно разобрать на практике.";
+    document.getElementById("end-desc").textContent = desc;
+
+    const byTopic = {};
+    resultsLog.forEach(r => {
+      if (!byTopic[r.topic]) byTopic[r.topic] = { ok: 0, total: 0 };
+      byTopic[r.topic].total++;
+      if (r.isOk) byTopic[r.topic].ok++;
+    });
+
+    const list = document.getElementById("summary-list");
+    list.innerHTML = "";
+    Object.entries(byTopic).forEach(([topic, st]) => {
+      const row = document.createElement("div");
+      row.className = "summary-row";
+      const allGood = st.ok === st.total;
+      row.innerHTML = `
+        <span>${topic}</span>
+        <span class="${allGood ? 'tag-ok' : 'tag-warn'}">${st.ok} из ${st.total}</span>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function buildReport() {
+    const now = new Date().toLocaleString("ru-RU");
+    let txt = `РЕЗУЛЬТАТЫ ТРЕНАЖЁРА: РАБОЧАЯ ПРАКТИКА (ЧАСТЬ 2)\n`;
+    txt += `Участница: ${userName} | Дата: ${now}\n`;
+    txt += `Итоговый счёт: ${score} из ${questions.length}\n\n`;
+    const wrongs = resultsLog.filter(r => !r.isOk);
+    if (wrongs.length === 0) {
+      txt += `Все ответы верные! Ошибок нет.\n`;
+    } else {
+      txt += `Вопросы, над которыми стоит поработать (${wrongs.length}):\n`;
+      wrongs.forEach(w => {
+        txt += `• Вопрос ${w.num} (${w.topic}): ${w.question}\n  Выбранный ответ: ${w.chosen}\n`;
+      });
+    }
+    return txt;
+  }
+
+  function copyReport() {
+    navigator.clipboard.writeText(buildReport()).then(() => showToast("Результат скопирован! 📋"));
+  }
+
+  function downloadReport() {
+    const blob = new Blob([buildReport()], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safeName = userName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+    a.href = url;
+    a.download = `Rezultat_Chast2_${safeName}_${score}_iz_${questions.length}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Файл с результатами сохранён 💾");
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Обучающий курс: Компьютерная грамотность</title>
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 50%, #f0f9ff 100%);
+    --card: #ffffff;
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --primary-soft: #eef2ff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    line-height: 1.5;
+  }
+  .container {
+    width: 100%;
+    max-width: 720px;
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
+    padding: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+  }
+  @media (max-width: 560px) {
+    .container { padding: 24px 18px; border-radius: 20px; }
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    font-weight: 700; font-size: 13px; padding: 6px 14px;
+    border-radius: 999px; margin-bottom: 14px;
+  }
+  h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; line-height: 1.25; }
+  .subtitle { color: var(--muted); font-size: 15.5px; margin-bottom: 24px; }
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+  .module-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    background: #ffffff;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+  }
+  .module-card:hover {
+    border-color: var(--primary);
+    background: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -8px rgba(99, 102, 241, 0.25);
+  }
+  .module-left { display: flex; align-items: flex-start; gap: 14px; }
+  .module-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--primary-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0;
+  }
+  .module-tag {
+    font-size: 11.5px; font-weight: 700; color: var(--primary);
+    text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px;
+  }
+  .module-title { font-size: 16.5px; font-weight: 800; margin-bottom: 3px; color: #0f172a; }
+  .module-desc { font-size: 13.5px; color: var(--muted); }
+  .arrow {
+    font-size: 20px; font-weight: 700; color: var(--primary);
+    flex-shrink: 0; transition: transform 0.2s;
+  }
+  .module-card:hover .arrow { transform: translateX(4px); }
+  .tip-box {
+    margin-top: 20px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tip-box strong { color: #334155; }
+  @media (max-width: 520px) {
+    .module-card { padding: 14px; }
+    .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="badge">✨ Интерактивный тренажёр</div>
+  <h1>Компьютерная грамотность для работы</h1>
+  <p class="subtitle">
+    Выбери любой раздел и проходи в удобном темпе — без стресса. В конце каждой части можно сохранить файл с результатами.
+  </p>
+
+  <div class="cards">
+    <a class="module-card" href="trenazher_baza_chast1.html">
+      <div class="module-left">
+        <div class="module-icon">💻</div>
+        <div>
+          <div class="module-tag">Часть 1 • 30 вопросов</div>
+          <div class="module-title">Базовые навыки работы на ПК</div>
+          <div class="module-desc">Windows, Microsoft Office, файлы, папки, браузер, почта и основы безопасности.</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <a class="module-card" href="trenazher_praktika_chast2.html">
+      <div class="module-left">
+        <div class="module-icon">📊</div>
+        <div>
+          <div class="module-tag">Часть 2 • 20 кейсов</div>
+          <div class="module-title">Рабочая практика и ситуации</div>
+          <div class="module-desc">Excel и Google Таблицы, настройки доступа на Google Диске, PDF, почта и созвоны.</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <a class="module-card" href="trenazher_goryachie_klavishi_chast3.html">
+      <div class="module-left">
+        <div class="module-icon">⌨️</div>
+        <div>
+          <div class="module-tag">Часть 3 • 12 заданий</div>
+          <div class="module-title">Практикум горячих клавиш</div>
+          <div class="module-desc">Живая тренировка полезных комбинаций прямо на клавиатуре (или кнопками с телефона).</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <a class="module-card" href="trenazher_skorost_pechati_chast4.html">
+      <div class="module-left">
+        <div class="module-icon">⚡</div>
+        <div>
+          <div class="module-tag">Часть 4 • Замер скорости</div>
+          <div class="module-title">Проверка скорости и точности печати</div>
+          <div class="module-desc">Спокойный набор текста без обратного отсчёта с подсчётом знаков в минуту и точности.</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <a class="module-card" href="trenazher_slepaya_pechat_chast5.html">
+      <div class="module-left">
+        <div class="module-icon">🖐️</div>
+        <div>
+          <div class="module-tag">Часть 5 • 5 пошаговых уроков</div>
+          <div class="module-title">Тренажёр слепой печати</div>
+          <div class="module-desc">Интерактивная клавиатура с подсветкой букв и подсказками, каким пальцем нажимать клавишу.</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+  </div>
+
+  <div class="tip-box">
+    <strong>Подсказка:</strong> положи все файлы курса в одну общую папку и открывай обучение через эту главную страницу.
+  </div>
+</div>
+
+</body>
+</html>
