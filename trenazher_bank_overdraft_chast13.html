@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Банковский блок 3 • Овердрафт и «Кубышка»</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #0d9488; --primary-hover: #0f766e; --primary-soft: #ccfbf1;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 760px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: #0f766e; font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+  p.desc { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+
+  .course-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .lesson-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; }
+  .lesson-panel { display: none; }
+  .lesson-panel.active { display: block; }
+  .lesson-panel h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-list li { font-size: 14px; line-height: 1.5; color: #334155; padding-left: 18px; position: relative; }
+  .lesson-list li::before { content: "•"; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: #4f46e5; color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #4338ca; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 19.5px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #5eead4; background: #f0fdfa; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: #0f766e; line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #115e59; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <span class="badge">Банковские продукты • Модуль 3</span>
+    <h1>Овердрафт и «Кубышка»: запасной лимит к дебетовой карте</h1>
+    <p class="desc">Разбираем популярный гибридный продукт: как работает запасной кошелёк «до зарплаты», сколько длится бесплатный период, почему списывается автопогашение и как отвечать клиентам:</p>
+
+    <div class="course-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab(0)">👛 1. Что такое овердрафт и «Кубышка»</button>
+      <button type="button" class="tab-btn" onclick="switchTab(1)">⏳ 2. Бесплатный срок и оплата</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)">🎧 3. Частые вопросы клиентов</button>
+    </div>
+
+    <div class="lesson-box">
+      <div class="lesson-panel active" id="panel-0">
+        <h3>👛 Как устроен запасной лимит к дебетовой карте</h3>
+        <ul class="lesson-list">
+          <li><b>Подушка безопасности на кассе:</b> овердрафт и «Кубышка» подключаются к обычной дебетовой карте. Если своих денег на покупку не хватило, система списывает ваши средства и добирает остаток из одобренного лимита.</li>
+          <li><b>Отличие от кредитки:</b> не нужно носить вторую пластиковую карту, лимит обычно небольшой (на траты «до зарплаты»), а погашение происходит при пополнении дебетовой карты.</li>
+          <li><b>Разрешённый и технический овердрафт:</b> разрешённый подключается по согласию клиента; технический может возникнуть случайно (например, из-за разницы курсов валют или списания билета за проезд позже покупки).</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-1">
+        <h3>⏳ Льготный период, плата и кредитная история</h3>
+        <ul class="lesson-list">
+          <li><b>Короткий бесплатный срок:</b> в «Кубышке» и современных овердрафтах обычно даётся <b>7 дней без переплаты</b> (а при наличии банковской подписки — до <b>14 дней</b>).</li>
+          <li><b>Что после бесплатных дней:</b> если не вернуть деньги за 7–14 дней, начинает начисляться фиксированная ежедневная плата по тарифу (зависит от суммы долга) до полного погашения.</li>
+          <li><b>Автоматическое погашение:</b> при обычном овердрафте любое пополнение дебетовой карты в первую очередь закрывает минус; в «Кубышке» можно настроить автопогашение или вернуть деньги кнопкой в приложении.</li>
+          <li><b>Кредитная история:</b> поскольку это заёмные средства банка, данные о лимите и платежах передаются в Бюро кредитных историй (БКИ).</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-2">
+        <h3>🎧 Топ-3 вопроса от клиентов в поддержку</h3>
+        <ul class="lesson-list">
+          <li><b>«Мне перевели 5 000 ₽, а пришло только 2 000 ₽ — куда делись 3 000 ₽?»:</b> проверяем историю операций — скорее всего, на карте был минус по овердрафту 3 000 ₽, и он автоматически погасился при поступлении перевода.</li>
+          <li><b>«Почему у друга 14 дней бесплатно, а у меня 7?»:</b> объясняем, что базовый бесплатный период — 7 дней, а увеличенный до 14 дней действует при подключённой подписке банка.</li>
+          <li><b>«Отключите мне этот минус, я хочу тратить только свои»:</b> проверяем, что долг закрыт до нуля, и отключаем овердрафт / «Кубышку» в настройках карты или по заявке.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест: Овердрафт и «Кубышка» (12 вопросов) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Вопрос 1 из 12</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <span class="badge">Модуль пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Результаты по теме «Овердрафт, Кубышка и обслуживание клиентов»:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 12</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
+    </div>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "topic": "Устройство овердрафта и кубышки", "q": "Что такое разрешённый овердрафт (или сервисы вроде «Кубышки» / «Деньги до зарплаты») к дебетовой карте?", "options": ["Запасной кредитный лимит, привязанный к дебетовой карте, который позволяет потратить больше денег, чем есть на счёте (уйти в разрешённый «минус»), когда своих средств не хватило", "Отдельная пластиковая карта только для оплаты за границей", "Бесплатный бонус от государства, который никогда не нужно возвращать банку", "Запрет на любые покупки в интернете"], "correct": 0, "hint": "Овердрафт и «Кубышка» страхуют клиента на кассе, если не хватило своих денег: при покупке сначала списываются личные средства, а недостающая часть берётся из одобренного лимита."}, {"id": 2, "topic": "Устройство овердрафта и кубышки", "q": "В чём главное отличие разрешённого овердрафта от обычной кредитной карты?", "options": ["Овердрафт можно оформить только на 50 лет", "По овердрафту деньги вообще не нужно возвращать банку", "Овердрафт привязан напрямую к текущей дебетовой карте (не нужно носить второй пластик), имеет меньший лимит и обычно погашается автоматически при любом пополнении дебетовой карты", "По овердрафту нельзя платить в продуктовых магазинах"], "correct": 2, "hint": "Овердрафт встроен в дебетовую карту как «подушка безопасности» до зарплаты: как только на карту приходит зарплата или перевод, долг закрывается автоматически."}, {"id": 3, "topic": "Устройство овердрафта и кубышки", "q": "Чем «Кубышка» (лимит к дебетовой карте в ряде банков) удобнее классического овердрафта с точки зрения управления деньгами?", "options": ["Деньги из «Кубышки» можно не только тратить при нехватке на карте, но и в один клик перевести на дебетовую карту для снятия наличных или переводов по СБП (на условиях тарифа), а также видеть отдельный счётчик беспроцентного срока", "По ней начисляется 100% кэшбэка на все покупки", "Она работает без интернета и без открытия счёта в банке", "«Кубышка» автоматически печатает бумажные купюры из телефона"], "correct": 0, "hint": "В современных банковских приложениях «Кубышка» отображается как отдельный запасной кошелёк рядом с дебетовой картой с понятным таймером беспроцентного возврата."}, {"id": 4, "topic": "Устройство овердрафта и кубышки", "q": "Что такое «технический» (неразрешённый) овердрафт, который может возникнуть даже на карте без подключённой услуги?", "options": ["Специальный режим работы банкомата в ночное время", "Случайный уход баланса в минус из-за особенностей расчётов (например, разница курсов валют между моментом покупки и списания, списание годового обслуживания при нулевом балансе или оплата в офлайн-терминале в транспорте/самолёте)", "Ошибка, при которой банк должен выплатить клиенту миллион рублей", "Подарочный лимит, который банк дарит каждому клиенту на день рождения"], "correct": 1, "hint": "Технический овердрафт возникает не по заявлению клиента, а из-за задержки расчётов (например, билет в транспорте списался позже, когда на карте уже закончились деньги)."}, {"id": 5, "topic": "Беспроцентный срок и плата", "q": "Как обычно устроен беспроцентный (льготный) период в сервисах типа «Кубышки» или современного овердрафта?", "options": ["Бесплатного срока не существует — проценты капают каждую минуту", "Даётся короткий бесплатный срок (например, 7 дней без платы, а с подпиской банка — до 14 дней); если вернуть потраченную сумму до конца этого срока, переплата составит 0 ₽", "Возвращать деньги нужно только если клиент сам захочет", "Беспроцентный период всегда длится ровно 5 лет"], "correct": 1, "hint": "В отличие от кредитной карты с грейсом в 50–120 дней, овердрафт и «Кубышка» рассчитаны на быстрый возврат «до зарплаты» — обычно за 7–14 дней без переплаты."}, {"id": 6, "topic": "Беспроцентный срок и плата", "q": "Что происходит, если клиент воспользовался лимитом «Кубышки» / овердрафта и не вернул деньги в течение бесплатных 7–14 дней?", "options": ["Бесплатный период автоматически продлевается ещё на год", "Карта клиента навсегда блокируется без права восстановления", "Начинает начисляться ежедневная фиксированная плата за пользование лимитом (в зависимости от суммы долга по тарифу) или годовой процент по договору до момента полного погашения", "Долг аннулируется, и клиент может снова взять ту же сумму"], "correct": 2, "hint": "Оператор должен чётко объяснить клиенту: пока укладываетесь в льготные 7–14 дней — пользование бесплатное; после окончания этого срока включается ежедневная плата по тарифу."}, {"id": 7, "topic": "Беспроцентный срок и плата", "q": "Как происходит погашение использованного лимита овердрафта или «Кубышки»?", "options": ["Долг погашается только путём покупки лотерейных билетов", "Погасить долг досрочно запрещено правилами банка", "При обычном овердрафте долг списывается автоматически при первом же пополнении дебетовой карты; в «Кубышке» можно погасить вручную кнопкой «Пополнить» или настроить автопогашение в нужный день", "Погашать долг можно только наличными в главном офисе в Москве"], "correct": 2, "hint": "Многие клиенты удивляются, почему поступившая зарплата сразу уменьшилась — это сработало автоматическое погашение использованного овердрафта."}, {"id": 8, "topic": "Беспроцентный срок и плата", "q": "Влияет ли подключение и использование разрешённого овердрафта / «Кубышки» на кредитную историю клиента?", "options": ["Да, это кредитный продукт: данные о лимите и своевременности погашения передаются в Бюро кредитных историй (БКИ), поэтому просрочки по нему портят кредитный рейтинг так же, как по кредиту", "Влияет только если сумма долга превышает 10 миллионов рублей", "Нет, банковские продукты к дебетовой карте никогда не отображаются в кредитной истории", "Кредитная история обновляется только один раз в 20 лет"], "correct": 0, "hint": "Поскольку клиент пользуется заёмными средствами банка, договор овердрафта / «Кубышки» отражается в БКИ, а вовремя закрытый долг даже улучшает кредитную историю."}, {"id": 9, "topic": "Типовые обращения клиентов", "q": "Клиент пишет в чат возмущённо: «Мне перевели 5 000 рублей на карту, а на балансе отображается только 2 000! Куда банк дел мои 3 000 рублей?!». Что нужно проверить в первую очередь?", "options": ["Посоветовать клиенту перезагрузить роутер дома", "Не был ли на карте активен минус по овердрафту (или автопогашение «Кубышки») на 3 000 рублей — при поступлении денег система автоматически закрыла задолженность, а оставшиеся 2 000 рублей зачислила в плюс", "Сказать клиенту, что эти 3 000 рублей ушли на благотворительность", "Ответить, что банк берёт комиссию 60% за любое пополнение карты"], "correct": 1, "hint": "Это обращение №1 по овердрафту: клиент забыл, что на прошлой неделе ушёл в минус, и при поступлении перевода долг погасился автоматически."}, {"id": 10, "topic": "Типовые обращения клиентов", "q": "Клиент жалуется: «Я не хочу случайно уходить в минус на дебетовой карте, когда покупаю в магазине — отключите мне этот овердрафт / Кубышку!». Как помочь клиенту?", "options": ["Сказать, что отключить овердрафт невозможно до конца жизни", "Удалить аккаунт клиента из базы банка", "Посоветовать клиенту просто никогда не носить карту с собой", "Проверить, погашена ли текущая задолженность (при наличии долга сначала нужно закрыть минус), а затем отключить услугу в настройках карты в приложении или через заявку в поддержке"], "correct": 3, "hint": "Разрешённый овердрафт и «Кубышка» — добровольные опции: при отсутствии задолженности их можно отключить или обнулить лимит в любой момент."}, {"id": 11, "topic": "Типовые обращения клиентов", "q": "Клиент спрашивает: «У меня на дебетовой карте 1 000 ₽ своих денег и 10 000 ₽ в „Кубышке“. Я покупаю куртку за 4 000 ₽ — сколько спишется из „Кубышки“ и пойдёт ли плата?»", "options": ["Спишется 1 000 ₽ своих денег + 3 000 ₽ из «Кубышки»; если клиент вернёт эти 3 000 ₽ в течение бесплатного периода (7–14 дней), платы не будет", "Из «Кубышки» спишутся все 10 000 ₽, а 1 000 ₽ сгорит", "Покупка не пройдёт, потому что нельзя смешивать свои деньги и лимит «Кубышки»", "Спишутся все 11 000 ₽ сразу"], "correct": 0, "hint": "Система всегда сначала расходует собственные средства на дебетовой карте и добирает из «Кубышки» ровно ту сумму, которой не хватило до цены покупки."}, {"id": 12, "topic": "Типовые обращения клиентов", "q": "Клиент спрашивает: «Почему у моего друга в „Кубышке“ беспроцентный период 14 дней, а у меня только 7 дней?»", "options": ["Сказать, что у друга просто другой цвет экрана в телефоне", "Ответить, что это случайная лотерея", "Посоветовать клиенту переустановить Windows на компьютере", "Объяснить условия тарифа: базовый бесплатный период составляет 7 дней, а увеличенный срок до 14 дней предоставляется при подключённой банковской подписке (например, Т-Pro / СберПрайм и аналоги)"], "correct": 3, "hint": "Увеличенный льготный период по «Кубышке» — одно из стандартных преимуществ банковских подписок, о чём полезно вежливо рассказать клиенту."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Блестяще! Отличное понимание гибридных продуктов! 🌟",
+  "Умница! Всё чётко, понятно и по делу! 🎉",
+  "Супер! Клиент сразу бы разобрался в своём балансе! 👏",
+  "Молодец, всё абсолютно верно! ✨",
+  "В яблочко! Настоящий профи банковского сервиса! 🚀"
+];
+
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.lesson-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null; answered = false;
+  document.getElementById('q-counter').textContent = `Вопрос ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить'; btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button'; div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) { checkAnswer(); }
+  else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) renderQuestion();
+    else showResults();
+  }
+}
+
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('feedback-box');
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так — давай разберёмся 💡</strong>Подсказка: ${item.hint}`;
+  }
+  resultsLog.push({ num: item.id, topic: item.topic, q: item.q, chosen: item.options[selectedOpt], isCorrect: isCorrect });
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующий вопрос →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  localStorage.setItem('pk_course_mod13', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, модуль пройден!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Банковские продукты — Овердрафт и Кубышка (12 вопросов)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 12 вопросов решены верно!`);
+  } else {
+    lines.push(`ВОПРОСЫ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_bank_overdraft_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+

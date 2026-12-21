@@ -1,0 +1,346 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Курс 1: Онлайн-созвоны и Контур.Толк</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; min-height: 100vh; display: flex; justify-content: center; padding: 24px 16px; }
+  .app { width: 100%; max-width: 780px; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); padding: 28px 32px; display: flex; flex-direction: column; }
+  .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { font-size: 24px; font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+  .subtitle { color: #475569; font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  .tab-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+  .theory-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+  .theory-box h3 { font-size: 17px; color: #0f172a; margin-bottom: 10px; }
+  .theory-box ul { padding-left: 20px; color: #334155; font-size: 14.5px; line-height: 1.6; }
+  .theory-box li { margin-bottom: 8px; }
+  .theory-box code { background: #e2e8f0; padding: 2px 6px; border-radius: 6px; font-family: monospace; font-size: 13px; color: #0f172a; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 14px 20px; border-radius: 14px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.15s; text-decoration: none; }
+  .btn-primary { background: #0284c7; color: #ffffff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-secondary { background: #f1f5f9; color: #0f172a; margin-top: 10px; font-size: 15px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .hidden { display: none !important; }
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+  .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #0284c7; width: 0%; transition: width 0.25s; }
+  .q-text { font-size: 18px; font-weight: 700; line-height: 1.45; margin-bottom: 18px; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .opt-btn { text-align: left; padding: 14px 16px; border-radius: 12px; border: 2px solid #e2e8f0; background: #ffffff; color: #0f172a; font-size: 15px; line-height: 1.4; cursor: pointer; transition: 0.15s; }
+  .opt-btn:hover:not(:disabled) { border-color: #38bdf8; background: #f0f9ff; }
+  .opt-btn.correct { border-color: #16a34a; background: #f0fdf4; color: #14532d; font-weight: 600; }
+  .opt-btn.wrong { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+  .hint-box { padding: 14px 16px; border-radius: 12px; font-size: 14.5px; line-height: 1.5; margin-bottom: 16px; }
+  .hint-box.err { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+  .hint-box.ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+  .score-card { text-align: center; padding: 24px; background: #f8fafc; border-radius: 16px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+  .score-num { font-size: 40px; font-weight: 800; color: #0284c7; margin-bottom: 6px; }
+  .score-desc { color: #475569; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="startScreen">
+    <span class="badge">Раздел 1 • Курс 1 • Теория + 10 вопросов</span>
+    <h1>Онлайн-созвоны и Контур.Толк</h1>
+    <p class="subtitle">Изучите 4 коротких конспекта по настройке звука, демонстрации экрана и поведению на рабочих встречах, а затем закрепите знания на практике.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab(0, this)">1. Подготовка и звук</button>
+      <button class="tab-btn" onclick="showTab(1, this)">2. Показ экрана</button>
+      <button class="tab-btn" onclick="showTab(2, this)">3. Управление в эфире</button>
+      <button class="tab-btn" onclick="showTab(3, this)">4. Частые сбои</button>
+    </div>
+
+    <div class="theory-box" id="tabContent"></div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест (10 вопросов)</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="qCounter">Вопрос 1 из 10</span>
+        <span id="scoreCounter">Верно: 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsList"></div>
+    <div class="hint-box hidden" id="hintBox"></div>
+    <button class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+
+  <div id="endScreen" class="hidden">
+    <span class="badge">Модуль завершён</span>
+    <h1>Отличная работа!</h1>
+    <div class="score-card">
+      <div class="score-num" id="finalScore">0 / 10</div>
+      <div class="score-desc" id="finalMsg"></div>
+    </div>
+    <button class="btn btn-primary" onclick="downloadReport()">📥 Скачать отчёт (.txt)</button>
+    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 Пройти тест ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const TABS = [
+  {
+    title: "1. Подготовка к созвону, гарнитура и фон",
+    items: [
+      "<b>Проверка до входа в комнату:</b> в Контур.Толке перед нажатием кнопки «Войти» откройте настройки (шестерёнка) и проверьте, что полоска индикатора микрофона дёргается при разговоре.",
+      "<b>Гарнитура вместо динамиков:</b> всегда используйте наушники с микрофоном — встроенные динамики ноутбука создают эхо у всех коллег и передают стук клавиш.",
+      "<b>Размытие или виртуальный фон:</b> включите размытие фона в настройках видео до начала встречи, чтобы домашняя обстановка не отвлекала участников.",
+      "<b>Разрешения в браузере:</b> если камера или микрофон не включаются, нажмите на значок замка/настроек слева от адресной строки браузера и разрешите доступ."
+    ]
+  },
+  {
+    title: "2. Безопасная демонстрация экрана",
+    items: [
+      "<b>Показ одного окна или вкладки:</b> никогда не выбирайте «Весь экран», если на компьютере открыты личный Telegram, почта или пароли. Выбирайте конкретное <b>Окно</b> или <b>Вкладку браузера</b>.",
+      "<b>Передача звука вкладки:</b> если нужно показать видео или запись звонка со звуком, при выборе вкладки обязательно поставьте галочку <b>«Поделиться звуком вкладки»</b>.",
+      "<b>Режим паузы (Freeze):</b> если во время показа нужно быстро открыть другой документ, нажмите «Пауза демонстрации» — коллеги будут видеть замороженный кадр, пока вы ищете файл."
+    ]
+  },
+  {
+    title: "3. Правила и кнопки во время встречи",
+    items: [
+      "<b>Правило выключенного микрофона (Mute):</b> пока говорит коллега или руководитель, держите свой микрофон выключенным, чтобы случайные шумы не перебивали спикера.",
+      "<b>Чат встречи:</b> все ссылки на документы, номера заказов и почты отправляйте в текстовый чат созвона, а не диктуйте по буквам.",
+      "<b>Поднятие руки:</b> на больших планёрках используйте кнопку «Поднять руку», чтобы задать вопрос, не перебивая говорящего."
+    ]
+  },
+  {
+    title: "4. Быстрое решение проблем со связью",
+    items: [
+      "<b>Вы не слышите коллег:</b> проверьте в настройках Контур.Толка поле «Динамики» (устройство вывода) — часто звук уходит на монитор или Bluetooth-колонку вместо наушников.",
+      "<b>Зависает видео и тормозит голос:</b> при слабом интернете отключите свою камеру и переведите встречу в режим «Только аудио» — голосовой канал сразу стабилизируется.",
+      "<b>Запись встречи:</b> в Контур.Толке облачная запись запускается одной кнопкой; после завершения ссылка на видео автоматически сохраняется в пространстве встречи."
+    ]
+  }
+];
+
+const QUESTIONS = [
+  {
+    q: "Вам нужно показать коллегам таблицу в браузере, но на компьютере открыт личный Telegram. Что выбрать при запуске демонстрации экрана в Контур.Толке?",
+    opts: [
+      "Выбрать «Весь экран», чтобы коллеги видели все переключения",
+      "Выбрать показ только конкретного окна браузера или нужной вкладки",
+      "Отключить звук и показать весь рабочий стол"
+    ],
+    ans: 1,
+    hint: "При выборе всего экрана всплывающие уведомления и личные переписки видны всем участникам. Лучше ограничить показ конкретным окном или вкладкой."
+  },
+  {
+    q: "Вы запустили видеоролик во время демонстрации экрана, но коллеги видят картинку без звука. В чём причина?",
+    opts: [
+      "В Контур.Толке вообще нельзя передавать звук видео",
+      "При выборе вкладки браузера не была поставлена галочка «Поделиться звуком вкладки»",
+      "У коллег выключены микрофоны"
+    ],
+    ans: 1,
+    hint: "Браузер по умолчанию передаёт только изображение. Чтобы пошёл аудиопоток из видео или плеера, нужно отметить специальный чекбокс при выборе вкладки."
+  },
+  {
+    q: "Во время созвона коллеги жалуются, что слышат сами себя (сильное эхо), когда говорят. Что нужно сделать?",
+    opts: [
+      "Подключить наушники/гарнитуру вместо встроенных динамиков ноутбука",
+      "Перезагрузить роутер",
+      "Увеличить яркость экрана"
+    ],
+    ans: 0,
+    hint: "Эхо возникает, когда звук из ваших динамиков снова попадает в ваш микрофон. Гарнитура полностью решает эту проблему."
+  },
+  {
+    q: "Вы зашли в комнату Контур.Толка, видите собеседников, но вообще не слышите их голос, хотя звук на ноутбуке включён. Что проверить в первую очередь?",
+    opts: [
+      "Включить камеру",
+      "Проверить в настройках Контур.Толка выбранное устройство вывода звука («Динамики»)",
+      "Написать в техподдержку провайдера"
+    ],
+    ans: 1,
+    hint: "Система часто автоматически переключает вывод звука на подключённый монитор, телевизор или Bluetooth-устройство вместо ваших наушников."
+  },
+  {
+    q: "Во время важного созвона у вас начал прерываться интернет, голос коллег «квакает», а видео замирает. Как быстро улучшить качество связи?",
+    opts: [
+      "Отключить камеру (оставить только звук) или включить режим «Только аудио»",
+      "Открыть ещё 5 вкладок для проверки скорости",
+      "Включить размытие фона"
+    ],
+    ans: 0,
+    hint: "Видеопоток забирает основную часть трафика. Отключение камеры разгружает канал и делает звук чётким."
+  },
+  {
+    q: "Вы нажимаете на значок микрофона в браузере, но Контур.Толк пишет, что доступ к устройству запрещён. Где это исправить за 5 секунд?",
+    opts: [
+      "Переустановить Windows",
+      "Нажать на значок настроек/замка слева от адресной строки браузера и разрешить доступ к микрофону",
+      "Почистить историю скачиваний"
+    ],
+    ans: 1,
+    hint: "Разрешения на камеру и микрофон для конкретного сайта управляются через значок слева от адреса страницы в браузере."
+  },
+  {
+    q: "На планёрке выступают 15 человек. Как правильно вести себя со своим микрофоном, пока говорит руководитель?",
+    opts: [
+      "Держать микрофон включённым, чтобы сразу реагировать",
+      "Держать микрофон выключенным (Mute) и включать только когда говорите сами",
+      "Выключить звук у всех участников"
+    ],
+    ans: 1,
+    hint: "Любой шорох, стук по клавиатуре или фоновый шум у одного участника мешает слышать спикера всей команде."
+  },
+  {
+    q: "Вам нужно передать коллеге длинную ссылку на Google Таблицу во время созвона. Как это сделать удобнее всего?",
+    opts: [
+      "Продиктовать ссылку по буквам вслух",
+      "Отправить ссылку в текстовый чат встречи внутри Контур.Толка",
+      "Показать её на экране и попросить переписать вручную"
+    ],
+    ans: 1,
+    hint: "Во встроенном чате встречи ссылка становится кликабельной и не теряется после завершения звонка."
+  },
+  {
+    q: "Во время демонстрации экрана вам срочно нужно открыть закрытый документ с паролями, но вы не хотите завершать показ. Что поможет?",
+    opts: [
+      "Поставить демонстрацию на паузу («Freeze»), чтобы экран у коллег замер на текущем кадре",
+      "Быстро свернуть все окна — коллеги не успеют заметить",
+      "Выключить монитор кнопкой"
+    ],
+    ans: 0,
+    hint: "Функция паузы замораживает картинку для зрителей, позволяя вам безопасно переключиться на другое окно."
+  },
+  {
+    q: "Как скрыть домашний интерьер за спиной на видеовстрече в Контур.Толке?",
+    opts: [
+      "Завесить камеру листом бумаги",
+      "Включить размытие фона или выбрать виртуальный фон в настройках видео",
+      "Уменьшить громкость микрофона"
+    ],
+    ans: 1,
+    hint: "В настройках камеры встроен фильтр размытия заднего плана, который оставляет в фокусе только вас."
+  }
+];
+
+let curIdx = 0;
+let score = 0;
+let answeredCurrent = false;
+let logLines = [];
+
+function showTab(idx, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const t = TABS[idx];
+  document.getElementById('tabContent').innerHTML = `<h3>${t.title}</h3><ul>${t.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+}
+showTab(0);
+
+function startQuiz() {
+  curIdx = 0;
+  score = 0;
+  logLines = [];
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answeredCurrent = false;
+  const qObj = QUESTIONS[curIdx];
+  document.getElementById('qCounter').textContent = `Вопрос ${curIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('scoreCounter').textContent = `Верно: ${score}`;
+  document.getElementById('progressFill').style.width = `${(curIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('qText').textContent = qObj.q;
+
+  const hintBox = document.getElementById('hintBox');
+  hintBox.classList.add('hidden');
+  hintBox.className = 'hint-box hidden';
+  document.getElementById('nextBtn').classList.add('hidden');
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+
+  const indices = qObj.opts.map((_, i) => i).sort(() => Math.random() - 0.5);
+  indices.forEach(origIdx => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = qObj.opts[origIdx];
+    btn.onclick = () => selectOption(origIdx, btn, qObj);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(chosenIdx, btn, qObj) {
+  const hintBox = document.getElementById('hintBox');
+  if (chosenIdx === qObj.ans) {
+    btn.classList.add('correct');
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    if (!answeredCurrent) {
+      score++;
+      logLines.push(`Вопрос ${curIdx + 1}: Верно с первой попытки`);
+    }
+    document.getElementById('scoreCounter').textContent = `Верно: ${score}`;
+    hintBox.textContent = '✅ Верно! Отличное решение.';
+    hintBox.className = 'hint-box ok';
+    hintBox.classList.remove('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+    document.getElementById('nextBtn').textContent = (curIdx === QUESTIONS.length - 1) ? 'Завершить тест →' : 'Следующий вопрос →';
+  } else {
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    if (!answeredCurrent) {
+      answeredCurrent = true;
+      logLines.push(`Вопрос ${curIdx + 1}: Была ошибка (${qObj.q})`);
+    }
+    hintBox.textContent = '💡 Подсказка: ' + qObj.hint;
+    hintBox.className = 'hint-box err';
+    hintBox.classList.remove('hidden');
+  }
+}
+
+function nextQuestion() {
+  curIdx++;
+  if (curIdx < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('finalMsg').textContent = score >= 8
+    ? 'Вы полностью готовы к онлайн-встречам и демонстрации экрана в Контур.Толке!'
+    : 'Хороший старт! При желании можно ещё раз пробежаться по конспектам и закрепить результат.';
+  try {
+    localStorage.setItem('pk_course_mod20', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  } catch (e) {}
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function downloadReport() {
+  const txt = `Отчёт: Курс 1 — Онлайн-созвоны и Контур.Толк\nРезультат с первой попытки: ${score} из ${QUESTIONS.length}\n\nДетализация:\n${logLines.join('\n')}`;
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'otchet_kontur_tolk.txt';
+  a.click();
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script>
+</body>
+</html>

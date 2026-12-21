@@ -1,0 +1,348 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Банковский блок 6 • 115-ФЗ и финмониторинг (AML)</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #d97706; --primary-hover: #b45309; --primary-soft: #fef3c7;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 760px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: #b45309; font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+  p.desc { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+
+  .course-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .lesson-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; }
+  .lesson-panel { display: none; }
+  .lesson-panel.active { display: block; }
+  .lesson-panel h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-list li { font-size: 14px; line-height: 1.5; color: #334155; padding-left: 18px; position: relative; }
+  .lesson-list li::before { content: "•"; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: #4f46e5; color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #4338ca; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 19.5px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #fcd34d; background: #fffbeb; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: #b45309; line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #92400e; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <span class="badge">Банковский блок 6 • 115-ФЗ и AML</span>
+    <h1>115-ФЗ и финмониторинг (AML): блокировки, документы и работа с клиентами</h1>
+    <p class="desc">Разбираем одну из самых важных и эмоциональных тем в поддержке банка: почему срабатывает 115-ФЗ, какие документы просит финмониторинг, что строго запрещено говорить оператору и как успокоить клиента:</p>
+
+    <div class="course-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab(0)">⚖️ 1. Что такое 115-ФЗ и AML</button>
+      <button type="button" class="tab-btn" onclick="switchTab(1)">📄 2. Документы и закрытие счёта</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)">🤫 3. Запреты и этикет в чате</button>
+    </div>
+
+    <div class="lesson-box">
+      <div class="lesson-panel active" id="panel-0">
+        <h3>⚖️ Зачем нужен 115-ФЗ и что отслеживает AML</h3>
+        <ul class="lesson-list">
+          <li><b>Федеральный закон № 115-ФЗ:</b> государственный закон РФ о противодействии отмыванию преступных доходов. Его обязаны выполнять все банки страны под контролем ЦБ РФ и Росфинмониторинга.</li>
+          <li><b>AML (Anti-Money Laundering):</b> служба финансового мониторинга внутри банка. Она отслеживает транзитные переводы от десятков разных людей, вывод наличных без бытовых трат, нелегальный бизнес на личной карте и криптообменники.</li>
+          <li><b>Деньги не сгорают:</b> при 115-ФЗ блокируется только карта и вход в приложение (ДБО) — сами деньги клиента остаются в полной сохранности на счёте.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-1">
+        <h3>📄 Как проходит проверка и выход из неё</h3>
+        <ul class="lesson-list">
+          <li><b>Подтверждающие документы:</b> справка 2-НДФЛ, справка о доходах самозанятого (НПД), договоры купли-продажи, чеки, расписки и письменные пояснения по смыслу операций.</li>
+          <li><b>Снятие ограничений:</b> если документы подтверждают легальный источник средств, финмониторинг снимает блокировку с карты и приложения.</li>
+          <li><b>Право на закрытие счёта:</b> если ограничения не сняты, клиент всегда вправе подать заявление на закрытие счёта и вывести свой остаток денег по реквизитам в другой банк.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-2">
+        <h3>🤫 Строгие правила оператора при общении по 115-ФЗ</h3>
+        <ul class="lesson-list">
+          <li><b>Запрет на раскрытие алгоритмов (ст. 4 115-ФЗ):</b> оператору категорически запрещено называть клиенту конкретные суммы, пороги или триггеры, из-за которых сработала проверка.</li>
+          <li><b>Спокойствие и защита от паники:</b> первым делом подтверждаем клиенту, что его деньги в безопасности на счёте, и даём понятный список документов для отправки в проверку.</li>
+          <li><b>Оплата кредита при 115-ФЗ:</b> если у клиента в банке есть кредит, он обязан вносить платежи по графику через кассу/банкомат по паспорту или переводом по реквизитам из другого банка.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест: 115-ФЗ и AML (12 вопросов) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Вопрос 1 из 12</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <span class="badge">Модуль пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Результаты по теме «115-ФЗ, финмониторинг (AML) и стандарты комплаенса»:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 12</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
+    </div>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "topic": "Суть 115-ФЗ и цели AML/BAML", "q": "Что такое 115-ФЗ и в чём главная задача банковского подразделения AML / финмониторинга?", "options": ["Закон, разрешающий банкам забирать себе любые переводы клиентов без объяснения причин", "Закон о защите прав потребителей при покупке бытовой техники в магазинах", "Федеральный закон о противодействии легализации (отмыванию) доходов, полученных преступным путём, и финансированию терроризма — закон обязывает все банки РФ отслеживать подозрительные операции и проверять их экономический смысл", "Внутренний устав одного конкретного банка для повышения комиссий по картам"], "correct": 2, "hint": "115-ФЗ — это государственный закон РФ, который обязаны исполнять абсолютно все банки страны по требованиям Банка России и Росфинмониторинга."}, {"id": 2, "topic": "Суть 115-ФЗ и цели AML/BAML", "q": "Что означает аббревиатура AML (Anti-Money Laundering) в банковской сфере?", "options": ["Служба технической поддержки по ремонту банкоматов", "Система быстрого оформления ипотеки без паспорта", "Автоматическое начисление повышенного кэшбэка за покупки в супермаркетах", "Противодействие отмыванию денег — комплекс мер, алгоритмов и проверок внутри банка, направленных на выявление незаконных финансовых схем, транзитных операций и нелегального обналичивания средств"], "correct": 3, "hint": "Специалисты AML / финмониторинга анализируют операции клиентов по критериям ЦБ РФ и при необходимости запрашивают подтверждающие документы."}, {"id": 3, "topic": "Суть 115-ФЗ и цели AML/BAML", "q": "Какие операции по карте физлица чаще всего вызывают вопросы у автоматического финмониторинга банка (по рекомендациям ЦБ РФ № 16-МР)?", "options": ["Большое количество мелких переводов от десятков разных физлиц за день, мгновенный вывод поступивших денег наличными или на другие карты (транзит), отсутствие обычных бытовых трат (продукты, ЖКХ, транспорт) и переводы на криптообменники/нелегальные казино", "Оплата продуктов в супермаркете и проезда в метро два раза в день", "Перевод 5 000 рублей маме или супругу один раз в месяц", "Получение официальной зарплаты от работодателя на зарплатную карту"], "correct": 0, "hint": "Банк оценивает совокупность признаков: если карта используется как «перевалочный пункт» для десятков чужих переводов без обычных жизненных трат, срабатывает триггер 115-ФЗ."}, {"id": 4, "topic": "Ограничения и запрос документов", "q": "Чем ограничение дистанционного банковского обслуживания (блокировка карты и приложения по 115-ФЗ) отличается от полного ареста денег судебными приставами?", "options": ["При 115-ФЗ деньги навсегда сгорают в пользу банка, а при аресте — удваиваются", "Никакой разницы нет — в обоих случаях клиент больше никогда не увидит свои деньги", "При ограничении по 115-ФЗ деньги клиента не списываются и не конфискуются — блокируется только удалённое управление (карта и перевод в приложении), при этом клиент может предоставить документы для снятия ограничений либо закрыть счёт и перевести свой остаток в другой банк", "По 115-ФЗ блокируется только экран телефона, а картой можно платить везде"], "correct": 2, "hint": "Важно успокоить клиента: банк не забирает его деньги себе — ограничения касаются только дистанционных каналов (ДБО) до выяснения экономического смысла операций."}, {"id": 5, "topic": "Ограничения и запрос документов", "q": "Какие документы банк обычно запрашивает у клиента при проверке по 115-ФЗ?", "options": ["Пластиковую карту в разрезанном виде по почте России", "Пароль от электронной почты и аккаунта Госуслуг", "Документы, подтверждающие источник происхождения средств и экономический смысл операций: справку о доходах (2-НДФЛ), выписку из ФНС о доходах самозанятого, договоры купли-продажи, расписки, чеки или письменные пояснения по переводам", "Справку из бассейна и школьный аттестат за 9 класс"], "correct": 2, "hint": "Главная цель запроса — увидеть реальную легальную причину поступлений (зарплата, продажа личной машины, услуги самозанятого, возврат долга)."}, {"id": 6, "topic": "Ограничения и запрос документов", "q": "Что происходит, если клиент прошёл проверку и предоставил убедительные подтверждающие документы?", "options": ["Банк платит клиенту штраф 1 миллион рублей", "Сотрудники финмониторинга изучают документы (обычно в течение нескольких рабочих дней) и при подтверждении легальности операций снимают ограничения с карты и мобильного приложения", "Документы никогда не рассматриваются, блокировка всегда пожизненная", "Клиента обязаны назначить директором отделения банка"], "correct": 1, "hint": "Если операции действительно имеют понятный легальный характер и подтверждены документами, большинство ограничений успешно снимается после проверки."}, {"id": 7, "topic": "Ограничения и запрос документов", "q": "Что имеет право сделать клиент, если банк отказался снимать ограничения по ДБО после проверки документов или клиент не хочет предоставлять документы?", "options": ["Перевести деньги на криптокошелёк без паспорта", "Только подать в суд на производителей банкоматов", "Подать заявление на закрытие счёта и вывод остатка собственных денежных средств на свой счёт в другом банке (или получить в кассе банка по паспорту) — банк обязан вернуть остаток денег клиенту", "Ничего — деньги остаются в банке навсегда без права возврата"], "correct": 2, "hint": "Банк не имеет права присваивать деньги клиента: при закрытии счёта остаток средств переводится по реквизитам клиента в другой банк."}, {"id": 8, "topic": "Ограничения и запрос документов", "q": "Что такое «Межбанковский чёрный список» (платформа ЦБ РФ «Знай своего клиента» / список отказников по 115-ФЗ) и почему важно не игнорировать запрос банка?", "options": ["Это внутренний рейтинг самых активных пользователей чата поддержки", "Информация о проверках по 115-ФЗ никогда не передаётся в ЦБ РФ", "Единая база Банка России, куда передаются сведения об отказах по 115-ФЗ; попадание в «красную зону» риска может привести к ограничениям сразу во всех банках страны, поэтому лучше предоставить документы или реабилитироваться через межведомственную комиссию при ЦБ РФ", "Это список клиентов, которым дарят бесплатные билеты в кино"], "correct": 2, "hint": "Игнорировать запрос финмониторинга невыгодно: если подтвердить операции документами, клиент сохраняет чистую репутацию в банковской системе."}, {"id": 9, "topic": "Стандарты работы оператора в чате", "q": "Имеет ли право оператор службы поддержки назвать клиенту в чате конкретный внутренний алгоритм или точный триггер, по которому сработала проверка 115-ФЗ?", "options": ["Да, оператор обязан скинуть клиенту внутреннюю инструкцию службы безопасности", "Оператор должен сказать, что это личная прихоть программистов", "Да, можно назвать точный порог суммы в рублях, чтобы клиент мог его обойти", "Нет! По закону (ст. 4 115-ФЗ) сотрудникам банка строго запрещено информировать клиентов о внутренних мерах, критериях и алгоритмах финансового мониторинга — можно только сообщить о факте ограничений по 115-ФЗ и списке запрашиваемых документов"], "correct": 3, "hint": "Запрет на раскрытие критериев финмониторинга — одно из самых строгих правил банковского комплаенса (ст. 4 115-ФЗ)."}, {"id": 10, "topic": "Стандарты работы оператора в чате", "q": "Клиент пишет в чат в панике и гневе: «Вы мошенники! Заблокировали мою карту, украли мои 40 000 рублей, я сейчас пойду в прокуратуру!». Как правильно построить первый ответ оператора?", "options": ["Ответить грубо: «Не надо было заниматься непонятными переводами, сами виноваты»", "Сохранять полное спокойствие и эмпатию: не спорить, сразу успокоить клиента, что его 40 000 ₽ в полной сохранности на счёте и банк их не списывал, объяснить, что ограничения введены в рамках требований 115-ФЗ, и чётко подсказать, куда загрузить документы для проверки", "Пообещать снять блокировку прямо сейчас без проверки, чтобы клиент успокоился", "Написать: «Идите в прокуратуру, нам всё равно» и закрыть чат"], "correct": 1, "hint": "Главный страх клиента при 115-ФЗ — что его деньги пропали. Когда оператор первым делом подтверждает сохранность средств и даёт понятный план действий, градус конфликта сразу падает."}, {"id": 11, "topic": "Стандарты работы оператора в чате", "q": "Клиент спрашивает: «Как мне в будущем пользоваться дебетовой картой, чтобы не попадать под проверки 115-ФЗ?»", "options": ["Посоветовать снимать все деньги в банкомате через 1 минуту после каждого перевода", "Дать полезные общие рекомендации: не принимать на личную карту оплату за коммерческие услуги/товары без оформления самозанятости или ИП, не передавать карту и доступ в приложение третьим лицам («дропперство»), оплачивать картой повседневные покупки и сохранять чеки/договоры по крупным переводам", "Сказать, что нужно каждый день переводить деньги на криптобиржи", "Посоветовать оформить 10 карт на друзей и перекидывать деньги по кругу"], "correct": 1, "hint": "Использование личной карты для бизнеса или передача карты посторонним лицам («дропам») — главные причины блокировок по 115-ФЗ."}, {"id": 12, "topic": "Стандарты работы оператора в чате", "q": "Клиент просит: «У меня заблокировали карту по 115-ФЗ, но на счёте есть автоплатёж за ЖКХ и кредит в вашем же банке. Как мне внести платёж по кредиту, если приложение не работает?»", "options": ["Объяснить, что исполнение кредитных обязательств перед банком не останавливается: пополнить кредитный счёт можно наличными через банкомат/кассу банка по паспорту или межбанковским переводом по реквизитам счёта из другого банка", "Перевести деньги с заблокированной карты вручную через личный аккаунт оператора", "Сказать, что при 115-ФЗ кредит можно вообще больше никогда не платить", "Посоветовать клиенту просто ждать, пока накопится просрочка"], "correct": 0, "hint": "Ограничение ДБО по 115-ФЗ не освобождает от уплаты кредита по графику, поэтому важно подсказать альтернативные способы внесения платежа."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Блестяще! Ты отлично знаешь правила комплаенса и 115-ФЗ! 🌟",
+  "Умница! Спокойный, точный и законный ответ! 🎉",
+  "Супер! Настоящий профессионал банковской поддержки! 👏",
+  "Молодец, всё абсолютно верно! ✨",
+  "В яблочко! Ни одного лишнего слова и полная защита клиента! 🚀"
+];
+
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.lesson-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null; answered = false;
+  document.getElementById('q-counter').textContent = `Вопрос ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить'; btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button'; div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) { checkAnswer(); }
+  else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) renderQuestion();
+    else showResults();
+  }
+}
+
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('feedback-box');
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так — давай разберёмся 💡</strong>Подсказка: ${item.hint}`;
+  }
+  resultsLog.push({ num: item.id, topic: item.topic, q: item.q, chosen: item.options[selectedOpt], isCorrect: isCorrect });
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующий вопрос →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  localStorage.setItem('pk_course_mod17', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, модуль пройден!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Банковские продукты — 115-ФЗ и финмониторинг AML (12 вопросов)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 12 вопросов решены верно!`);
+  } else {
+    lines.push(`ВОПРОСЫ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_bank_115fz_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+

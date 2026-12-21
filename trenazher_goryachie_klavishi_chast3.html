@@ -1,599 +1,379 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тренажёр горячих клавиш (Часть 3)</title>
+<title>Часть 5 • Тренажёр горячих клавиш (12 заданий)</title>
 <style>
   :root {
-    --bg: linear-gradient(135deg, #fdf4ff 0%, #eef2ff 50%, #f0f9ff 100%);
-    --card: #ffffff;
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
-    --primary-soft: #eef2ff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --ok-bg: #ecfdf5;
-    --ok-border: #10b981;
-    --ok-text: #065f46;
-    --hint-bg: #fffbeb;
-    --hint-border: #f59e0b;
-    --hint-text: #92400e;
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef2ff;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    min-height: 100vh;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    line-height: 1.5;
-  }
-  .container {
-    width: 100%;
-    max-width: 680px;
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: 0 20px 30px -10px rgba(15,23,42,0.08);
-    padding: 32px;
-    border: 1px solid rgba(255,255,255,0.9);
-  }
-  @media (max-width: 540px) {
-    .container { padding: 22px 18px; border-radius: 20px; }
-  }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--primary-soft); color: var(--primary);
-    font-weight: 700; font-size: 13px; padding: 6px 14px;
-    border-radius: 999px; margin-bottom: 14px;
-  }
-  h1 { font-size: 25px; font-weight: 800; margin-bottom: 10px; line-height: 1.25; }
-  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
-  .name-box {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px; margin-bottom: 20px;
-  }
-  .name-box label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #334155; }
-  .name-input {
-    width: 100%; padding: 11px 14px; border-radius: 10px;
-    border: 1.5px solid #cbd5e1; font-size: 15px; outline: none;
-  }
-  .name-input:focus { border-color: var(--primary); }
-  .progress-meta {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; font-size: 13.5px; font-weight: 600;
-  }
-  .progress-bg { width: 100%; height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
-  .progress-fill {
-    height: 100%; background: linear-gradient(90deg, #6366f1, #ec4899);
-    width: 0%; transition: width 0.35s ease;
-  }
-  .task-title { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
-  .task-desc { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; }
-  .kbd-zone {
-    background: #f8fafc; border: 2px dashed #cbd5e1;
-    border-radius: 18px; padding: 24px 16px; text-align: center;
-    margin-bottom: 18px; transition: all 0.2s;
-  }
-  .kbd-zone.active { border-color: var(--primary); background: #f5f7ff; }
-  .kbd-zone.ok { border-style: solid; border-color: var(--ok-border); background: var(--ok-bg); }
-  .kbd-prompt { font-size: 13px; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
-  .keys-display {
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px; flex-wrap: wrap; min-height: 46px;
-  }
-  kbd {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: #ffffff; border: 1.5px solid #cbd5e1; border-bottom-width: 3px;
-    border-radius: 10px; padding: 8px 14px; font-family: inherit;
-    font-size: 15px; font-weight: 800; color: #1e293b;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-  }
-  .plus { font-weight: 800; color: #94a3b8; }
-  .mobile-fallback {
-    margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0;
-  }
-  .mobile-label { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .chip-btn {
-    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
-    padding: 7px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
-    color: #334155; transition: all 0.15s;
-  }
-  .chip-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-  .feedback {
-    display: none; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;
-  }
-  .feedback.ok { display: block; background: var(--ok-bg); border: 1.5px solid #6ee7b7; color: var(--ok-text); }
-  .feedback.hint { display: block; background: var(--hint-bg); border: 1.5px solid #fcd34d; color: var(--hint-text); }
-  .fb-title { font-weight: 800; font-size: 15px; margin-bottom: 3px; }
-  .fb-text { font-size: 14px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 14px 20px; border-radius: 14px; border: none;
-    font-size: 15.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
-    text-decoration: none;
-  }
-  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(99,102,241,0.3); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 680px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 26px; font-weight: 800; line-height: 1.25; margin-bottom: 12px; }
+  p.desc { color: var(--muted); font-size: 15.5px; line-height: 1.55; margin-bottom: 22px; }
+  .input-group { margin-bottom: 22px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-  .btn-save { background: #0ea5e9; color: #fff; margin-bottom: 10px; }
-  .btn-save:hover { background: #0284c7; }
-  .btn-repeat { background: #10b981; color: #fff; margin-top: 10px; box-shadow: 0 4px 14px rgba(16,185,129,0.25); }
-  .btn-repeat:hover { background: #059669; transform: translateY(-1px); }
-  .btn-secondary { background: #f1f5f9; color: #0f172a; margin-top: 8px; }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
   .btn-secondary:hover { background: #e2e8f0; }
-  .btn-ghost { background: transparent; color: var(--muted); font-size: 13.5px; padding: 10px; margin-top: 6px; }
-  .btn-ghost:hover { color: var(--text); }
-  .score-circle {
-    width: 108px; height: 108px; border-radius: 50%;
-    background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    margin: 0 auto 16px;
-  }
-  .score-big { font-size: 27px; font-weight: 800; line-height: 1.1; }
-  .score-small { font-size: 12px; opacity: 0.9; }
-  .center { text-align: center; }
-  .summary-box {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 16px; padding: 14px 16px; margin: 18px 0;
-  }
-  .summary-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 0; border-bottom: 1px solid #e2e8f0; font-size: 13.5px;
-  }
-  .summary-row:last-child { border-bottom: none; }
-  .tag-ok { background: #d1fae5; color: #065f46; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-  .tag-skip { background: #fef3c7; color: #92400e; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #059669; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 18px; }
+
+  .kbd-zone { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 18px; padding: 24px 16px; text-align: center; margin-bottom: 18px; transition: 0.2s; }
+  .kbd-zone.listening { border-color: var(--primary); background: #fafaff; }
+  .kbd-zone.ok { border-style: solid; border-color: var(--success); background: var(--success-soft); }
+  .kbd-zone.err { border-style: solid; border-color: var(--danger); background: var(--danger-soft); }
+  .kbd-caption { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+  .keys-display { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; flex-wrap: wrap; }
+  .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 46px; padding: 0 14px; background: #fff; border: 2px solid #cbd5e1; border-bottom-width: 5px; border-radius: 11px; font-size: 16px; font-weight: 800; color: var(--text); box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+  .plus-sign { font-size: 18px; font-weight: 800; color: var(--muted); }
+
+  .fallback-label { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 10px; font-weight: 600; }
+  .chips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .chip-btn { padding: 12px 14px; border: 2px solid var(--border); border-radius: 13px; background: #fff; font-size: 14.5px; font-weight: 700; color: var(--text); cursor: pointer; transition: 0.15s; }
+  .chip-btn:hover:not(:disabled) { border-color: #a5b4fc; background: #fafaff; }
+  .chip-btn:disabled { cursor: default; opacity: 0.75; }
+  .chip-btn.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); opacity: 1; }
+  .chip-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); opacity: 1; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 18px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #4338ca; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
   .hidden { display: none !important; }
-  .toast {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-    background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 999px;
-    font-size: 14px; font-weight: 600; z-index: 99;
-  }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Экран 1 -->
+  <!-- START SCREEN -->
   <div id="start-screen">
-    <div class="badge">⌨️ Часть 3 • Интерактивный практикум</div>
+    <span class="badge">Часть 5 • 12 заданий на клавиатуре</span>
     <h1>Тренажёр горячих клавиш</h1>
-    <p class="subtitle">
-      Попробуй нажимать полезные комбинации прямо на клавиатуре! Если проходишь с телефона или какая-то клавиша перехватывается браузером — можно выбрать нужную комбинацию кнопкой ниже.
-    </p>
-    <div class="name-box">
-      <label for="user-name">Твоё имя (для итогового файла):</label>
-      <input type="text" id="user-name" class="name-input" placeholder="Например: Аня">
+    <p class="desc">Прочитай задачу и нажми нужную комбинацию прямо на клавиатуре! Если ты с телефона или браузер перехватывает системную клавишу (например, Win + Shift + S), просто выбери комбинацию кнопкой снизу.</p>
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
     </div>
-    <button class="btn btn-primary" onclick="startTrainer()">Начать тренировку ⌨️</button>
-    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тренировку клавиш →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
   </div>
 
-  <!-- Экран 2 -->
-  <div id="play-screen" class="hidden">
-    <div class="progress-meta">
-      <span id="step-label" style="color: var(--primary);">Задание 1 из 12</span>
-      <span id="score-live" style="color: var(--muted);">Выполнено: 0</span>
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Задание 1 из 12</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
     </div>
-    <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Задача</div>
 
-    <div class="task-title" id="task-title">Задача</div>
-    <div class="task-desc" id="task-desc">Описание</div>
-
-    <div class="kbd-zone active" id="kbd-zone">
-      <div class="kbd-prompt" id="kbd-prompt">Нажми нужную комбинацию на клавиатуре...</div>
+    <div class="kbd-zone listening" id="kbd-zone">
+      <div class="kbd-caption" id="kbd-caption">⌨️ Нажми комбинацию на клавиатуре...</div>
       <div class="keys-display" id="keys-display">
-        <span style="color:#94a3b8; font-size:14px;">Ожидание нажатия клавиш</span>
-      </div>
-
-      <div class="mobile-fallback">
-        <div class="mobile-label">Или выбери комбинацию нажатием (удобно с телефона или для системных клавиш):</div>
-        <div class="chips" id="chips-box"></div>
+        <span style="color:#94a3b8; font-size:14.5px;">Ожидаю нажатия клавиш</span>
       </div>
     </div>
 
-    <div class="feedback" id="feedback">
-      <div class="fb-title" id="fb-title"></div>
-      <div class="fb-text" id="fb-text"></div>
-    </div>
+    <div class="fallback-label">Или выбери комбинацию нажатием:</div>
+    <div class="chips-grid" id="chips-grid"></div>
 
-    <button class="btn btn-primary hidden" id="next-btn" onclick="nextTask()">Следующее задание →</button>
-    <button class="btn btn-ghost" id="hint-btn" onclick="showHint()">Подсказать, какие клавиши задействованы 💡</button>
-    <button class="btn btn-ghost" id="skip-btn" onclick="skipTask()">Пропустить задание →</button>
-    <button class="btn btn-ghost" onclick="repeatNow()">🔄 Начать тренировку заново</button>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="next-btn" onclick="nextTask()" disabled>Следующее задание →</button>
+    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 Начать тренировку заново</button>
   </div>
 
-  <!-- Экран 3 -->
+  <!-- END SCREEN -->
   <div id="end-screen" class="hidden">
-    <div class="center">
-      <div class="score-circle">
-        <div class="score-big" id="final-score">0/12</div>
-        <div class="score-small">освоено</div>
-      </div>
-      <h1 id="end-title">Супер тренировка! 🎉</h1>
-      <p class="subtitle">Теперь эти комбинации будут срабатывать на автомате и экономить кучу времени в работе.</p>
+    <span class="badge">Клавиатурный практикум пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Вот твои результаты по горячим клавишам:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 12</div>
+      <div class="score-label" id="final-percent">0% правильных комбинаций</div>
     </div>
-
-    <div class="summary-box" id="summary-list"></div>
-
-    <button class="btn btn-save" onclick="downloadReport()">💾 Сохранить результат (файл)</button>
-    <button class="btn btn-primary" onclick="copyReport()">📋 Скопировать результат</button>
-    <button class="btn btn-repeat" onclick="repeatNow()">🔄 Повторить ещё раз</button>
-    <button class="btn btn-secondary" onclick="backToStart()">⚙️ На стартовый экран</button>
-    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Повторить ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
   </div>
 </div>
 
-<div id="toast" class="toast hidden">Сохранено!</div>
-
 <script>
-  const tasks = [
-    {
-      title: "1. Скопировать выделенный текст",
-      desc: "Представь, что ты выделила нужный абзац в документе и хочешь скопировать его в буфер обмена.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyC"],
-      label: "Ctrl + C",
-      chips: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"],
-      hint: "Используй левый Ctrl и английскую букву C (от слова Copy).",
-      praise: "Молодец! Ctrl + C — самая главная комбинация в работе 🎉"
-    },
-    {
-      title: "2. Вставить скопированный текст",
-      desc: "Теперь вставь скопированный фрагмент в другое место документа.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyV"],
-      label: "Ctrl + V",
-      chips: ["Ctrl + C", "Ctrl + V", "Ctrl + P", "Ctrl + S"],
-      hint: "Нажми Ctrl вместе с английской буквой V (на русской раскладке это буква М).",
-      praise: "В точку! Ctrl + V вставляет всё из буфера обмена ✨"
-    },
-    {
-      title: "3. Вырезать фрагмент для переноса",
-      desc: "Нужно не просто скопировать абзац, а вырезать его с текущего места, чтобы перенести в другое.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyX"],
-      label: "Ctrl + X",
-      chips: ["Ctrl + Z", "Ctrl + X", "Ctrl + D", "Alt + F4"],
-      hint: "Буква X напоминает ножницы — нажми Ctrl и английскую X.",
-      praise: "Отлично! Ctrl + X работает как аккуратные ножницы 👍"
-    },
-    {
-      title: "4. Отменить случайное действие",
-      desc: "Ой! Ты случайно удалила целый абзац текста. Быстро верни его назад.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyZ"],
-      label: "Ctrl + Z",
-      chips: ["Ctrl + Z", "Ctrl + Y", "Ctrl + A", "Esc"],
-      hint: "Самая спасительная комбинация: Ctrl и последняя буква английского алфавита Z.",
-      praise: "Умница! Ctrl + Z спасает в любой непонятной ситуации 🌟"
-    },
-    {
-      title: "5. Выделить весь текст или все файлы сразу",
-      desc: "Нужно одним нажатием выделить вообще всё содержимое документа или папки.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyA"],
-      label: "Ctrl + A",
-      chips: ["Ctrl + F", "Ctrl + A", "Ctrl + H", "Shift + Tab"],
-      hint: "От английского слова All («все») — зажми Ctrl и нажми A.",
-      praise: "Супер! Ctrl + A выделяет всё за долю секунды 💫"
-    },
-    {
-      title: "6. Сохранить текущий документ",
-      desc: "Ты внесла важные правки в файл на компьютере. Сохрани изменения с клавиатуры.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyS"],
-      label: "Ctrl + S",
-      chips: ["Ctrl + S", "Ctrl + O", "Ctrl + N", "F5"],
-      hint: "От слова Save («сохранить») — зажми Ctrl и нажми S.",
-      praise: "Верно! Привычка нажимать Ctrl + S бережёт нервы 🙌"
-    },
-    {
-      title: "7. Быстрый поиск слова на странице или в документе",
-      desc: "Перед тобой длинный договор на 30 страниц, и нужно быстро найти слово «оплата».",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyF"],
-      label: "Ctrl + F",
-      chips: ["Ctrl + F", "Ctrl + G", "Ctrl + K", "Alt + Enter"],
-      hint: "От слова Find («найти») — нажми Ctrl + F.",
-      praise: "Блестяще! С Ctrl + F не нужно листать длинные тексты вручную 👏"
-    },
-    {
-      title: "8. Найти и заменить слово по всему документу",
-      desc: "В документе нужно заменить старый год «2025» на «2026» сразу во всех местах.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyH"],
-      label: "Ctrl + H",
-      chips: ["Ctrl + F", "Ctrl + H", "Ctrl + R", "Ctrl + B"],
-      hint: "Соседняя клавиша справа от F — нажми Ctrl + H.",
-      praise: "Отлично! Автозамена через Ctrl + H экономит массу времени 🎉"
-    },
-    {
-      title: "9. Сделать жирный шрифт для заголовка",
-      desc: "Выделенный заголовок в Word или Google Документах нужно сделать полужирным.",
-      ctrl: true, shift: false, alt: false, meta: false,
-      codes: ["KeyB"],
-      label: "Ctrl + B",
-      chips: ["Ctrl + I", "Ctrl + U", "Ctrl + B", "Ctrl + E"],
-      hint: "От слова Bold («жирный») — нажми Ctrl + B.",
-      praise: "Точно в цель! Ctrl + B мгновенно выделяет главное ✨"
-    },
-    {
-      title: "10. Вернуть случайно закрытую вкладку в браузере",
-      desc: "Ты случайно нажала крестик на важной вкладке с таблицей. Восстанови её!",
-      ctrl: true, shift: true, alt: false, meta: false,
-      codes: ["KeyT"],
-      label: "Ctrl + Shift + T",
-      chips: ["Ctrl + T", "Ctrl + W", "Ctrl + Shift + T", "Alt + Tab"],
-      hint: "К комбинации новой вкладки (Ctrl + T) добавляется клавиша Shift.",
-      praise: "Супер! Эта комбинация выручает каждый день 🌟"
-    },
-    {
-      title: "11. Сделать скриншот нужной области экрана",
-      desc: "Нужно выделить прямоугольник на экране Windows и сохранить его как картинку.",
-      ctrl: false, shift: true, alt: false, meta: true,
-      codes: ["KeyS"],
-      label: "Win + Shift + S",
-      chips: ["Win + Shift + S", "Win + D", "Win + L", "PrintScreen"],
-      hint: "Используется клавиша Windows (со значком флажка), Shift и буква S (часто удобнее нажать кнопкой ниже, чтобы не сворачивать окно).",
-      praise: "Умница! Инструмент «Ножницы» по Win + Shift + S — мастхэв для удалёнки 👍"
-    },
-    {
-      title: "12. Открыть Диспетчер задач напрямую",
-      desc: "Программа зависла, и нужно сразу открыть Диспетчер задач Windows в один шаг.",
-      ctrl: true, shift: true, alt: false, meta: false,
-      codes: ["Escape"],
-      label: "Ctrl + Shift + Esc",
-      chips: ["Ctrl + Alt + Del", "Ctrl + Shift + Esc", "Alt + F4", "Win + R"],
-      hint: "Зажми одновременно Ctrl, Shift и клавишу Esc в левом верхнем углу.",
-      praise: "Браво! Ты прошла весь практикум по горячим клавишам 🏆"
+const TASKS = [{"id": 1, "topic": "Работа с текстом", "task": "Скопировать выделенный фрагмент текста или файл в буфер обмена", "keys": ["Ctrl", "C"], "code": "KeyC", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"], "hint": "От английского слова Copy (Копировать)."}, {"id": 2, "topic": "Работа с текстом", "task": "Вставить ранее скопированный текст или файл", "keys": ["Ctrl", "V"], "code": "KeyV", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + V", "Ctrl + C", "Ctrl + P", "Ctrl + A"], "hint": "Клавиша V находится прямо справа от C на клавиатуре."}, {"id": 3, "topic": "Работа с текстом", "task": "Вырезать выделенный текст или файл (чтобы перенести в другое место)", "keys": ["Ctrl", "X"], "code": "KeyX", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + X", "Ctrl + Z", "Ctrl + D", "Ctrl + C"], "hint": "Буква X похожа на ножницы — она вырезает объект."}, {"id": 4, "topic": "Спасение ошибок", "task": "Отменить последнее действие (например, если случайно удалили нужный абзац)", "keys": ["Ctrl", "Z"], "code": "KeyZ", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + Z", "Ctrl + Y", "Ctrl + S", "Alt + F4"], "hint": "Самая левая нижняя буква латинского алфавита — шаг назад."}, {"id": 5, "topic": "Работа с текстом", "task": "Выделить сразу весь текст в документе или все файлы в папке", "keys": ["Ctrl", "A"], "code": "KeyA", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + A", "Ctrl + F", "Ctrl + H", "Ctrl + S"], "hint": "От английского слова All (Всё)."}, {"id": 6, "topic": "Документы и файлы", "task": "Быстро сохранить текущий документ или таблицу", "keys": ["Ctrl", "S"], "code": "KeyS", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + S", "Ctrl + P", "Ctrl + N", "Ctrl + W"], "hint": "От английского слова Save (Сохранить)."}, {"id": 7, "topic": "Поиск и замена", "task": "Найти нужное слово на странице сайта или в длинном документе", "keys": ["Ctrl", "F"], "code": "KeyF", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + F", "Ctrl + H", "Ctrl + G", "Alt + F"], "hint": "От английского слова Find (Найти)."}, {"id": 8, "topic": "Поиск и замена", "task": "Открыть окно «Найти и заменить», чтобы массово поменять слово во всём документе", "keys": ["Ctrl", "H"], "code": "KeyH", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + H", "Ctrl + R", "Ctrl + F", "Ctrl + J"], "hint": "Эта буква в английской раскладке стоит на клавише русской «Р»."}, {"id": 9, "topic": "Браузер", "task": "Открыть новую пустую вкладку в браузере", "keys": ["Ctrl", "T"], "code": "KeyT", "ctrl": true, "shift": false, "alt": false, "win": false, "options": ["Ctrl + T", "Ctrl + W", "Ctrl + N", "Ctrl + J"], "hint": "От английского слова Tab (Вкладка)."}, {"id": 10, "topic": "Браузер", "task": "Вернуть случайно закрытую вкладку в браузере", "keys": ["Ctrl", "Shift", "T"], "code": "KeyT", "ctrl": true, "shift": true, "alt": false, "win": false, "options": ["Ctrl + Shift + T", "Ctrl + Z", "Alt + Tab", "Ctrl + Alt + T"], "hint": "К обычной комбинации новой вкладки (Ctrl + T) добавляется клавиша Shift."}, {"id": 11, "topic": "Скриншоты Windows", "task": "Сделать скриншот выбранной области экрана с помощью инструмента «Ножницы»", "keys": ["Win", "Shift", "S"], "code": "KeyS", "ctrl": false, "shift": true, "alt": false, "win": true, "options": ["Win + Shift + S", "Ctrl + Shift + S", "Alt + PrintScreen", "Win + D"], "hint": "Клавиша с логотипом Windows + Shift + S (от слова Snip / Screenshot)."}, {"id": 12, "topic": "Система Windows", "task": "Напрямую открыть «Диспетчер задач», если зависла программа", "keys": ["Ctrl", "Shift", "Esc"], "code": "Escape", "ctrl": true, "shift": true, "alt": false, "win": false, "options": ["Ctrl + Shift + Esc", "Alt + F4", "Win + L", "Ctrl + Z"], "hint": "Комбинация из Ctrl, Shift и самой левой верхней клавиши Esc."}];
+const PRAISES = [
+  "Молниеносно и точно! 🎉",
+  "Умница! Руки уже запоминают! 🌟",
+  "Отлично! Настоящий профи! 👏",
+  "В точку! Супер! ✨",
+  "Прекрасно, всё верно! 🚀"
+];
+
+let currentIdx = 0;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+let isPlaying = false;
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  isPlaying = true;
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderTask();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  isPlaying = true;
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderTask();
+}
+
+function renderKeycaps(keysArr) {
+  const box = document.getElementById('keys-display');
+  box.innerHTML = '';
+  keysArr.forEach((k, i) => {
+    if (i > 0) {
+      const plus = document.createElement('span');
+      plus.className = 'plus-sign';
+      plus.textContent = '+';
+      box.appendChild(plus);
     }
-  ];
+    const cap = document.createElement('span');
+    cap.className = 'keycap';
+    cap.textContent = k;
+    box.appendChild(cap);
+  });
+}
 
-  let idx = 0;
-  let solvedCount = 0;
-  let completed = false;
-  let userName = "";
-  let logResults = [];
+function renderTask() {
+  const item = TASKS[currentIdx];
+  answered = false;
 
-  function showToast(txt) {
-    const t = document.getElementById("toast");
-    t.textContent = txt;
-    t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 2800);
-  }
+  document.getElementById('q-counter').textContent = `Задание ${currentIdx + 1} из ${TASKS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / TASKS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.task;
 
-  function startTrainer() {
-    userName = document.getElementById("user-name").value.trim() || "Участница";
-    repeatNow();
-  }
+  const zone = document.getElementById('kbd-zone');
+  zone.className = 'kbd-zone listening';
+  document.getElementById('kbd-caption').textContent = '⌨️ Нажми комбинацию на клавиатуре...';
+  document.getElementById('keys-display').innerHTML = '<span style="color:#94a3b8; font-size:14.5px;">Ожидаю нажатия клавиш</span>';
 
-  function repeatNow() {
-    idx = 0;
-    solvedCount = 0;
-    logResults = [];
-    document.getElementById("start-screen").classList.add("hidden");
-    document.getElementById("end-screen").classList.add("hidden");
-    document.getElementById("play-screen").classList.remove("hidden");
-    renderTask();
-  }
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
 
-  function renderTask() {
-    completed = false;
-    const t = tasks[idx];
-    document.getElementById("step-label").textContent = `Задание ${idx + 1} из ${tasks.length}`;
-    document.getElementById("score-live").textContent = `Выполнено: ${solvedCount}`;
-    document.getElementById("progress-fill").style.width = `${(idx / tasks.length) * 100}%`;
-    document.getElementById("task-title").textContent = t.title;
-    document.getElementById("task-desc").textContent = t.desc;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = (currentIdx + 1 < TASKS.length) ? 'Следующее задание →' : 'Посмотреть итоги 🎉';
 
-    const zone = document.getElementById("kbd-zone");
-    zone.className = "kbd-zone active";
-    document.getElementById("kbd-prompt").textContent = "Нажми комбинацию на клавиатуре...";
-    document.getElementById("keys-display").innerHTML = '<span style="color:#94a3b8; font-size:14px;">Ожидание нажатия клавиш</span>';
+  const grid = document.getElementById('chips-grid');
+  grid.innerHTML = '';
+  // Перемешаем кнопки выбора для каждого показа
+  const shuffledOpts = [...item.options].sort(() => Math.random() - 0.5);
+  const rightStr = item.keys.join(' + ');
 
-    const fb = document.getElementById("feedback");
-    fb.className = "feedback";
-    fb.style.display = "none";
+  shuffledOpts.forEach(optStr => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.textContent = optStr;
+    btn.onclick = () => evaluateCombo(optStr.split(' + '), optStr === rightStr, btn);
+    grid.appendChild(btn);
+  });
+}
 
-    document.getElementById("next-btn").classList.add("hidden");
-    document.getElementById("hint-btn").classList.remove("hidden");
-    document.getElementById("skip-btn").classList.remove("hidden");
+function evaluateCombo(pressedKeys, isCorrect, clickedBtn) {
+  if (answered) return;
+  answered = true;
 
-    const chipsBox = document.getElementById("chips-box");
-    chipsBox.innerHTML = "";
-    t.chips.forEach(ch => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip-btn";
-      b.textContent = ch;
-      b.onclick = () => checkChip(ch);
-      chipsBox.appendChild(b);
-    });
-  }
+  renderKeycaps(pressedKeys);
+  const item = TASKS[currentIdx];
+  const rightStr = item.keys.join(' + ');
+  const zone = document.getElementById('kbd-zone');
+  const fb = document.getElementById('feedback-box');
 
-  function formatKeys(parts) {
-    return parts.map(p => `<kbd>${p}</kbd>`).join('<span class="plus">+</span>');
-  }
-
-  function completeCurrent(isSkipped) {
-    if (completed) return;
-    completed = true;
-    const t = tasks[idx];
-
-    document.getElementById("hint-btn").classList.add("hidden");
-    document.getElementById("skip-btn").classList.add("hidden");
-
-    const nextBtn = document.getElementById("next-btn");
-    nextBtn.classList.remove("hidden");
-    nextBtn.textContent = idx === tasks.length - 1 ? "Посмотреть итоги 🏁" : "Следующее задание →";
-
-    const fb = document.getElementById("feedback");
-    const fbTitle = document.getElementById("fb-title");
-    const fbText = document.getElementById("fb-text");
-
-    if (!isSkipped) {
-      solvedCount++;
-      document.getElementById("score-live").textContent = `Выполнено: ${solvedCount}`;
-      const zone = document.getElementById("kbd-zone");
-      zone.className = "kbd-zone ok";
-      document.getElementById("kbd-prompt").textContent = "Верная комбинация!";
-      document.getElementById("keys-display").innerHTML = formatKeys(t.label.split(" + "));
-
-      fb.className = "feedback ok";
-      fbTitle.textContent = t.praise;
-      fbText.textContent = `Запомни: ${t.label}`;
-      fb.style.display = "block";
-      logResults.push({ title: t.title, label: t.label, ok: true });
-    } else {
-      fb.className = "feedback hint";
-      fbTitle.textContent = "Задание пропущено 💡";
-      fbText.textContent = `Подсказка на будущее: ${t.hint}`;
-      fb.style.display = "block";
-      logResults.push({ title: t.title, label: t.label, ok: false });
-    }
-
-    document.getElementById("progress-fill").style.width = `${((idx + 1) / tasks.length) * 100}%`;
-  }
-
-  function checkChip(chosenLabel) {
-    if (completed) return;
-    const t = tasks[idx];
-    if (chosenLabel === t.label) {
-      completeCurrent(false);
-    } else {
-      const fb = document.getElementById("feedback");
-      fb.className = "feedback hint";
-      document.getElementById("fb-title").textContent = "Почти! Попробуй ещё раз 💡";
-      document.getElementById("fb-text").textContent = t.hint;
-      fb.style.display = "block";
-    }
-  }
-
-  function showHint() {
-    const t = tasks[idx];
-    const fb = document.getElementById("feedback");
-    fb.className = "feedback hint";
-    document.getElementById("fb-title").textContent = "Небольшая подсказка 💡";
-    document.getElementById("fb-text").textContent = t.hint;
-    fb.style.display = "block";
-  }
-
-  function skipTask() {
-    completeCurrent(true);
-  }
-
-  function nextTask() {
-    if (idx < tasks.length - 1) {
-      idx++;
-      renderTask();
-    } else {
-      finishTrainer();
-    }
-  }
-
-  document.addEventListener("keydown", function(e) {
-    if (document.getElementById("play-screen").classList.contains("hidden") || completed) return;
-
-    const modCodes = ["ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"];
-    const pressedParts = [];
-    if (e.ctrlKey) pressedParts.push("Ctrl");
-    if (e.metaKey) pressedParts.push("Win");
-    if (e.altKey) pressedParts.push("Alt");
-    if (e.shiftKey) pressedParts.push("Shift");
-
-    const isModifierOnly = modCodes.includes(e.code);
-    if (!isModifierOnly) {
-      let keyName = e.code.startsWith("Key") ? e.code.slice(3) : (e.code === "Escape" ? "Esc" : e.key.toUpperCase());
-      pressedParts.push(keyName);
-    }
-
-    if (pressedParts.length > 0) {
-      document.getElementById("keys-display").innerHTML = formatKeys(pressedParts);
-    }
-
-    const t = tasks[idx];
-    if (t.ctrl && !isModifierOnly) {
-      e.preventDefault();
-    }
-
-    if (!isModifierOnly) {
-      const matchModifiers = (e.ctrlKey === t.ctrl) && (e.shiftKey === t.shift) && (e.altKey === t.alt) && (e.metaKey === t.meta);
-      const matchKey = t.codes.includes(e.code);
-
-      if (matchModifiers && matchKey) {
-        e.preventDefault();
-        completeCurrent(false);
-      } else if (pressedParts.length >= 2) {
-        const fb = document.getElementById("feedback");
-        fb.className = "feedback hint";
-        document.getElementById("fb-title").textContent = "Немного другая комбинация 💡";
-        document.getElementById("fb-text").textContent = t.hint;
-        fb.style.display = "block";
-      }
+  document.querySelectorAll('.chip-btn').forEach(b => {
+    b.disabled = true;
+    if (clickedBtn && b === clickedBtn) {
+      b.classList.add(isCorrect ? 'correct' : 'wrong');
+    } else if (!clickedBtn && b.textContent === pressedKeys.join(' + ')) {
+      b.classList.add(isCorrect ? 'correct' : 'wrong');
     }
   });
 
-  function finishTrainer() {
-    document.getElementById("play-screen").classList.add("hidden");
-    document.getElementById("end-screen").classList.remove("hidden");
-    document.getElementById("final-score").textContent = `${solvedCount}/${tasks.length}`;
-    document.getElementById("end-title").textContent = `${userName}, отличная работа! 🎉`;
+  if (isCorrect) {
+    score++;
+    zone.className = 'kbd-zone ok';
+    document.getElementById('kbd-caption').textContent = '✅ Верная комбинация!';
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    zone.className = 'kbd-zone err';
+    document.getElementById('kbd-caption').textContent = '❌ Нажата другая комбинация';
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Не совсем та комбинация 💡</strong>Подсказка: ${item.hint}`;
+  }
 
-    const list = document.getElementById("summary-list");
-    list.innerHTML = "";
-    logResults.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "summary-row";
-      row.innerHTML = `
-        <span>${item.title}</span>
-        <span class="${item.ok ? 'tag-ok' : 'tag-skip'}">${item.ok ? 'Выполнено ✓' : 'Повторить'}</span>
-      `;
-      list.appendChild(row);
+  resultsLog.push({
+    num: item.id,
+    topic: item.topic,
+    task: item.task,
+    pressed: pressedKeys.join(' + '),
+    expected: rightStr,
+    isCorrect: isCorrect
+  });
+
+  document.getElementById('next-btn').disabled = false;
+}
+
+document.addEventListener('keydown', function(e) {
+  if (!isPlaying || answered) return;
+  const modCodes = ['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'];
+  if (modCodes.includes(e.code)) {
+    // Показываем удерживаемые модификаторы в реальном времени
+    const held = [];
+    if (e.ctrlKey) held.push('Ctrl');
+    if (e.metaKey) held.push('Win');
+    if (e.altKey) held.push('Alt');
+    if (e.shiftKey) held.push('Shift');
+    if (held.length > 0) renderKeycaps(held);
+    return;
+  }
+
+  e.preventDefault();
+  const item = TASKS[currentIdx];
+
+  const pressed = [];
+  if (e.ctrlKey) pressed.push('Ctrl');
+  if (e.metaKey) pressed.push('Win');
+  if (e.altKey) pressed.push('Alt');
+  if (e.shiftKey) pressed.push('Shift');
+
+  let mainKey = e.code.replace('Key', '');
+  if (e.code === 'Escape') mainKey = 'Esc';
+  pressed.push(mainKey);
+
+  const isCorrect = (
+    e.ctrlKey === item.ctrl &&
+    e.shiftKey === item.shift &&
+    e.altKey === item.alt &&
+    e.metaKey === item.win &&
+    e.code === item.code
+  );
+
+  evaluateCombo(pressed, isCorrect, null);
+});
+
+function nextTask() {
+  currentIdx++;
+  if (currentIdx < TASKS.length) {
+    renderTask();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  isPlaying = false;
+  localStorage.setItem('pk_course_mod3', JSON.stringify({ label: `${score}/${TASKS.length}` }));
+
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+
+  const pct = Math.round((score / TASKS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, тренировка завершена!`;
+  document.getElementById('final-score').textContent = `${score} / ${TASKS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных комбинаций`;
+
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  resultsLog.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = r.isCorrect ? '✅' : '📌';
+    row.innerHTML = `<span>${icon} ${r.task}</span><span class="stat-val">${r.pressed}</span>`;
+    statsBox.appendChild(row);
+  });
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / TASKS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Тренажёр горячих клавиш (12 заданий)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${TASKS.length} (${pct}%)`,
+    `--------------------------------------------------`
+  ];
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 12 комбинаций нажаты верно!`);
+  } else {
+    lines.push(`КОМБИНАЦИИ ДЛЯ ПОВТОРЕНИЯ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. ${m.task} (нажато: ${m.pressed})`);
     });
   }
+  return lines.join('\n');
+}
 
-  function buildReport() {
-    const now = new Date().toLocaleString("ru-RU");
-    let txt = `РЕЗУЛЬТАТЫ ТРЕНАЖЁРА ГОРЯЧИХ КЛАВИШ (ЧАСТЬ 3)\n`;
-    txt += `Участница: ${userName} | Дата: ${now}\n`;
-    txt += `Итог: ${solvedCount} из ${tasks.length} комбинаций выполнено\n\n`;
-    logResults.forEach(r => {
-      txt += `${r.ok ? '[✓]' : '[ ]'} ${r.title} (${r.label})\n`;
-    });
-    return txt;
-  }
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_klavishi_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
-  function copyReport() {
-    navigator.clipboard.writeText(buildReport()).then(() => {
-      showToast("Результат скопирован в буфер! 📋");
-    });
-  }
-
-  function downloadReport() {
-    const blob = new Blob([buildReport()], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const safeName = userName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-    a.href = url;
-    a.download = `Rezultat_Klavishi_${safeName}_${solvedCount}_iz_${tasks.length}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("Файл с результатами сохранён 💾");
-  }
-
-  function backToStart() {
-    document.getElementById("end-screen").classList.add("hidden");
-    document.getElementById("start-screen").classList.remove("hidden");
-  }
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
 </script>
-
-</body>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
 </html>
+

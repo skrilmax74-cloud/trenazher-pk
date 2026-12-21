@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Курс 2 • Облачные диски (Яндекс Диск и Google Диск)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; line-height: 1.55; padding: 20px; }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .card { background: #ffffff; border-radius: 20px; padding: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06); margin-bottom: 20px; }
+  .badge { display: inline-block; background: #e0e7ff; color: #3730a3; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 99px; margin-bottom: 12px; }
+  h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; color: #0f172a; }
+  .lead { color: #475569; font-size: 15.5px; margin-bottom: 22px; }
+  
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { background: #f1f5f9; border: 2px solid transparent; color: #334155; padding: 9px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .tab-btn:hover { background: #e2e8f0; }
+  .tab-btn.active { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+  
+  .theory-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+  .theory-box h3 { font-size: 18px; margin-bottom: 12px; color: #1e293b; }
+  .theory-list { list-style: none; display: grid; gap: 10px; }
+  .theory-list li { background: #ffffff; padding: 12px 15px; border-radius: 12px; border-left: 4px solid #3b82f6; font-size: 14.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+  .theory-list li strong { color: #0f172a; }
+  
+  .input-group { margin-bottom: 18px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+  .input-group input { width: 100%; padding: 13px 16px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 15px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: #3b82f6; }
+  
+  .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 15px 22px; border-radius: 14px; font-size: 16px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; transition: 0.2s; }
+  .btn-primary { background: #2563eb; color: #ffffff; margin-bottom: 10px; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: #f1f5f9; color: #0f172a; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: #10b981; color: #ffffff; margin-bottom: 10px; }
+  .btn-success:hover { background: #059669; }
+  
+  .hidden { display: none !important; }
+  
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+  .progress-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.3s ease; }
+  
+  .q-title { font-size: 19px; font-weight: 800; margin-bottom: 18px; color: #0f172a; }
+  .options { display: grid; gap: 10px; margin-bottom: 18px; }
+  .opt { text-align: left; background: #f8fafc; border: 2px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; font-size: 15px; font-weight: 600; color: #1e293b; cursor: pointer; transition: 0.15s; }
+  .opt:hover:not(:disabled) { border-color: #93c5fd; background: #eff6ff; }
+  .opt.selected { border-color: #2563eb; background: #eff6ff; }
+  .opt.correct { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+  .opt.wrong { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+  
+  .feedback { padding: 14px 16px; border-radius: 12px; font-size: 14.5px; margin-bottom: 18px; font-weight: 600; }
+  .feedback.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .feedback.err { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  
+  .res-score { font-size: 36px; font-weight: 900; color: #2563eb; margin: 10px 0; }
+  .res-msg { font-size: 16px; color: #334155; margin-bottom: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+  <!-- ЭКРАН 1: МИНИ-КУРС И СТАРТ -->
+  <div id="start-screen" class="card">
+    <span class="badge">Раздел 1 • Курс 2 из 3 • Теория + 10 вопросов</span>
+    <h1>☁️ Облачные диски: Яндекс Диск и Google Диск</h1>
+    <p class="lead">Изучи 4 конспекта по работе с облачными хранилищами, настройке прав доступа и совместному редактированию документов, а затем закрепи знания на практике.</p>
+    
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab(0)">1. Права доступа</button>
+      <button class="tab-btn" onclick="showTab(1)">2. Совместная работа</button>
+      <button class="tab-btn" onclick="showTab(2)">3. Файлы и папки</button>
+      <button class="tab-btn" onclick="showTab(3)">4. Частые ошибки</button>
+    </div>
+    
+    <div id="tab-0" class="theory-box">
+      <h3>🔑 Правильная настройка доступа по ссылке</h3>
+      <ul class="theory-list">
+        <li><strong>Не копируй ссылку из адресной строки просто так:</strong> по умолчанию новый файл закрыт, и у коллеги откроется экран <em>«Нет доступа / Запросить доступ»</em>. Всегда нажимай кнопку <strong>«Поделиться» / «Настроить доступ»</strong>.</li>
+        <li><strong>Три уровня прав в Google Диске:</strong> <em>«Читатель»</em> (только просмотр и скачивание), <em>«Комментатор»</em> (может оставлять заметки на полях, но не меняет текст) и <em>«Редактор»</em> (полное изменение файла).</li>
+        <li><strong>Публичная ссылка на Яндекс Диске:</strong> переключатель «Поделиться» создаёт короткую ссылку. Чтобы коллеги могли править документ онлайн, при создании файла выбирай формат Яндекс Документов (или разрешай редактирование по ссылке).</li>
+        <li><strong>Доступ только для конкретных людей:</strong> если документ конфиденциальный, вместо «Все, у кого есть ссылка» впиши рабочую почту коллеги в поле приглашения.</li>
+      </ul>
+    </div>
+    
+    <div id="tab-1" class="theory-box hidden">
+      <h3>🤝 Совместное редактирование и версии</h3>
+      <ul class="theory-list">
+        <li><strong>Никаких «Отчёт_финал_2_испр.xlsx»:</strong> в облачных таблицах и документах вся команда работает в одном файле одновременно — изменения сохраняются автоматически каждую секунду.</li>
+        <li><strong>Режим «Советовать» (Предлагать правки):</strong> если нужно поправить чужой текст, но оставить решение за автором, включи режим <em>«Советовать»</em> — правки выделятся цветом, и владелец сможет принять или отклонить их одним кликом.</li>
+        <li><strong>История версий (спасение при случайном удалении):</strong> если кто-то случайно стёр важную таблицу, открой <em>Файл → История версий</em> (в Google) или раздел <em>История</em> (в Яндексе) и откати документ на нужное время.</li>
+        <li><strong>Упоминания в комментариях:</strong> введи символ <strong>@</strong> и почту/имя коллеги внутри комментария к ячейке или абзацу — человеку придёт уведомление со ссылкой прямо на это место.</li>
+      </ul>
+    </div>
+    
+    <div id="tab-2" class="theory-box hidden">
+      <h3>🗂️ Порядок в облаке, копии и скачивание</h3>
+      <ul class="theory-list">
+        <li><strong>Локальный файл vs облачный:</strong> если скачать таблицу из облака на рабочий стол и править её в Excel на ПК, изменения <strong>не появятся</strong> в облачной ссылке у руководителя. Править нужно прямо в браузере.</li>
+        <li><strong>«Создать копию» для шаблонов:</strong> если руководитель дал ссылку на общий шаблон отчёта с правами «Читатель», не проси доступ на редактирование — нажми <em>Файл → Создать копию</em> на свой Диск и заполняй личный экземпляр.</li>
+        <li><strong>Скачивание в нужном формате:</strong> любой облачный документ можно выгрузить на компьютер через <em>Файл → Скачать</em> в формате `.xlsx`, `.docx` или готового `.pdf` для отправки клиенту.</li>
+        <li><strong>Корзина в облаке:</strong> удалённые файлы попадают в Корзину облачного диска и хранятся там 30 дней — их всегда можно восстановить до окончательной очистки.</li>
+      </ul>
+    </div>
+    
+    <div id="tab-3" class="theory-box hidden">
+      <h3>⚠️ Топ-4 ошибки новичков с облаком</h3>
+      <ul class="theory-list">
+        <li><strong>Дали права «Редактор» на шаблон для всех:</strong> каждый сотрудник начинает вписывать свои данные поверх чужих. Для шаблонов всегда ставь право <em>«Читатель»</em>.</li>
+        <li><strong>Закончилось место на Диске:</strong> если облако заполнено на 100%, перестают загружаться новые файлы (а в Google ещё и перестаёт приходить почта Gmail). Проверяй раздел «Хранилище» и очищай Корзину.</li>
+        <li><strong>Открытие рабочего файла с личного аккаунта:</strong> если у тебя в браузере открыта личная почта, а доступ выдан на рабочую, переключи аватарку аккаунта в правом верхнем углу окна.</li>
+        <li><strong>Загрузка тяжёлых видео в чат вместо облака:</strong> большие записи экрана и архивы загружай на облачный диск и отправляй коллеге короткую ссылку — так чат не зависнет.</li>
+      </ul>
+    </div>
+    
+    <div class="input-group">
+      <label for="userName">Твоё имя (для итогового отчёта):</label>
+      <input type="text" id="userName" placeholder="Например: Аня">
+    </div>
+    
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тренажёр (10 вопросов) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+  
+  <!-- ЭКРАН 2: ТЕСТИРОВАНИЕ -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="q-counter">Вопрос 1 из 10</span>
+        <span id="q-score">Верно: 0</span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+    
+    <div id="q-title" class="q-title"></div>
+    <div id="options-box" class="options"></div>
+    <div id="feedback-box" class="feedback hidden"></div>
+    
+    <button id="check-btn" class="btn btn-primary" onclick="checkAnswer()">Ответить</button>
+    <button id="next-btn" class="btn btn-primary hidden" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+  
+  <!-- ЭКРАН 3: РЕЗУЛЬТАТЫ -->
+  <div id="end-screen" class="card hidden" style="text-align: center;">
+    <span class="badge">Модуль завершён!</span>
+    <h1>Отличная работа, <span id="res-name"></span>!</h1>
+    <div id="res-score" class="res-score">0 / 10</div>
+    <p id="res-msg" class="res-msg"></p>
+    
+    <button class="btn btn-success" onclick="downloadReport()">💾 Сохранить отчёт (.txt)</button>
+    <button class="btn btn-primary" onclick="restartQuiz()">🔄 Пройти тренажёр ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Ты создала таблицу в Google Диске и просто скопировала ссылку из адресной строки браузера, отправив её коллеге. Что произойдёт при переходе?",
+    opts: [
+      "У коллеги появится экран «Нет доступа», если не настроить права через кнопку «Поделиться»",
+      "Коллега сразу сможет редактировать таблицу без всяких настроек",
+      "Таблица автоматически скачается на компьютер коллеги в формате PDF",
+      "Ссылка будет работать ровно 15 минут, после чего удалится"
+    ],
+    ans: 0,
+    hint: "По умолчанию любой новый файл в облаке приватный — открыть его по ссылке можно только через настройки доступа."
+  },
+  {
+    q: "Руководитель прислал ссылку на общий шаблон отчёта с правами «Читатель». Как правильно сделать свой отчёт на его основе?",
+    opts: [
+      "Нажать «Файл → Создать копию», чтобы сохранить личную копию на свой Диск и заполнять её",
+      "Написать в поддержку с требованием взломать права файла",
+      "Сделать скриншот таблицы и вписать цифры в Paint",
+      "Попросить права «Редактор» и вписать свои данные прямо в общий шаблон поверх текста руководителя"
+    ],
+    ans: 0,
+    hint: "Шаблоны специально закрывают от правки — каждый сотрудник делает собственную копию на свой диск."
+  },
+  {
+    q: "Какой уровень доступа нужно выбрать в Google Документах, если коллега должен только проверить текст и оставить замечания на полях, не меняя сам документ?",
+    opts: [
+      "Комментатор",
+      "Редактор",
+      "Читатель",
+      "Владелец"
+    ],
+    ans: 0,
+    hint: "Между просмотром («Читатель») и полной правкой («Редактор») есть промежуточная роль специально для замечаний."
+  },
+  {
+    q: "Во время совместной работы в облачной таблице кто-то случайно удалил важный лист с расчётами за прошлый месяц. Как быстрее всего вернуть данные?",
+    opts: [
+      "Открыть «Файл → История версий» и восстановить состояние документа до удаления",
+      "Перезагрузить роутер и заново зайти в браузер",
+      "Нажать Ctrl + V в пустой вкладке браузера",
+      "Никак, в облачных документах удалённые данные не сохраняются"
+    ],
+    ans: 0,
+    hint: "Облачные редакторы автоматически записывают каждый шаг изменений в специальный журнал версий."
+  },
+  {
+    q: "Ты скачала облачную таблицу себе на рабочий стол, открыла её в обычном Excel на компьютере и внесла правки. Увидит ли их руководитель по старой ссылке в браузере?",
+    opts: [
+      "Нет, скачанный файл стал отдельной локальной копией — для синхронизации нужно править документ в браузере (или загрузить файл заново)",
+      "Да, любые локальные файлы на рабочем столе автоматически меняют ссылки в интернете",
+      "Да, если нажать клавишу F5 в Проводнике Windows",
+      "Только если выключить компьютер на ночь"
+    ],
+    ans: 0,
+    hint: "Файл на жёстком диске ПК и документ в облаке по ссылке живут раздельно, если не настроена специальная синхронизация."
+  },
+  {
+    q: "Как в комментариях к облачному документу сделать так, чтобы конкретному коллеге пришло уведомление со ссылкой прямо на нужный абзац?",
+    opts: [
+      "Написать в комментарии символ @ и выбрать имя или рабочую почту коллеги",
+      "Написать имя коллеги заглавными буквами и поставить три восклицательных знака",
+      "Выделить абзац красным цветом",
+      "Отправить пустой комментарий и нажать Enter 5 раз"
+    ],
+    ans: 0,
+    hint: "В облачных редакторах для адресного вызова сотрудника используется тот же символ, что и в мессенджерах."
+  },
+  {
+    q: "Тебе нужно отправить клиенту готовый договор из Google Документов так, чтобы он не мог случайно сдвинуть в нём текст и открыл его на любом телефоне. Как лучше выгрузить файл?",
+    opts: [
+      "Выбрать «Файл → Скачать → Документ PDF (.pdf)»",
+      "Отправить ссылку с правами «Редактор»",
+      "Скопировать текст и вставить в Блокнот (.txt)",
+      "Сфотографировать монитор на телефон"
+    ],
+    ans: 0,
+    hint: "Формат PDF фиксирует вёрстку документа и открывается одинаково на любых устройствах без искажений."
+  },
+  {
+    q: "При переходе по рабочей ссылке на Google Диск браузер пишет «Нет доступа», хотя руководитель точно выдал его на твою рабочую почту. Что нужно проверить в первую очередь?",
+    opts: [
+      "Не открыт ли сейчас в правом верхнем углу браузера твой личный аккаунт вместо рабочего",
+      "Хватает ли заряда батареи на ноутбуке",
+      "Подключена ли проводная мышь к разъёму USB",
+      "Не включён ли Caps Lock на клавиатуре"
+    ],
+    ans: 0,
+    hint: "Если на компьютере выполнено несколько входов в почту, облако часто открывается от имени первого (личного) профиля."
+  },
+  {
+    q: "Какой режим в Google Документах позволяет вносить изменения в текст так, чтобы автор видел все твои исправления цветными пометками и мог принять или отклонить каждое?",
+    opts: [
+      "Режим «Советовать» (Предлагать правки)",
+      "Режим «Во весь экран»",
+      "Режим «Инкогнито»",
+      "Режим «Только чтение»"
+    ],
+    ans: 0,
+    hint: "Этот режим специально создан для согласования текстов и договоров между редактором и автором."
+  },
+  {
+    q: "Ты случайно удалила нужную папку на Яндекс Диске или Google Диске. Где её можно найти и восстановить в течение 30 дней?",
+    opts: [
+      "В разделе «Корзина» внутри самого облачного диска",
+      "В стандартной Корзине на рабочем столе Windows",
+      "В истории загрузок браузера (Ctrl + J)",
+      "В папке C:\Program Files"
+    ],
+    ans: 0,
+    hint: "У каждого облачного хранилища есть собственная Корзина в левом меню интерфейса."
+  }
+];
+
+let idx = 0, score = 0, selected = null, answered = false;
+
+function showTab(n) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === n));
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('tab-' + i).classList.toggle('hidden', i !== n);
+  }
+}
+
+function startQuiz() {
+  idx = 0; score = 0; selected = null; answered = false;
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQ();
+}
+
+function renderQ() {
+  answered = false; selected = null;
+  const item = QUESTIONS[idx];
+  document.getElementById('q-counter').textContent = `Вопрос ${idx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-score').textContent = `Верно: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(idx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-title').textContent = item.q;
+  
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  
+  const order = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  order.sort(() => Math.random() - 0.5);
+  
+  order.forEach((optObj) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = optObj.text;
+    btn.dataset.correct = optObj.isCorrect ? '1' : '0';
+    btn.onclick = () => {
+      if (answered) return;
+      document.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selected = btn;
+    };
+    box.appendChild(btn);
+  });
+  
+  const fb = document.getElementById('feedback-box');
+  fb.classList.add('hidden');
+  fb.className = 'feedback hidden';
+  document.getElementById('check-btn').classList.remove('hidden');
+  document.getElementById('next-btn').classList.add('hidden');
+}
+
+function checkAnswer() {
+  if (!selected || answered) return;
+  answered = true;
+  const isOk = selected.dataset.correct === '1';
+  const fb = document.getElementById('feedback-box');
+  
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    if (b === selected && !isOk) b.classList.add('wrong');
+    if (b === selected && isOk) b.classList.add('correct');
+  });
+  
+  if (isOk) {
+    score++;
+    fb.textContent = "✅ Отлично! Всё верно.";
+    fb.className = "feedback ok";
+  } else {
+    fb.textContent = "💡 Не совсем так. Подсказка: " + QUESTIONS[idx].hint;
+    fb.className = "feedback err";
+  }
+  
+  document.getElementById('q-score').textContent = `Верно: ${score}`;
+  document.getElementById('check-btn').classList.add('hidden');
+  document.getElementById('next-btn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < QUESTIONS.length) {
+    renderQ();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const name = document.getElementById('userName').value.trim() || 'Ученик';
+  document.getElementById('res-name').textContent = name;
+  document.getElementById('res-score').textContent = `${score} / ${QUESTIONS.length}`;
+  
+  let msg = "Хорошее начало! Просмотри конспекты выше ещё раз и попробуй набрать максимум.";
+  if (score >= 9) msg = "Блестяще! Ты уверенно владеешь облачными дисками и правами доступа.";
+  else if (score >= 7) msg = "Отличный результат! База по облачным хранилищам усвоена хорошо.";
+  document.getElementById('res-msg').textContent = msg;
+  
+  localStorage.setItem('pk_course_mod21', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function downloadReport() {
+  const name = document.getElementById('userName').value.trim() || 'Ученик';
+  const text = `Отчёт по курсу: Облачные диски (Яндекс Диск и Google Диск)\nИмя: ${name}\nРезультат: ${score} из ${QUESTIONS.length}\nДата: ${new Date().toLocaleDateString('ru-RU')}`;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'otchet_oblachnye_diski.txt';
+  a.click();
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script>
+</body>
+</html>

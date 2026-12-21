@@ -1,0 +1,649 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Часть 10: Симулятор рабочего места (Чат + CRM)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; min-height: 100vh; padding: 20px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; background: #fff; padding: 16px 22px; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+  .header h1 { font-size: 19px; font-weight: 800; color: #0f172a; }
+  .badge { background: #e0e7ff; color: #3730a3; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .progress-wrap { background: #e2e8f0; height: 8px; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress-bar { background: linear-gradient(90deg, #4f46e5, #06b6d4); height: 100%; width: 0%; transition: width 0.35s ease; }
+
+  .card-intro, .card-end { background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 4px 20px rgba(15,23,42,0.06); max-width: 680px; margin: 30px auto; text-align: center; }
+  .card-intro h2, .card-end h2 { font-size: 24px; margin-bottom: 12px; }
+  .card-intro p, .card-end p { color: #475569; line-height: 1.6; margin-bottom: 20px; font-size: 15.5px; }
+  .input-name { width: 100%; max-width: 340px; padding: 13px 16px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 15px; margin-bottom: 18px; outline: none; transition: 0.2s; }
+  .input-name:focus { border-color: #4f46e5; }
+
+  .workspace { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+
+  .panel { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); }
+  .panel-title { font-size: 15px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+
+  .chat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 14px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 11px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; max-width: 88%; }
+  .msg-client { background: #fff; border: 1px solid #cbd5e1; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg-client .sender { font-size: 12px; font-weight: 700; color: #4f46e5; margin-bottom: 4px; }
+  .msg-agent { background: #4f46e5; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+  .tpl-label { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+  .tpl-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+  .tpl-btn { text-align: left; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 11px; padding: 9px 12px; font-size: 13.5px; color: #1e293b; cursor: pointer; transition: 0.15s; line-height: 1.4; }
+  .tpl-btn:hover { border-color: #4f46e5; background: #eef2ff; }
+  .tpl-btn.active { border-color: #4f46e5; background: #e0e7ff; font-weight: 600; }
+
+  textarea { width: 100%; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 14.5px; line-height: 1.5; resize: vertical; outline: none; transition: 0.2s; }
+  textarea:focus { border-color: #4f46e5; }
+
+  .crm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .crm-field { background: #f8fafc; padding: 10px 12px; border-radius: 11px; border: 1px solid #e2e8f0; }
+  .crm-field span { display: block; font-size: 11.5px; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+  .crm-field strong { font-size: 14px; color: #0f172a; word-break: break-word; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+  select { width: 100%; padding: 11px 12px; border: 2px solid #cbd5e1; border-radius: 11px; font-size: 14px; background: #fff; outline: none; }
+  select:focus { border-color: #4f46e5; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 13px; font-size: 15px; font-weight: 700; border: none; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: #4f46e5; color: #fff; width: 100%; }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-success { background: #10b981; color: #fff; width: 100%; margin-top: 10px; }
+  .btn-success:hover { background: #059669; }
+  .btn-secondary { background: #f1f5f9; color: #0f172a; width: 100%; margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  .feedback { margin-top: 14px; padding: 14px 16px; border-radius: 13px; font-size: 14px; line-height: 1.55; display: none; }
+  .feedback.ok { background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; display: block; }
+  .feedback.err { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; display: block; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+  .stat-box { background: #f8fafc; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
+  .stat-box .num { font-size: 22px; font-weight: 800; color: #4f46e5; }
+  .stat-box .lbl { font-size: 12.5px; color: #64748b; margin-top: 3px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>💬 Часть 10: Симулятор рабочего места (Чат + CRM)</h1>
+    <span class="badge" id="stepBadge">15 рабочих диалогов</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <!-- СТАРТ -->
+  <div class="card-intro" id="introScreen">
+    <h2>Добро пожаловать на смену оператора!</h2>
+    <p>Перед вами рабочее место: слева — <strong>онлайн-чат с клиентом</strong>, справа — <strong>карточка сделки в CRM</strong>. В каждом из <strong>15 диалогов</strong> выберите подходящий шаблон, замените переменные в квадратных скобках (например, <code>[Имя]</code>, <code>[Номер]</code>) на реальные данные из CRM, обновите этап сделки и оставьте короткий комментарий для коллег.</p>
+    <input type="text" id="userName" class="input-name" placeholder="Введите ваше имя (необязательно)">
+    <br>
+    <button class="btn btn-primary" style="max-width:340px;" onclick="startSim()">Начать рабочую смену</button>
+    <a href="index.html" class="btn btn-secondary" style="max-width:340px;">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- РАБОЧЕЕ ОКНО -->
+  <div class="workspace hidden" id="workScreen">
+    <div class="panel">
+      <div class="panel-title">
+        <span>💬 Онлайн-чат с клиентом</span>
+        <span id="chatTimer" style="font-size:12px;color:#10b981;">● В сети</span>
+      </div>
+      <div class="chat-box" id="chatHistory"></div>
+
+      <div class="tpl-label">1. Выберите подходящий шаблон и отредактируйте переменные:</div>
+      <div class="tpl-list" id="tplContainer"></div>
+
+      <div class="tpl-label">2. Сообщение клиенту (проверьте, чтобы не осталось скобок [ ]):</div>
+      <textarea id="agentReply" rows="4" placeholder="Выберите шаблон выше или напишите вежливый ответ с данными клиента..."></textarea>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>🗂️ Карточка сделки CRM</span>
+        <span id="orderIdBadge" style="color:#4f46e5;">#0000</span>
+      </div>
+      <div class="crm-grid" id="crmFields"></div>
+
+      <div class="form-group">
+        <label for="crmStatus">3. Новый этап сделки в CRM:</label>
+        <select id="crmStatus"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="crmNote">4. Внутренний комментарий для отдела / коллег:</label>
+        <textarea id="crmNote" rows="2" placeholder="Кратко зафиксируйте суть обращения и принятые меры..."></textarea>
+      </div>
+
+      <button class="btn btn-primary" id="submitBtn" onclick="checkCase()">Отправить ответ и сохранить CRM</button>
+      <button class="btn btn-success hidden" id="nextBtn" onclick="nextCase()">Следующий клиент →</button>
+      <a href="index.html" class="btn btn-secondary">← В главное меню</a>
+    </div>
+  </div>
+
+  <!-- ФИНАЛ -->
+  <div class="card-end hidden" id="endScreen">
+    <h2>🎉 Рабочая смена успешно завершена!</h2>
+    <p id="endSummaryText">Вы обработали все 15 обращений в чате и корректно заполнили карточки CRM.</p>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num" id="statDone">15/15</div><div class="lbl">Диалогов закрыто</div></div>
+      <div class="stat-box"><div class="num" id="statFirstTry">0</div><div class="lbl">С первой попытки</div></div>
+      <div class="stat-box"><div class="num" id="statAccuracy">100%</div><div class="lbl">Точность работы</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить отчёт смены (.txt)</button>
+    <button class="btn btn-success" onclick="copyReport()">📋 Скопировать результат в буфер</button>
+    <button class="btn btn-secondary" onclick="restartSim()">🔄 Пройти смену ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const CASES = [
+  {
+    orderId: "#4812",
+    clientName: "Анна",
+    clientFull: "Анна Соколова",
+    phone: "+7 (916) 442-18-90",
+    product: "Кофемашина Delonghi",
+    extraLabel: "Трек-номер СДЭК",
+    extraVal: "1498823104",
+    currentStatus: "Передан в доставку",
+    message: "Здравствуйте! Заказывала у вас кофемашину, подскажите, пожалуйста, где сейчас посылка и какой у неё трек-номер?",
+    templates: [
+      "Здравствуйте, [Имя]! Ваш заказ [Номер] уже передан в доставку СДЭК. Отслеживать посылку можно по трек-номеру [Трек].",
+      "Добрый день, [Имя]! Оформляем возврат средств по заказу [Номер], деньги поступят на карту в течение 3 рабочих дней.",
+      "Здравствуйте! К сожалению, товар по заказу [Номер] закончился на складе, предлагаем замену."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["анна", "4812", "1498823104"],
+    statuses: ["Новый заказ", "Передан в доставку", "Ожидает клиента в ПВЗ", "Возврат оформлен", "Заказ отменён"],
+    correctStatus: "Передан в доставку",
+    hint: "Выберите первый шаблон про доставку СДЭК, подставьте имя (Анна), номер заказа (4812) и трек-номер (1498823104), а статус в CRM оставьте «Передан в доставку»."
+  },
+  {
+    orderId: "#4819",
+    clientName: "Дмитрий",
+    clientFull: "Дмитрий Волков",
+    phone: "+7 (903) 715-60-22",
+    product: "Умная колонка Яндекс Станция",
+    extraLabel: "Текущая дата доставки",
+    extraVal: "22 декабря",
+    message: "Добрый день! Завтра 22 декабря не смогу принять курьера по заказу 4819 — буду в командировке. Можно перенести доставку на 25 декабря?",
+    templates: [
+      "Здравствуйте, [Имя]! Промокод успешно применён к заказу [Номер], новая сумма отображается в корзине.",
+      "Добрый день, [Имя]! Конечно, перенесли доставку заказа [Номер] на [Дата]. Курьер позвонит за час до приезда.",
+      "Здравствуйте, [Имя]! Выслали дубликат электронного чека по заказу [Номер] на вашу почту."
+    ],
+    correctTplIndex: 1,
+    requiredTokens: ["дмитрий", "4819", "25 декабря"],
+    statuses: ["Передан в доставку", "Доставка перенесена", "Заказ отменён", "Ожидает оплаты"],
+    correctStatus: "Доставка перенесена",
+    hint: "Используйте шаблон переноса доставки: укажите имя (Дмитрий), номер заказа (4819) и новую дату (25 декабря), а в CRM выберите «Доставка перенесена»."
+  },
+  {
+    orderId: "#4825",
+    clientName: "Елена",
+    clientFull: "Елена Морозова",
+    phone: "+7 (925) 301-44-78",
+    product: "Беспроводные наушники Sony",
+    extraLabel: "Почта бухгалтерии",
+    extraVal: "buh@vector-stroy.ru",
+    message: "Здравствуйте! Покупали у вас наушники для сотрудника компании, нужен закрывающий счёт на оплату для юрлица на почту buh@vector-stroy.ru.",
+    templates: [
+      "Здравствуйте, [Имя]! Сформировали счёт на оплату для юрлица по заказу [Номер] и отправили его на почту [Почта].",
+      "Добрый день, [Имя]! Гарантия на товар по заказу [Номер] составляет 12 месяцев со дня получения.",
+      "Здравствуйте, [Имя]! Адрес доставки по заказу [Номер] успешно изменён до отгрузки со склада."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["елена", "4825", "buh@vector-stroy.ru"],
+    statuses: ["Новый заказ", "Выставлен счёт юрлицу", "Передан в доставку", "Заказ отменён"],
+    correctStatus: "Выставлен счёт юрлицу",
+    hint: "Выберите шаблон про счёт для юрлица, замените [Имя] на Елена, [Номер] на 4825, [Почта] на buh@vector-stroy.ru и поставьте этап «Выставлен счёт юрлицу»."
+  },
+  {
+    orderId: "#4831",
+    clientName: "Игорь",
+    clientFull: "Игорь Лебедев",
+    phone: "+7 (985) 890-12-34",
+    product: "Робот-пылесос Xiaomi",
+    extraLabel: "Статус сборки",
+    extraVal: "На складе (не отгружен)",
+    message: "Привет! Оформил заказ 4831, но по привычке указал старый адрес. Поменяйте, пожалуйста, доставку на ул. Ленина, д. 15, кв. 42, пока не отправили.",
+    templates: [
+      "Добрый день, [Имя]! Ваш заказ [Номер] уже вручён курьером, изменить адрес невозможно.",
+      "Здравствуйте, [Имя]! Успели обновить адрес доставки по заказу [Номер] на [Адрес] до отгрузки со склада.",
+      "Здравствуйте, [Имя]! Оформили бесплатную досылку недостающего товара по заказу [Номер]."
+    ],
+    correctTplIndex: 1,
+    requiredTokens: ["игорь", "4831", "ленина"],
+    statuses: ["На сборке (адрес обновлён)", "Заказ отменён", "Возврат оформлен", "Вручён клиенту"],
+    correctStatus: "На сборке (адрес обновлён)",
+    hint: "Подойдёт второй шаблон: впишите Игорь, 4831 и новый адрес (ул. Ленина, д. 15, кв. 42), а статус переведите в «На сборке (адрес обновлён)»."
+  },
+  {
+    orderId: "#4839",
+    clientName: "Ольга",
+    clientFull: "Ольга Кузнецова",
+    phone: "+7 (910) 554-99-01",
+    product: "Игровая приставка Nintendo",
+    extraLabel: "Оплата",
+    extraVal: "Оплачен онлайн (32 900 ₽)",
+    message: "Здравствуйте! Отмените, пожалуйста, заказ 4839 — мне только что подарили точно такую же приставку. Как скоро вернутся деньги?",
+    templates: [
+      "Здравствуйте, [Имя]! Заказ [Номер] отменён, возврат суммы [Сумма] оформлен на вашу карту (зачисление в течение 3 рабочих дней).",
+      "Добрый день, [Имя]! Напоминаем, что заказ [Номер] ожидает оплаты в течение 24 часов.",
+      "Здравствуйте, [Имя]! Скидка по промокоду применена к заказу [Номер]."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["ольга", "4839", "32 900"],
+    statuses: ["Передан в доставку", "Заказ отменён (возврат)", "Ожидает клиента в ПВЗ", "Выставлен счёт юрлицу"],
+    correctStatus: "Заказ отменён (возврат)",
+    hint: "Выберите первый шаблон об отмене и возврате: подставьте Ольга, 4839 и сумму 32 900 ₽, а в CRM выберите «Заказ отменён (возврат)»."
+  },
+  {
+    orderId: "#4844",
+    clientName: "Максим",
+    clientFull: "Максим Орлов",
+    phone: "+7 (905) 611-20-55",
+    product: "Клавиатура механическая Keychron",
+    extraLabel: "E-mail клиента",
+    extraVal: "m.orlov@mail.ru",
+    message: "Добрый день! Забирал заказ 4844 в пункте выдачи и случайно удалил письмо с электронным чеком, а он нужен для отчёта на работе. Можете продублировать?",
+    templates: [
+      "Здравствуйте, [Имя]! По заказу [Номер] обнаружен брак, оформляем обмен товара.",
+      "Добрый день, [Имя]! Конечно, продублировали фискальный электронный чек по заказу [Номер] на адрес [Почта].",
+      "Здравствуйте, [Имя]! Срок доставки заказа [Номер] увеличен на 2 дня из-за погодных условий."
+    ],
+    correctTplIndex: 1,
+    requiredTokens: ["максим", "4844", "m.orlov@mail.ru"],
+    statuses: ["Вручён (чек отправлен)", "Заказ отменён", "Ожидает оплаты", "Доставка перенесена"],
+    correctStatus: "Вручён (чек отправлен)",
+    hint: "Используйте второй шаблон про дубликат чека: впишите Максим, 4844 и m.orlov@mail.ru, а этап выберите «Вручён (чек отправлен)»."
+  },
+  {
+    orderId: "#4850",
+    clientName: "Светлана",
+    clientFull: "Светлана Белова",
+    phone: "+7 (962) 778-33-19",
+    product: "Набор посуды Tefal",
+    extraLabel: "Статус оплаты",
+    extraVal: "Не оплачен (10 000 ₽)",
+    message: "Здравствуйте! Оформила заказ 4850, но забыла ввести промокод WELCOME15 на скидку 15%. Можно применить его сейчас до оплаты?",
+    templates: [
+      "Здравствуйте, [Имя]! Применили промокод [Промокод] к заказу [Номер] — итоговая стоимость пересчитана со скидкой 15% и составляет 8 500 ₽.",
+      "Добрый день, [Имя]! К сожалению, промокоды действуют только при покупке от 50 000 рублей.",
+      "Здравствуйте, [Имя]! Ваш заказ [Номер] уже передан курьеру."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["светлана", "welcome15", "4850"],
+    statuses: ["Ожидает оплаты (скидка применена)", "Заказ отменён", "Вручён клиенту", "Возврат оформлен"],
+    correctStatus: "Ожидает оплаты (скидка применена)",
+    hint: "Выберите первый шаблон: укажите Светлана, WELCOME15 и 4850, а статус CRM переведите в «Ожидает оплаты (скидка применена)»."
+  },
+  {
+    orderId: "#4856",
+    clientName: "Артём",
+    clientFull: "Артём Зайцев",
+    phone: "+7 (911) 209-84-61",
+    product: "Рюкзак городской + Термокружка",
+    extraLabel: "Комплектация",
+    extraVal: "2 позиции в заказе",
+    message: "Добрый вечер! Открыл посылку по заказу 4856 — рюкзак на месте, а термокружку забыли положить в коробку! Как её получить?",
+    templates: [
+      "Здравствуйте, [Имя]! Приносим извинения за ошибку при сборке заказа [Номер]. Оформили бесплатную досылку позиции «[Товар]» курьером на завтра.",
+      "Добрый день, [Имя]! По заказу [Номер] необходимо самостоятельно обратиться в сервисный центр производителя.",
+      "Здравствуйте, [Имя]! Счёт на оплату заказа [Номер] отправлен на почту."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["артём", "4856", "термокруж"],
+    statuses: ["Вручён клиенту", "Досылка недостающего товара", "Заказ отменён", "Ожидает оплаты"],
+    correctStatus: "Досылка недостающего товара",
+    hint: "Подойдёт первый шаблон с извинениями и досылкой: укажите Артём, 4856 и Термокружка, а статус CRM — «Досылка недостающего товара»."
+  },
+  {
+    orderId: "#4863",
+    clientName: "Марина",
+    clientFull: "Марина Громова",
+    phone: "+7 (926) 490-71-08",
+    product: "Фен Dyson Supersonic",
+    extraLabel: "Дата покупки",
+    extraVal: "15 ноября (гарантия 12 мес.)",
+    message: "Здравствуйте! Покупала у вас фен по заказу 4863, сегодня перестал включаться. Подскажите, действует ли ещё гарантия и куда обращаться?",
+    templates: [
+      "Здравствуйте, [Имя]! По заказу [Номер] действует официальная гарантия 12 месяцев. Вы можете обратиться в наш сервисный центр с электронным чеком — диагностика и ремонт бесплатны.",
+      "Добрый день, [Имя]! Возврат технически сложных товаров невозможен ни при каких условиях.",
+      "Здравствуйте, [Имя]! Ваш промокод на следующую покупку успешно активирован."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["марина", "4863"],
+    statuses: ["Гарантийное обращение", "Заказ отменён", "Ожидает оплаты", "Передан в доставку"],
+    correctStatus: "Гарантийное обращение",
+    hint: "Выберите первый шаблон про гарантию, подставьте Марина и 4863, а этап в CRM выберите «Гарантийное обращение»."
+  },
+  {
+    orderId: "#4870",
+    clientName: "Сергей",
+    clientFull: "Сергей Павлов",
+    phone: "+7 (977) 128-53-40",
+    product: "Монитор игровой 27 дюймов",
+    extraLabel: "Ошибка платежа",
+    extraVal: "Превышен лимит по карте",
+    message: "Здравствуйте! Пытаюсь оплатить заказ 4870 на сайте, но выдаёт ошибку «Операция отклонена банком». Заказ не слетит, пока я лимит в приложении банка подниму?",
+    templates: [
+      "Здравствуйте, [Имя]! Не переживайте, бронь на товар по заказу [Номер] сохраняется за вами 24 часа — после увеличения лимита в банке можно повторить оплату в личном кабинете.",
+      "Добрый день, [Имя]! Заказ [Номер] уже аннулирован системой, оформите покупку заново через месяц.",
+      "Здравствуйте, [Имя]! Посылка по заказу [Номер] ожидает вас в пункте выдачи СДЭК."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["сергей", "4870"],
+    statuses: ["Ожидает оплаты (бронь 24ч)", "Заказ отменён", "Вручён клиенту", "Возврат оформлен"],
+    correctStatus: "Ожидает оплаты (бронь 24ч)",
+    hint: "Используйте первый шаблон про сохранение брони на 24 часа: впишите Сергей и 4870, а статус CRM — «Ожидает оплаты (бронь 24ч)»."
+  },
+  {
+    orderId: "#4877",
+    clientName: "Наталья",
+    clientFull: "Наталья Егорова",
+    phone: "+7 (915) 604-11-92",
+    product: "Плед шерстяной (изумрудный)",
+    extraLabel: "Дата получения",
+    extraVal: "3 дня назад (товарный вид сохранён)",
+    message: "Добрый день! Заказывала плед по заказу 4877, по качеству всё супер, но оттенок не подошёл под шторы. Могу вернуть его, если бирки на месте?",
+    templates: [
+      "Здравствуйте, [Имя]! Да, товар надлежащего качества из заказа [Номер] можно вернуть в течение 14 дней при сохранении бирок и упаковки через любой наш ПВЗ.",
+      "Добрый день, [Имя]! Обмен и возврат товаров после вскрытия транспортного пакета запрещён.",
+      "Здравствуйте, [Имя]! Счёт на оплату для юридического лица по заказу [Номер] отправлен."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["наталья", "4877"],
+    statuses: ["Заявка на возврат (14 дней)", "Досылка недостающего товара", "Ожидает оплаты", "Передан в доставку"],
+    correctStatus: "Заявка на возврат (14 дней)",
+    hint: "Выберите первый шаблон про возврат в течение 14 дней, укажите Наталья и 4877, а в CRM поставьте «Заявка на возврат (14 дней)»."
+  },
+  {
+    orderId: "#4884",
+    clientName: "Виктор",
+    clientFull: "Виктор Семёнов",
+    phone: "+7 (909) 345-77-10",
+    product: "Перфоратор Bosch",
+    extraLabel: "Интервал курьера",
+    extraVal: "Сегодня 10:00–14:00 → нужно 18:00–22:00",
+    message: "Здравствуйте! По заказу 4884 курьер назначен сегодня с 10 до 14, но меня задержали на объекте. Можно сдвинуть доставку на вечерний интервал с 18:00 до 22:00?",
+    templates: [
+      "Здравствуйте, [Имя]! Передали информацию курьерской службе — доставка заказа [Номер] перенесена на сегодняшний вечерний интервал [Интервал].",
+      "Добрый день, [Имя]! К сожалению, вечерняя доставка в нашем магазине не предусмотрена.",
+      "Здравствуйте, [Имя]! Электронный чек по заказу [Номер] продублирован на почту."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["виктор", "4884", "18:00"],
+    statuses: ["Передан в доставку", "Интервал курьера изменён", "Заказ отменён", "Ожидает оплаты"],
+    correctStatus: "Интервал курьера изменён",
+    hint: "Выберите первый шаблон: впишите Виктор, 4884 и интервал 18:00–22:00, а статус CRM переведите в «Интервал курьера изменён»."
+  },
+  {
+    orderId: "#4891",
+    clientName: "Ксения",
+    clientFull: "Ксения Литвинова",
+    phone: "+7 (921) 880-19-45",
+    product: "Смарт-часы Apple Watch SE",
+    extraLabel: "Наличие в ТЦ «Галерея»",
+    extraVal: "В наличии 3 шт. (резерв возможен)",
+    message: "Привет! Хочу оформить заказ 4891 самовывозом сегодня из магазина в ТЦ «Галерея». Подскажите, часы там точно есть в наличии?",
+    templates: [
+      "Здравствуйте, [Имя]! Проверили остатки: по заказу [Номер] модель есть в наличии в [Магазин] (3 шт.). Поставили для вас бесплатный резерв до конца дня.",
+      "Добрый день, [Имя]! Все розничные магазины закрыты на инвентаризацию до следующего месяца.",
+      "Здравствуйте, [Имя]! Промокод на скидку применён к заказу [Номер]."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["ксения", "4891", "галерея"],
+    statuses: ["Резерв в розничном магазине", "Заказ отменён", "Возврат оформлен", "Выставлен счёт юрлицу"],
+    correctStatus: "Резерв в розничном магазине",
+    hint: "Подойдёт первый шаблон о наличии и резерве: впишите Ксения, 4891 и ТЦ «Галерея», а статус CRM — «Резерв в розничном магазине»."
+  },
+  {
+    orderId: "#4898",
+    clientName: "Павел",
+    clientFull: "Павел Никитин",
+    phone: "+7 (965) 412-09-83",
+    product: "Ортопедическое кресло",
+    extraLabel: "Повреждение упаковки",
+    extraVal: "Скол подлокотника при доставке",
+    message: "Добрый день! Только что курьер привёз кресло по заказу 4898, открыл коробку — на правом подлокотнике трещина. Фото приложил, хочу заменить кресло на целое.",
+    templates: [
+      "Здравствуйте, [Имя]! Приносим искренние извинения за повреждение при доставке заказа [Номер]. Зафиксировали фото в заявке — завтра курьер привезёт новое кресло и заберёт повреждённое.",
+      "Добрый день, [Имя]! После подписи в накладной претензии по внешнему виду не принимаются.",
+      "Здравствуйте, [Имя]! Доставка заказа [Номер] перенесена на следующую неделю."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["павел", "4898"],
+    statuses: ["Обмен брака при доставке", "Вручён клиенту", "Ожидает оплаты", "Выставлен счёт юрлицу"],
+    correctStatus: "Обмен брака при доставке",
+    hint: "Используйте первый шаблон с извинениями и обменом: впишите Павел и 4898, а статус CRM выберите «Обмен брака при доставке»."
+  },
+  {
+    orderId: "#4905",
+    clientName: "Татьяна",
+    clientFull: "Татьяна Захарова",
+    phone: "+7 (917) 530-66-14",
+    product: "Электрический чайник Bosch",
+    extraLabel: "Срок хранения в ПВЗ",
+    extraVal: "Истекает сегодня (можно продлить на 3 дня)",
+    message: "Здравствуйте! Заказ 4905 лежит в пункте выдачи, сегодня последний день хранения, а я заболела и смогу забрать только послезавтра. Продлите хранение, пожалуйста!",
+    templates: [
+      "Здравствуйте, [Имя]! Продлили срок хранения заказа [Номер] в пункте выдачи ещё на [Дни]. Выздоравливайте и забирайте в удобное время!",
+      "Добрый день, [Имя]! Продление срока хранения в пунктах выдачи технически невозможно.",
+      "Здравствуйте, [Имя]! Возврат денежных средств по заказу [Номер] выполнен."
+    ],
+    correctTplIndex: 0,
+    requiredTokens: ["татьяна", "4905", "3"],
+    statuses: ["Ожидает клиента в ПВЗ", "Хранение в ПВЗ продлено", "Заказ отменён", "Ожидает оплаты"],
+    correctStatus: "Хранение в ПВЗ продлено",
+    hint: "Выберите первый шаблон: впишите Татьяна, 4805 → 4905 и «3 дня», а статус в CRM переведите в «Хранение в ПВЗ продлено»."
+  }
+];
+
+let currentIdx = 0;
+let firstTryCount = 0;
+let hadErrorInCurrent = false;
+let selectedTpl = -1;
+let userName = "";
+let resultsLog = [];
+
+function startSim() {
+  userName = document.getElementById("userName").value.trim() || "Оператор";
+  document.getElementById("introScreen").classList.add("hidden");
+  document.getElementById("workScreen").classList.remove("hidden");
+  loadCase(0);
+}
+
+function loadCase(idx) {
+  currentIdx = idx;
+  hadErrorInCurrent = false;
+  selectedTpl = -1;
+  const c = CASES[idx];
+
+  document.getElementById("stepBadge").textContent = `Диалог ${idx + 1} из ${CASES.length}`;
+  document.getElementById("progressBar").style.width = `${((idx) / CASES.length) * 100}%`;
+
+  const chat = document.getElementById("chatHistory");
+  chat.innerHTML = `<div class="msg msg-client"><div class="sender">${c.clientFull}</div>${c.message}</div>`;
+
+  const tplCont = document.getElementById("tplContainer");
+  tplCont.innerHTML = "";
+  c.templates.forEach((t, i) => {
+    const btn = document.createElement("button");
+    btn.className = "tpl-btn";
+    btn.textContent = t;
+    btn.onclick = () => {
+      document.querySelectorAll(".tpl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedTpl = i;
+      document.getElementById("agentReply").value = t;
+    };
+    tplCont.appendChild(btn);
+  });
+
+  document.getElementById("agentReply").value = "";
+  document.getElementById("crmNote").value = "";
+  document.getElementById("orderIdBadge").textContent = c.orderId;
+
+  document.getElementById("crmFields").innerHTML = `
+    <div class="crm-field"><span>Клиент</span><strong>${c.clientFull}</strong></div>
+    <div class="crm-field"><span>Телефон</span><strong>${c.phone}</strong></div>
+    <div class="crm-field"><span>Товар</span><strong>${c.product}</strong></div>
+    <div class="crm-field"><span>${c.extraLabel}</span><strong>${c.extraVal}</strong></div>
+  `;
+
+  const sel = document.getElementById("crmStatus");
+  sel.innerHTML = "";
+  c.statuses.forEach(st => {
+    const opt = document.createElement("option");
+    opt.value = st;
+    opt.textContent = st;
+    if (st === c.currentStatus) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.textContent = "";
+
+  document.getElementById("submitBtn").classList.remove("hidden");
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function checkCase() {
+  const c = CASES[currentIdx];
+  const reply = document.getElementById("agentReply").value.trim();
+  const replyLow = reply.toLowerCase();
+  const statusVal = document.getElementById("crmStatus").value;
+  const noteVal = document.getElementById("crmNote").value.trim();
+  const fb = document.getElementById("feedbackBox");
+
+  if (!reply) {
+    fb.className = "feedback err";
+    fb.textContent = "⚠️ Сначала выберите шаблон ответа и заполните текст сообщения для клиента.";
+    return;
+  }
+
+  if (reply.includes("[") || reply.includes("]")) {
+    hadErrorInCurrent = true;
+    fb.className = "feedback err";
+    fb.textContent = "⚠️ В тексте сообщения остались незаменённые квадратные скобки [ ]. Замените их на реальные данные из карточки CRM справа!";
+    return;
+  }
+
+  if (selectedTpl !== -1 && selectedTpl !== c.correctTplIndex) {
+    hadErrorInCurrent = true;
+    fb.className = "feedback err";
+    fb.textContent = "💡 Выбран неподходящий по смыслу шаблон для этого вопроса клиента. Подсказка: " + c.hint;
+    return;
+  }
+
+  const missingToken = c.requiredTokens.find(tok => !replyLow.includes(tok.toLowerCase()));
+  if (missingToken) {
+    hadErrorInCurrent = true;
+    fb.className = "feedback err";
+    fb.textContent = "💡 В ответе не хватает важных данных клиента из карточки CRM. Подсказка: " + c.hint;
+    return;
+  }
+
+  if (statusVal !== c.correctStatus) {
+    hadErrorInCurrent = true;
+    fb.className = "feedback err";
+    fb.textContent = "🗂️ Ответ клиенту верный, но не обновлён этап сделки в CRM! Подсказка: " + c.hint;
+    return;
+  }
+
+  if (noteVal.length < 5) {
+    hadErrorInCurrent = true;
+    fb.className = "feedback err";
+    fb.textContent = "📝 Не забудьте оставить короткий внутренний комментарий в CRM для коллег (хотя бы пару слов о сути обращения).";
+    return;
+  }
+
+  if (!hadErrorInCurrent) firstTryCount++;
+  resultsLog.push(`${currentIdx + 1}. ${c.orderId} (${c.clientFull}) — ${!hadErrorInCurrent ? "с 1-й попытки" : "исправлено по подсказке"}`);
+
+  const chat = document.getElementById("chatHistory");
+  chat.innerHTML += `<div class="msg msg-agent">${reply}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  fb.className = "feedback ok";
+  fb.textContent = "✅ Отличная работа! Сообщение отправлено клиенту без ошибок, а карточка CRM корректно обновлена.";
+
+  document.getElementById("submitBtn").classList.add("hidden");
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = currentIdx === CASES.length - 1 ? "Завершить смену и посмотреть итог 🏆" : "Следующий клиент →";
+  nextBtn.classList.remove("hidden");
+}
+
+function nextCase() {
+  if (currentIdx < CASES.length - 1) {
+    loadCase(currentIdx + 1);
+  } else {
+    finishSim();
+  }
+}
+
+function finishSim() {
+  document.getElementById("progressBar").style.width = "100%";
+  document.getElementById("stepBadge").textContent = "Смена завершена";
+  document.getElementById("workScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+
+  const acc = Math.round((firstTryCount / CASES.length) * 100);
+  document.getElementById("statDone").textContent = `${CASES.length}/${CASES.length}`;
+  document.getElementById("statFirstTry").textContent = `${firstTryCount}/${CASES.length}`;
+  document.getElementById("statAccuracy").textContent = `${acc}%`;
+  document.getElementById("endSummaryText").textContent = `${userName}, вы успешно обработали все ${CASES.length} клиентских обращений и корректно заполнили карточки CRM!`;
+
+  localStorage.setItem('pk_course_mod10', JSON.stringify({ label: `${firstTryCount}/${CASES.length} с 1-й попытки` }));
+}
+
+function buildReportText() {
+  const dateStr = new Date().toLocaleDateString('ru-RU');
+  return [
+    `ОТЧЁТ ПО ТРЕНАЖЁРУ: Симулятор рабочего места (Чат + CRM)`,
+    `Участник: ${userName}`,
+    `Дата: ${dateStr}`,
+    `Обработано обращений: ${CASES.length} из ${CASES.length}`,
+    `Выполнено с первой попытки: ${firstTryCount} из ${CASES.length}`,
+    ``,
+    `Детализация по диалогам:`,
+    ...resultsLog
+  ].join('\n');
+}
+
+function downloadReport() {
+  const blob = new Blob([buildReportText()], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'otchet_simulyator_crm.txt';
+  a.click();
+}
+
+function copyReport() {
+  navigator.clipboard.writeText(buildReportText()).then(() => {
+    alert('Отчёт скопирован в буфер обмена! Можно вставить его в Telegram.');
+  });
+}
+
+function restartSim() {
+  resultsLog = [];
+  firstTryCount = 0;
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("workScreen").classList.remove("hidden");
+  loadCase(0);
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>

@@ -1,0 +1,357 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Банковский блок 5 • Потребительские кредиты и рассрочки</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #7c3aed; --primary-hover: #6d28d9; --primary-soft: #f3e8ff;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 760px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: #6d28d9; font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+  p.desc { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+
+  .course-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .lesson-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; }
+  .lesson-panel { display: none; }
+  .lesson-panel.active { display: block; }
+  .lesson-panel h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-list li { font-size: 14px; line-height: 1.5; color: #334155; padding-left: 18px; position: relative; }
+  .lesson-list li::before { content: "•"; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: #4f46e5; color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #4338ca; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 19.5px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #c4b5fd; background: #faf5ff; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: #6d28d9; line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #5b21b6; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <span class="badge">Банковские продукты • Модуль 5</span>
+    <h1>Потребительские кредиты и рассрочки: графики, досрочное и страховки</h1>
+    <p class="desc">Разбираем кредитные договоры: как устроена Полная стоимость кредита (ПСК), аннуитетный график, частичное досрочное погашение, период охлаждения по страховке и помощь заёмщикам:</p>
+
+    <div class="course-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab(0)">📄 1. График и ПСК</button>
+      <button type="button" class="tab-btn" onclick="switchTab(1)">⚡ 2. Досрочное погашение</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)">🛡️ 3. Страховки и каникулы</button>
+      <button type="button" class="tab-btn" onclick="switchTab(3)">🎧 4. Вопросы заёмщиков</button>
+    </div>
+
+    <div class="lesson-box">
+      <div class="lesson-panel active" id="panel-0">
+        <h3>📄 Как устроен кредит и рассрочка</h3>
+        <ul class="lesson-list">
+          <li><b>Полная стоимость кредита (ПСК):</b> итоговая переплата в % годовых и рублях, указанная в рамке на первой странице договора.</li>
+          <li><b>Аннуитетный платёж:</b> равный ежемесячный платёж на весь срок кредита (в первые месяцы основную долю платежа составляют проценты, к концу срока — основной долг).</li>
+          <li><b>POS-кредит и рассрочка:</b> целевой кредит на покупку товара в магазине; при «рассрочке» магазин даёт скидку, перекрывающую проценты банка.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-1">
+        <h3>⚡ Правила досрочного погашения</h3>
+        <ul class="lesson-list">
+          <li><b>Нужна заявка, а не просто перевод:</b> если просто положить деньги на кредитный счёт, в дату платежа спишется только плановый платёж. Нужно обязательно оформить заявку на досрочное погашение в приложении.</li>
+          <li><b>Два варианта на выбор:</b> <b>сокращение срока</b> (ежемесячный платёж прежний, но максимальная экономия на процентах) или <b>уменьшение платежа</b> (срок прежний, но снижается нагрузка на бюджет).</li>
+          <li><b>Справка о закрытии:</b> после полного досрочного погашения счёт закрывается за несколько дней, после чего в приложении можно скачать справку об отсутствии задолженности.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-2">
+        <h3>🛡️ Период охлаждения, каникулы и рефинансирование</h3>
+        <ul class="lesson-list">
+          <li><b>Период охлаждения (30 дней):</b> по закону клиент может отказаться от добровольной страховки в течение 30 календарных дней и вернуть 100% её стоимости (важно проверить, не привязана ли к ней скидка к ставке по договору).</li>
+          <li><b>Рефинансирование:</b> новый кредит под более низкий процент или объединение нескольких кредитов и карт из разных банков в один платёж.</li>
+          <li><b>Кредитные каникулы:</b> отсрочка платежей до 6 месяцев при подтверждённом падении дохода более чем на 30% или ЧС без порчи кредитной истории.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-3">
+        <h3>🎧 Типовые ситуации в поддержке по кредитам</h3>
+        <ul class="lesson-list">
+          <li><b>«Задерживают зарплату на 3 дня, завтра платёж»:</b> подсказываем, что лучше перехватить платёж через грейс-период кредитной карты или «Кубышки», чтобы не допустить просрочки и порчи БКИ.</li>
+          <li><b>«Пришёл отказ по заявке — скажите причину»:</b> вежливо поясняем, что решение принимает автоматический скоринг по совокупности факторов, точная причина не раскрывается, и рекомендуем подать повторную заявку через 30–60 дней.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест: Кредиты и рассрочки (12 вопросов) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Вопрос 1 из 12</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <span class="badge">Модуль пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Результаты по теме «Потребительские кредиты, досрочное погашение и страховки»:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 12</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
+    </div>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "topic": "Устройство кредита и ПСК", "q": "Что такое Полная стоимость кредита (ПСК), которую банк обязан указывать крупным шрифтом в правом верхнем углу на первой странице кредитного договора?", "options": ["Средняя зарплата сотрудников отделения банка", "Итоговая стоимость кредита в процентах годовых и в рублях, включающая не только базовую ставку, но и все обязательные платежи и сопутствующие услуги по договору, чтобы клиент видел реальную переплату", "Только сумма госпошлины за выдачу пластиковой карты", "Максимальный штраф за утерю бумажного договора"], "correct": 1, "hint": "По закону ПСК всегда выносится в квадратную рамку на первой странице индивидуальных условий договора, чтобы заёмщик мог легко сравнить предложения разных банков."}, {"id": 2, "topic": "Устройство кредита и ПСК", "q": "В чём разница между аннуитетными и дифференцированными платежами по кредиту?", "options": ["При аннуитетных платежах клиент платит каждый месяц одну и ту же фиксированную сумму (в начале срока большую часть платежа составляют проценты), а при дифференцированных — основной долг делится на равные части, поэтому первые платежи самые крупные и постепенно уменьшаются к концу срока", "При дифференцированных платежах проценты не начисляются вообще", "Никакой разницы нет — это два одинаковых графика", "Аннуитетные платежи платятся раз в год, а дифференцированные — каждый день"], "correct": 0, "hint": "В 95% российских банков по потребительским кредитам применяется аннуитетный график — клиенту удобно планировать бюджет, так как сумма ежемесячного списания не меняется."}, {"id": 3, "topic": "Устройство кредита и ПСК", "q": "Чем POS-кредит (рассрочка в магазине на товар) отличается от обычного кредита наличными?", "options": ["По кредиту наличными никогда не нужно вносить ежемесячные платежи", "POS-кредит не отражается в кредитной истории", "POS-кредит оформляется на покупку конкретного товара или услуги (деньги банк переводит напрямую магазину, а при «рассрочке» магазин делает скидку на сумму банковских процентов), а кредит наличными зачисляется на карту клиента на любые цели", "POS-кредит выдаётся только при покупке автомобиля"], "correct": 2, "hint": "При оформлении рассрочки в магазине юридически заключается кредитный договор с банком, но магазин компенсирует проценты скидкой на товар, поэтому для клиента итоговая сумма не увеличивается (если не подключать платные доп. опции)."}, {"id": 4, "topic": "Досрочное погашение", "q": "Какие два варианта частичного досрочного погашения кредита может выбрать клиент, когда вносит сумму больше ежемесячного платежа?", "options": ["При досрочном погашении менять график запрещено законом", "Перевод долга на случайного соседа или отмена паспорта", "Увеличение процентной ставки в два раза или блокировка карты", "Уменьшение суммы ежемесячного платежа (срок кредита остаётся прежним, но платить каждый месяц становится легче) или сокращение срока кредита (ежемесячный платёж остаётся прежним, но кредит закрывается быстрее и переплата по процентам ниже)"], "correct": 3, "hint": "Сокращение срока выгоднее по итоговой экономии на процентах, а уменьшение платежа комфортнее для снижения ежемесячной финансовой нагрузки."}, {"id": 5, "topic": "Досрочное погашение", "q": "Если клиент внёс деньги на счёт кредита для частично-досрочного погашения, но не подал заявление (не нажал кнопку «Досрочное погашение» в приложении), что произойдёт в дату платежа?", "options": ["Банк спишет только плановый ежемесячный платёж, а оставшиеся деньги просто продолжат лежать на счёте (не уменьшая основной долг и проценты), пока клиент не оформит заявку на досрочное погашение", "Банк вернёт деньги обратно отправителю", "Вся сумма автоматически уйдёт в досрочное погашение в ту же секунду", "Лишние деньги сгорят в пользу банка"], "correct": 0, "hint": "Это одна из самых частых ошибок заёмщиков: просто пополнить счёт недостаточно — нужно обязательно оформить поручение на досрочное погашение в приложении."}, {"id": 6, "topic": "Страховки и период охлаждения", "q": "Что такое «период охлаждения» при оформлении страховки вместе с кредитом?", "options": ["Первые 30 дней после выдачи кредита, когда карта заморожена в банкомате", "Время, в течение которого нельзя заходить в мобильное приложение банка", "Срок (по закону в РФ — не менее 30 календарных дней с даты заключения договора добровольного страхования), в течение которого клиент может отказаться от ненужной страховки и вернуть 100% уплаченной премии (если не было страхового случая)", "Период, когда банк запрещает клиенту совершать покупки"], "correct": 2, "hint": "В РФ период охлаждения по добровольным страховкам увеличен до 30 календарных дней — важно знать это правило, если клиент спрашивает об отказе от полиса."}, {"id": 7, "topic": "Страховки и период охлаждения", "q": "О чём важно предупредить клиента, который хочет отказаться от добровольной страховки по потребительскому кредиту?", "options": ["Проверить индивидуальные условия договора: если сниженная процентная ставка по кредиту напрямую зависела от наличия страховки, после её отключения банк вправе повысить ставку до базовой по условиям договора", "Ответить, что отказаться от страховки вообще нельзя ни при каких условиях", "Сказать, что банк сразу простит весь кредит", "Сказать, что при отказе от страховки клиента посадят в тюрьму"], "correct": 0, "hint": "Честное предупреждение о возможном изменении процентной ставки (если это прописано в договоре) избавляет клиента от неприятного сюрприза."}, {"id": 8, "topic": "Просрочка, каникулы и рефинансирование", "q": "Что такое рефинансирование (перекредитование) кредита?", "options": ["Блокировка всех счетов клиента судебными приставами", "Повторное получение того же самого кредита без возврата первого", "Полное списание всех долгов государством без последствий", "Оформление нового кредита на более выгодных условиях (под меньший процент или с объединением нескольких кредитов и кредиток из разных банков в один удобный платёж) для погашения старых долгов"], "correct": 3, "hint": "Рефинансирование помогает снизить ежемесячный платёж и объединить 3–4 разных кредита в один платёж в одном банке."}, {"id": 9, "topic": "Просрочка, каникулы и рефинансирование", "q": "Что такое кредитные каникулы?", "options": ["Полное прощение процентов и основного долга на полгода", "Льготный период (отсрочка или уменьшение платежей на срок до 6 месяцев), который предоставляется заёмщику в сложной жизненной ситуации (например, снижение дохода более чем на 30% или чрезвычайная ситуация); проценты при этом продолжают начисляться, а срок кредита продлевается", "Бесплатная путёвка на море от банка за хорошую кредитную историю", "Запрет на пополнение дебетовой карты"], "correct": 1, "hint": "Кредитные каникулы позволяют законно переждать финансовые трудности без штрафов, неустоек и порчи кредитной истории."}, {"id": 10, "topic": "Типовые обращения клиентов", "q": "Клиент пишет в поддержку: «Я вчера полностью досрочно погасил кредит в приложении, но в списке счетов он всё ещё висит. Когда он закроется окончательно и как получить справку об отсутствии долга?»", "options": ["Сказать клиенту, что его деньги пропали и придётся платить второй раз", "Посоветовать просто удалить приложение банка", "Сказать, что справки о закрытии кредита выдаются только через 10 лет", "Объяснить, что закрытие кредитного счёта занимает несколько рабочих дней после фактического списания (или в ближайшую расчётную дату по договору), после чего в приложении в разделе «Справки» можно бесплатно скачать справку о полном погашении кредита"], "correct": 3, "hint": "После любого полного погашения кредита всегда рекомендуем клиенту через пару дней скачать справку о закрытии договора для собственного спокойствия."}, {"id": 11, "topic": "Типовые обращения клиентов", "q": "Клиент обращается в тревоге: «Завтра дата платежа по кредиту, а мне задержали зарплату на 3 дня! Что делать, чтобы не испортить кредитную историю?»", "options": ["Перевести клиенту деньги из кассы банка без оформления", "Подсказать варианты: перехватить сумму платежа на 3 дня через беспроцентный период кредитной карты или «Кубышки» и внести её вовремя, либо предупредить о размере неустойки по договору и важности внести платёж как можно быстрее", "Сказать, что просрочка на 3 дня ни на что не влияет и платить можно через полгода", "Посоветовать выключить телефон и не отвечать на звонки месяц"], "correct": 1, "hint": "Даже просрочка в 1–3 дня попадает в Бюро кредитных историй и ведёт к начислению неустойки, поэтому закрыть платёж через короткий грейс-период кредитки или «Кубышки» — самое разумное решение."}, {"id": 12, "topic": "Типовые обращения клиентов", "q": "Клиент спрашивает: «Я подал заявку на кредит, но мне пришёл отказ, хотя просрочек у меня никогда не было. Можете назвать точную причину и одобрить вручную?»", "options": ["Вежливо объяснить, что решение принимает автоматическая скоринговая система по совокупности факторов (текущая долговая нагрузка, соотношение платежей к доходу, кредитная история) и точная причина банком не раскрывается; посоветовать проверить кредитную историю и подать заявку повторно через 30–60 дней", "Сказать клиенту, что он просто не понравился оператору по голосу", "Посоветовать подать 20 заявок во все банки в один день", "Пообещать вручную нажать кнопку одобрения за шоколадку"], "correct": 0, "hint": "Массовая подача заявок во все банки подряд только снижает скоринговый балл, поэтому лучше выждать паузу и снизить текущую долговую нагрузку (например, закрыть неиспользуемые кредитные лимиты)."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Блестяще! Ты отлично разбираешься в кредитных продуктах! 🌟",
+  "Умница! Всё чётко, грамотно и по закону! 🎉",
+  "Супер! Клиент сразу бы понял все условия договора! 👏",
+  "Молодец, всё абсолютно верно! ✨",
+  "В яблочко! Настоящий профи банковской поддержки! 🚀"
+];
+
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.lesson-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null; answered = false;
+  document.getElementById('q-counter').textContent = `Вопрос ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить'; btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button'; div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) { checkAnswer(); }
+  else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) renderQuestion();
+    else showResults();
+  }
+}
+
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('feedback-box');
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так — давай разберёмся 💡</strong>Подсказка: ${item.hint}`;
+  }
+  resultsLog.push({ num: item.id, topic: item.topic, q: item.q, chosen: item.options[selectedOpt], isCorrect: isCorrect });
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующий вопрос →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  localStorage.setItem('pk_course_mod15', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, модуль пройден!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Банковские продукты — Кредиты и рассрочки (12 вопросов)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 12 вопросов решены верно!`);
+  } else {
+    lines.push(`ВОПРОСЫ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_bank_kredity_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+

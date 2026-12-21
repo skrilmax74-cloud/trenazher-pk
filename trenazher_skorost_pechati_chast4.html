@@ -1,418 +1,377 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Проверка скорости печати (Часть 4)</title>
+<title>Часть 6 • Проверка скорости и точности печати</title>
 <style>
   :root {
-    --bg: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 50%, #f0f9ff 100%);
-    --card: #ffffff;
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
-    --primary-soft: #eef2ff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --ok-bg: #ecfdf5;
-    --ok-text: #065f46;
-    --err-bg: #fff1f2;
-    --err-text: #be123c;
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef2ff;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    min-height: 100vh;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    line-height: 1.55;
-  }
-  .container {
-    width: 100%;
-    max-width: 720px;
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
-    padding: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-  }
-  @media (max-width: 560px) {
-    .container { padding: 22px 18px; border-radius: 20px; }
-  }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--primary-soft); color: var(--primary);
-    font-weight: 700; font-size: 13px; padding: 6px 14px;
-    border-radius: 999px; margin-bottom: 14px;
-  }
-  h1 { font-size: 25px; font-weight: 800; margin-bottom: 10px; line-height: 1.25; }
-  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
-  .name-box {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px; margin-bottom: 16px;
-  }
-  .name-box label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #334155; }
-  .name-input {
-    width: 100%; padding: 11px 14px; border-radius: 10px;
-    border: 1.5px solid #cbd5e1; font-size: 15px; outline: none;
-  }
-  .name-input:focus { border-color: var(--primary); }
-  .level-tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;
-  }
-  @media (max-width: 500px) {
-    .level-tabs { grid-template-columns: 1fr; }
-  }
-  .level-btn {
-    padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
-    background: #f8fafc; font-size: 13.5px; font-weight: 700; color: #334155;
-    cursor: pointer; transition: all 0.15s; text-align: center;
-  }
-  .level-btn.active {
-    border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
-  }
-  .stats-bar {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    margin-bottom: 18px;
-  }
-  .stat-pill {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 14px; padding: 10px 12px; text-align: center;
-  }
-  .stat-val { font-size: 20px; font-weight: 800; color: #0f172a; }
-  .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .sample-box {
-    background: #f8fafc; border: 2px solid var(--border);
-    border-radius: 16px; padding: 18px 20px; margin-bottom: 16px;
-    font-size: 17.5px; line-height: 1.7; letter-spacing: 0.2px;
-    user-select: none;
-    white-space: normal;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-  }
-  .char-ok { color: #059669; background: #d1fae5; border-radius: 3px; }
-  .char-err { color: #e11d48; background: #ffe4e6; border-radius: 3px; text-decoration: underline; }
-  .char-cur { border-bottom: 2.5px solid var(--primary); background: #e0e7ff; border-radius: 2px; }
-  .char-pend { color: #475569; }
-  .typing-area {
-    width: 100%; min-height: 115px; padding: 15px 16px;
-    border-radius: 16px; border: 2px solid #cbd5e1;
-    font-family: inherit; font-size: 16.5px; line-height: 1.6;
-    outline: none; resize: none; margin-bottom: 16px;
-    transition: border-color 0.2s;
-  }
-  .typing-area:focus { border-color: var(--primary); }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 14px 20px; border-radius: 14px; border: none;
-    font-size: 15.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
-    text-decoration: none;
-  }
-  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(99,102,241,0.3); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 740px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 26px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+  p.desc { color: var(--muted); font-size: 15.5px; line-height: 1.55; margin-bottom: 20px; }
+
+  .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+  @media (max-width: 600px) { .level-grid { grid-template-columns: 1fr; } }
+  .level-card { padding: 14px; border: 2px solid var(--border); border-radius: 16px; background: #fff; cursor: pointer; text-align: left; transition: 0.15s; }
+  .level-card:hover { border-color: #a5b4fc; background: #fafaff; }
+  .level-card.active { border-color: var(--primary); background: var(--primary-soft); }
+  .level-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .level-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .level-count { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .input-group { margin-bottom: 22px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-  .btn-save { background: #0ea5e9; color: #fff; margin-bottom: 10px; }
-  .btn-save:hover { background: #0284c7; }
-  .btn-repeat { background: #10b981; color: #fff; margin-top: 10px; box-shadow: 0 4px 14px rgba(16,185,129,0.25); }
-  .btn-repeat:hover { background: #059669; transform: translateY(-1px); }
-  .btn-secondary { background: #f1f5f9; color: #0f172a; margin-top: 8px; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
   .btn-secondary:hover { background: #e2e8f0; }
-  .btn-ghost { background: transparent; color: var(--muted); font-size: 13.5px; padding: 10px; }
-  .btn-ghost:hover { color: var(--text); }
-  .result-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0;
-  }
-  @media (max-width: 500px) {
-    .result-grid { grid-template-columns: 1fr; }
-  }
-  .res-card {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 16px; padding: 16px; text-align: center;
-  }
-  .res-big { font-size: 24px; font-weight: 800; color: var(--primary); }
-  .res-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .verdict-box {
-    background: var(--ok-bg); color: var(--ok-text);
-    border: 1.5px solid #6ee7b7; border-radius: 16px;
-    padding: 15px 18px; margin-bottom: 20px; font-size: 14.5px;
-  }
-  .center { text-align: center; }
+  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #059669; }
+
+  .top-variant-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .variant-badge { font-size: 13px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 5px 12px; border-radius: 999px; }
+  .shuffle-btn { padding: 6px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .shuffle-btn:hover { border-color: var(--primary); color: var(--primary); background: #fafaff; }
+
+  .metrics-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .metric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 14px; text-align: center; }
+  .metric-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+  .metric-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  .text-display { background: #f8fafc; border: 2px solid var(--border); border-radius: 18px; padding: 22px; font-size: 19px; line-height: 1.65; margin-bottom: 16px; user-select: none; word-wrap: break-word; overflow-wrap: break-word; }
+  .char { border-radius: 3px; }
+  .char.ok { color: var(--success-text); background: var(--success-soft); }
+  .char.err { color: var(--danger-text); background: var(--danger-soft); text-decoration: underline; }
+  .char.cur { background: var(--primary); color: #fff; }
+
+  .typing-area { width: 100%; padding: 16px; border: 2px solid var(--primary); border-radius: 16px; font-size: 18px; line-height: 1.5; outline: none; resize: none; height: 110px; margin-bottom: 14px; }
+  .hint-line { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 20px; }
+  .score-num { font-size: 40px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #4338ca; font-weight: 600; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
   .hidden { display: none !important; }
-  .toast {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-    background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 999px;
-    font-size: 14px; font-weight: 600; z-index: 99;
-  }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Экран 1 -->
+  <!-- START SCREEN -->
   <div id="start-screen">
-    <div class="badge">⚡ Часть 4 • Скорость и точность печати</div>
+    <span class="badge">Часть 6 • 12 разнообразных текстов</span>
     <h1>Проверка скорости печати</h1>
-    <p class="subtitle">
-      Спокойный замер без обратного отсчёта и стресса: секундомер запустится сам, как только ты введёшь первую букву текста.
-    </p>
+    <p class="desc">Спокойный замер без обратного отсчёта: таймер запустится сам, когда ты нажмёшь первую букву. В каждом уровне подготовлено по 4 разных текста — они меняются автоматически!</p>
 
-    <div class="name-box">
-      <label for="user-name">Твоё имя (для итогового файла):</label>
-      <input type="text" id="user-name" class="name-input" placeholder="Например: Аня">
+    <div class="level-grid" id="level-grid"></div>
+
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
     </div>
 
-    <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px;">Выбери текст для разминки:</div>
-    <div class="level-tabs">
-      <button type="button" class="level-btn active" onclick="selectText(0, this)">🌱 Лёгкий (короткий)</button>
-      <button type="button" class="level-btn" onclick="selectText(1, this)">💼 Рабочее письмо</button>
-      <button type="button" class="level-btn" onclick="selectText(2, this)">🔢 С цифрами и знаками</button>
-    </div>
-
-    <button class="btn btn-primary" onclick="startTest()">Перейти к тексту ⚡</button>
-    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+    <button class="btn btn-primary" onclick="startTest()">Начать печатать →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
   </div>
 
-  <!-- Экран 2 -->
-  <div id="play-screen" class="hidden">
-    <div class="stats-bar">
-      <div class="stat-pill">
-        <div class="stat-val" id="live-cpm">0</div>
-        <div class="stat-lbl">знаков / мин</div>
+  <!-- TYPING SCREEN -->
+  <div id="typing-screen" class="hidden">
+    <div class="top-variant-bar">
+      <span class="variant-badge" id="variant-badge">Уровень 1 • Текст 1 из 4</span>
+      <button type="button" class="shuffle-btn" onclick="switchAnotherText()">🎲 Другой текст этого уровня</button>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-box">
+        <div class="metric-val" id="live-cpm">0</div>
+        <div class="metric-lbl">знаков / мин</div>
       </div>
-      <div class="stat-pill">
-        <div class="stat-val" id="live-acc">100%</div>
-        <div class="stat-lbl">точность</div>
+      <div class="metric-box">
+        <div class="metric-val" id="live-acc">100%</div>
+        <div class="metric-lbl">точность</div>
       </div>
-      <div class="stat-pill">
-        <div class="stat-val" id="live-time">0 сек</div>
-        <div class="stat-lbl">время</div>
+      <div class="metric-box">
+        <div class="metric-val" id="live-time">0 сек</div>
+        <div class="metric-lbl">время</div>
       </div>
     </div>
 
-    <div class="sample-box" id="sample-box"></div>
-
-    <textarea id="typing-input" class="typing-area" placeholder="Начни печатать этот текст здесь — таймер запустится автоматически..." spellcheck="false" autocomplete="off"></textarea>
-
-    <button class="btn btn-ghost" onclick="resetCurrent()">🔄 Сбросить и начать заново</button>
+    <div class="text-display" id="text-display"></div>
+    <textarea class="typing-area" id="typing-input" placeholder="Начни перепечатывать текст выше прямо здесь..." spellcheck="false" autocomplete="off"></textarea>
+    <div class="hint-line">Если допустила опечатку — просто сотри её клавишей Backspace и набери верную букву.</div>
+    <button class="btn btn-secondary" onclick="resetCurrentText()">🔄 Сбросить и начать этот текст заново</button>
   </div>
 
-  <!-- Экран 3 -->
+  <!-- END SCREEN -->
   <div id="end-screen" class="hidden">
-    <div class="center">
-      <div class="badge">🎉 Отличный замер!</div>
-      <h1 id="end-title">Результат готов!</h1>
-      <p class="subtitle">Для комфортной удалённой работы в чатах и таблицах обычно хватает 150–200 знаков в минуту.</p>
+    <span class="badge">Замер завершён!</span>
+    <h1 id="end-title">Отличный результат!</h1>
+    <p class="desc" id="end-feedback">Текст набран полностью!</p>
+
+    <div class="score-box">
+      <div class="score-num" id="final-cpm">0 зн/мин</div>
+      <div class="score-label" id="final-level">Уровень</div>
     </div>
 
-    <div class="result-grid">
-      <div class="res-card">
-        <div class="res-big" id="res-cpm">0</div>
-        <div class="res-sub">знаков в минуту</div>
+    <div class="summary-grid">
+      <div class="metric-box">
+        <div class="metric-val" id="res-acc">100%</div>
+        <div class="metric-lbl">Точность</div>
       </div>
-      <div class="res-card">
-        <div class="res-big" id="res-acc">100%</div>
-        <div class="res-sub">точность ввода</div>
+      <div class="metric-box">
+        <div class="metric-val" id="res-time">0 сек</div>
+        <div class="metric-lbl">Время</div>
       </div>
-      <div class="res-card">
-        <div class="res-big" id="res-time">0 сек</div>
-        <div class="res-sub">затрачено времени</div>
+      <div class="metric-box">
+        <div class="metric-val" id="res-err">0</div>
+        <div class="metric-lbl">Опечаток</div>
       </div>
     </div>
 
-    <div class="verdict-box" id="verdict-box"></div>
-
-    <button class="btn btn-save" onclick="downloadReport()">💾 Сохранить результат (файл)</button>
-    <button class="btn btn-primary" onclick="copyReport()">📋 Скопировать результат</button>
-    <button class="btn btn-repeat" onclick="repeatSameText()">🔄 Повторить этот текст ещё раз</button>
-    <button class="btn btn-secondary" onclick="backToStart()">📝 Выбрать другой текст</button>
-    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+    <button class="btn btn-primary" onclick="nextDifferentText()">🎲 Пройти новый текст этого уровня</button>
+    <button class="btn btn-success" onclick="repeatSameText()">🔄 Повторить этот же текст ещё раз</button>
+    <button class="btn btn-secondary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-secondary" onclick="backToLevels()">Выбрать другой уровень</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
   </div>
 </div>
 
-<div id="toast" class="toast hidden">Готово!</div>
-
 <script>
-  const texts = [
-    {
-      name: "Лёгкий текст",
-      body: "Добрый день! Направляю вам обновлённую таблицу с расчётами за текущую неделю. Если появятся вопросы, пожалуйста, напишите мне в чат."
-    },
-    {
-      name: "Рабочее письмо",
-      body: "Привет! Я проверила все документы в общей папке и внесла правки в итоговый отчёт. Ссылку на файл прикрепила к этому письму, доступ для редактирования уже открыт."
-    },
-    {
-      name: "Текст с цифрами и знаками",
-      body: "Заказ № 458 от 18.12.2026 успешно оформлен: 12 позиций на общую сумму 14 500 рублей. Контактный телефон менеджера: +7 (999) 123-45-67."
-    }
-  ];
+const LEVELS = [{"level": "Уровень 1 • Лёгкий старт", "title": "Простые слова без цифр", "texts": ["Работа на компьютере становится намного проще и приятнее, когда знаешь базовые правила и полезные сочетания клавиш. Не нужно торопиться: главное в печати на клавиатуре — это спокойный ритм и внимательность к каждой букве.", "Утро начинается с чашки ароматного кофе и проверки электронной почты. Когда на рабочем столе порядок, а все нужные папки лежат на своих местах, любая задача решается спокойно, легко и без лишней суеты.", "Быстрая печать приходит не сразу, а постепенно с каждой неделей практики. Старайся держать спину ровно, не смотреть лишний раз на клавиши и плавно нажимать каждую букву подушечками пальцев.", "Хорошая привычка при работе с документами — периодически сохранять изменения и давать файлам понятные названия. Тогда нужный договор или таблицу всегда можно найти за пару секунд."]}, {"level": "Уровень 2 • Рабочий", "title": "Деловая переписка и чат", "texts": ["Добрый день! Направляю во вложении обновлённую таблицу с отчётом за прошлую неделю. Пожалуйста, проверьте итоговые цифры во втором столбце и напишите, если потребуются правки. Хорошего рабочего дня!", "Здравствуйте, коллеги! Напоминаю, что наш созвон по итогам месяца переносится на завтра на половину одиннадцатого. Ссылку на встречу и краткий план обсуждения я уже прикрепила в общем чате.", "Привет! Подскажи, пожалуйста, получилось ли открыть доступ к общей папке на Google Диске? Я загрузила туда свежие макеты и список клиентов, чтобы мы могли сверять статусы в реальном времени.", "Добрый вечер! Спасибо за оперативный ответ и присланные документы. Мы внимательно изучили все условия договора, замечаний по тексту нет — завтра утром передадим файл на подпись руководителю."]}, {"level": "Уровень 3 • Продвинутый", "title": "Цифры, даты, знаки и почта", "texts": ["Заказ №485-19 от 21.12.2026 успешно оформлен! Сумма к оплате составляет 14 500 рублей (включая скидку 15%). По всем вопросам обращайтесь к менеджеру Анне по телефону +7 (999) 123-45-67 или на почту info@company.ru.", "Счёт на оплату №108/24 от 15.03.2026 выставлен на сумму 28 750,50 руб. Просим указать в назначении платежа: «Оплата по договору №77-К без НДС» и прислать платёжное поручение на buh@service-pro.ru.", "Артикул товара: KB-2049 (цвет: графит, вес: 0,85 кг). На складе №3 доступно 42 шт. по цене 3 190 руб./шт. Для оформления доставки курьером позвоните по номеру 8 (800) 555-35-35 с 09:00 до 18:00.", "Внимание! Пароль от архива «Otchet_Q4_2026.zip» отправлен в SMS на номер +7 (916) 840-22-10. Код подтверждения: 739-412. Срок действия ссылки для скачивания истекает 30.12.2026 в 23:59 (МСК)."]}];
+let selectedLevel = 0;
+let selectedTextIdx = 0;
+let userName = "Участница";
+let startTime = null;
+let timerInterval = null;
+let totalMistakes = 0;
+let prevLen = 0;
+let finalStats = { cpm: 0, acc: 100, sec: 0, errors: 0 };
 
-  let chosenIdx = 0;
-  let userName = "";
-  let startTime = null;
-  let timerInterval = null;
-  let totalTyped = 0;
-  let totalErrors = 0;
-  let finalStats = {};
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 2800);
-  }
-
-  function selectText(idx, btn) {
-    chosenIdx = idx;
-    document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-  }
-
-  function startTest() {
-    userName = document.getElementById("user-name").value.trim() || "Участница";
-    repeatSameText();
-  }
-
-  function repeatSameText() {
-    document.getElementById("start-screen").classList.add("hidden");
-    document.getElementById("end-screen").classList.add("hidden");
-    document.getElementById("play-screen").classList.remove("hidden");
-    resetCurrent();
-  }
-
-  function resetCurrent() {
-    clearInterval(timerInterval);
-    startTime = null;
-    totalTyped = 0;
-    totalErrors = 0;
-    document.getElementById("live-cpm").textContent = "0";
-    document.getElementById("live-acc").textContent = "100%";
-    document.getElementById("live-time").textContent = "0 сек";
-
-    const inp = document.getElementById("typing-input");
-    inp.value = "";
-    renderSample("");
-    setTimeout(() => inp.focus(), 50);
-  }
-
-  function renderSample(typed) {
-    const target = texts[chosenIdx].body;
-    let html = "";
-    for (let i = 0; i < target.length; i++) {
-      const ch = target[i];
-      if (i < typed.length) {
-        if (typed[i] === ch) {
-          html += `<span class="char-ok">${ch}</span>`;
-        } else {
-          html += `<span class="char-err">${ch}</span>`;
-        }
-      } else if (i === typed.length) {
-        html += `<span class="char-cur">${ch}</span>`;
-      } else {
-        html += `<span class="char-pend">${ch}</span>`;
-      }
-    }
-    document.getElementById("sample-box").innerHTML = html;
-  }
-
-  function updateMetrics(typedLength) {
-    if (!startTime) return;
-    const elapsedSec = Math.max(1, (Date.now() - startTime) / 1000);
-    const cpm = Math.round((typedLength / elapsedSec) * 60);
-    const acc = totalTyped > 0 ? Math.max(0, Math.round(((totalTyped - totalErrors) / totalTyped) * 100)) : 100;
-
-    document.getElementById("live-cpm").textContent = cpm;
-    document.getElementById("live-acc").textContent = acc + "%";
-    document.getElementById("live-time").textContent = Math.round(elapsedSec) + " сек";
-    return { cpm, acc, sec: Math.round(elapsedSec) };
-  }
-
-  document.getElementById("typing-input").addEventListener("input", function(e) {
-    const target = texts[chosenIdx].body;
-    const val = this.value;
-
-    if (!startTime && val.length > 0) {
-      startTime = Date.now();
-      timerInterval = setInterval(() => updateMetrics(this.value.length), 500);
-    }
-
-    if (e.inputType && !e.inputType.startsWith("delete")) {
-      const pos = val.length - 1;
-      totalTyped++;
-      if (pos < target.length && val[pos] !== target[pos]) {
-        totalErrors++;
-      }
-    }
-
-    renderSample(val);
-    const m = updateMetrics(val.length);
-
-    if (val.length >= target.length) {
-      clearInterval(timerInterval);
-      finishTest(m);
-    }
+function renderLevels() {
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lvl, idx) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'level-card' + (idx === selectedLevel ? ' active' : '');
+    card.innerHTML = `
+      <div class="level-tag">${lvl.level}</div>
+      <div class="level-title">${lvl.title}</div>
+      <div class="level-count">${lvl.texts.length} варианта текста</div>
+    `;
+    card.onclick = () => {
+      selectedLevel = idx;
+      renderLevels();
+    };
+    grid.appendChild(card);
   });
+}
 
-  function finishTest(metrics) {
-    finalStats = metrics || { cpm: 0, acc: 100, sec: 1 };
-    document.getElementById("play-screen").classList.add("hidden");
-    document.getElementById("end-screen").classList.remove("hidden");
+function startTest() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  const poolLen = LEVELS[selectedLevel].texts.length;
+  selectedTextIdx = Math.floor(Math.random() * poolLen);
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('typing-screen').classList.remove('hidden');
+  resetCurrentText();
+}
 
-    document.getElementById("end-title").textContent = `${userName}, отличный результат! 🎉`;
-    document.getElementById("res-cpm").textContent = finalStats.cpm;
-    document.getElementById("res-acc").textContent = finalStats.acc + "%";
-    document.getElementById("res-time").textContent = finalStats.sec + " сек";
+function switchAnotherText() {
+  const poolLen = LEVELS[selectedLevel].texts.length;
+  selectedTextIdx = (selectedTextIdx + 1) % poolLen;
+  resetCurrentText();
+}
 
-    let verdict = "";
-    if (finalStats.cpm >= 220) {
-      verdict = "🌟 Очень высокая скорость! С таким темпом любая переписка в мессенджерах, работа с документами и таблицами будет даваться легко и быстро.";
-    } else if (finalStats.cpm >= 140) {
-      verdict = "👍 Уверенный рабочий темп! Этого вполне достаточно для комфортной работы с почтой, чатами и офисными программами.";
+function nextDifferentText() {
+  const poolLen = LEVELS[selectedLevel].texts.length;
+  selectedTextIdx = (selectedTextIdx + 1) % poolLen;
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('typing-screen').classList.remove('hidden');
+  resetCurrentText();
+}
+
+function repeatSameText() {
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('typing-screen').classList.remove('hidden');
+  resetCurrentText();
+}
+
+function backToLevels() {
+  clearInterval(timerInterval);
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('typing-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+
+function getCurrentTargetText() {
+  return LEVELS[selectedLevel].texts[selectedTextIdx];
+}
+
+function resetCurrentText() {
+  clearInterval(timerInterval);
+  startTime = null;
+  totalMistakes = 0;
+  prevLen = 0;
+
+  const lvl = LEVELS[selectedLevel];
+  document.getElementById('variant-badge').textContent = `${lvl.level} • Текст ${selectedTextIdx + 1} из ${lvl.texts.length}`;
+  document.getElementById('live-cpm').textContent = '0';
+  document.getElementById('live-acc').textContent = '100%';
+  document.getElementById('live-time').textContent = '0 сек';
+
+  const input = document.getElementById('typing-input');
+  input.value = '';
+  renderTargetText('');
+  setTimeout(() => input.focus(), 50);
+}
+
+function renderTargetText(typed) {
+  const target = getCurrentTargetText();
+  const display = document.getElementById('text-display');
+  let html = '';
+
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i];
+    if (i < typed.length) {
+      if (typed[i] === ch) {
+        html += `<span class="char ok">${ch}</span>`;
+      } else {
+        html += `<span class="char err">${ch}</span>`;
+      }
+    } else if (i === typed.length) {
+      html += `<span class="char cur">${ch}</span>`;
     } else {
-      verdict = "🌱 Хорошее спокойное начало! Главное — аккуратность и точность, а скорость на клавиатуре быстро вырастет сама через пару недель практики.";
+      html += `<span class="char">${ch}</span>`;
     }
-    document.getElementById("verdict-box").textContent = verdict;
+  }
+  display.innerHTML = html;
+}
+
+document.getElementById('typing-input').addEventListener('input', function() {
+  const target = getCurrentTargetText();
+  let typed = this.value;
+
+  if (!startTime && typed.length > 0) {
+    startTime = Date.now();
+    timerInterval = setInterval(updateMetrics, 300);
   }
 
-  function buildReport() {
-    const now = new Date().toLocaleString("ru-RU");
-    let txt = `РЕЗУЛЬТАТЫ ПРОВЕРКИ СКОРОСТИ ПЕЧАТИ (ЧАСТЬ 4)\n`;
-    txt += `Участница: ${userName} | Дата: ${now}\n`;
-    txt += `Выбранный текст: ${texts[chosenIdx].name}\n`;
-    txt += `Скорость: ${finalStats.cpm} знаков/мин\n`;
-    txt += `Точность: ${finalStats.acc}%\n`;
-    txt += `Время: ${finalStats.sec} сек\n`;
-    return txt;
+  if (typed.length > prevLen) {
+    const lastIdx = typed.length - 1;
+    if (lastIdx < target.length && typed[lastIdx] !== target[lastIdx]) {
+      totalMistakes++;
+    }
   }
+  prevLen = typed.length;
 
-  function copyReport() {
-    navigator.clipboard.writeText(buildReport()).then(() => {
-      showToast("Результат скопирован! 📋");
-    });
-  }
+  renderTargetText(typed);
+  updateMetrics();
 
-  function downloadReport() {
-    const blob = new Blob([buildReport()], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const safeName = userName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-    a.href = url;
-    a.download = `Rezultat_Pechat_${safeName}_${finalStats.cpm}_zn_min.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("Файл с результатами сохранён 💾");
+  if (typed === target) {
+    finishTest();
   }
+});
 
-  function backToStart() {
-    document.getElementById("end-screen").classList.add("hidden");
-    document.getElementById("start-screen").classList.remove("hidden");
+function updateMetrics() {
+  if (!startTime) return;
+  const target = getCurrentTargetText();
+  const typed = document.getElementById('typing-input').value;
+  const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+  const cpm = Math.round((typed.length / elapsedSec) * 60);
+
+  let correctChars = 0;
+  for (let i = 0; i < Math.min(typed.length, target.length); i++) {
+    if (typed[i] === target[i]) correctChars++;
   }
+  const totalAttempts = Math.max(1, correctChars + totalMistakes);
+  const acc = Math.max(0, Math.round((correctChars / totalAttempts) * 100));
+
+  document.getElementById('live-cpm').textContent = cpm;
+  document.getElementById('live-acc').textContent = acc + '%';
+  document.getElementById('live-time').textContent = elapsedSec + ' сек';
+}
+
+function finishTest() {
+  clearInterval(timerInterval);
+  const target = getCurrentTargetText();
+  const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+  const cpm = Math.round((target.length / elapsedSec) * 60);
+  const acc = Math.max(0, Math.round((target.length / (target.length + totalMistakes)) * 100));
+
+  finalStats = { cpm, acc, sec: elapsedSec, errors: totalMistakes };
+
+  localStorage.setItem('pk_course_mod4', JSON.stringify({ label: `${cpm} зн/мин` }));
+
+  document.getElementById('typing-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+
+  const lvl = LEVELS[selectedLevel];
+  document.getElementById('end-title').textContent = `${userName}, отличная работа!`;
+  document.getElementById('final-cpm').textContent = `${cpm} зн/мин`;
+  document.getElementById('final-level').textContent = `${lvl.level} • Текст ${selectedTextIdx + 1} из ${lvl.texts.length}`;
+  document.getElementById('res-acc').textContent = `${acc}%`;
+  document.getElementById('res-time').textContent = `${elapsedSec} сек`;
+  document.getElementById('res-err').textContent = `${totalMistakes}`;
+
+  let msg = "Хороший, уверенный темп! Для большинства офисных задач комфортной считается скорость от 150–200 знаков в минуту.";
+  if (cpm >= 220) msg = "Отличная скорость! Такой темп позволяет легко справляться с любой перепиской и документами.";
+  else if (cpm < 120) msg = "Главное — высокая точность без спешки. С практикой скорость сама вырастет в два раза!";
+  document.getElementById('end-feedback').textContent = msg;
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const lvl = LEVELS[selectedLevel];
+  return [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Проверка скорости печати`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Уровень: ${lvl.level} (Текст ${selectedTextIdx + 1} из ${lvl.texts.length})`,
+    `--------------------------------------------------`,
+    `Скорость печати: ${finalStats.cpm} знаков в минуту`,
+    `Точность набора: ${finalStats.acc}%`,
+    `Затраченное время: ${finalStats.sec} сек.`,
+    `Количество опечаток: ${finalStats.errors}`
+  ].join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_skorost_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+
+renderLevels();
 </script>
-
-</body>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
 </html>
+

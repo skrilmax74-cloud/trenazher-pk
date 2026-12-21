@@ -1,417 +1,336 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тренажёр: Базовые навыки ПК (Часть 1)</title>
+<title>Часть 1 • Базовая компьютерная грамотность (30 вопросов)</title>
 <style>
   :root {
-    --bg: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 50%, #f0f9ff 100%);
+    --bg: #f8fafc;
     --card: #ffffff;
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
-    --primary-soft: #eef2ff;
     --text: #0f172a;
     --muted: #64748b;
     --border: #e2e8f0;
-    --ok-bg: #ecfdf5;
-    --ok-border: #10b981;
-    --ok-text: #065f46;
-    --err-bg: #fff1f2;
-    --err-border: #f43f5e;
-    --err-text: #9f1239;
-    --hint-bg: #fffbeb;
-    --hint-border: #f59e0b;
-    --hint-text: #92400e;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --success: #10b981;
+    --success-soft: #ecfdf5;
+    --success-text: #065f46;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --danger-text: #991b1b;
+    --warn-soft: #fffbeb;
+    --warn-text: #92400e;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    min-height: 100vh;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    line-height: 1.5;
-  }
-  .container {
-    width: 100%;
-    max-width: 700px;
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
-    padding: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-  }
-  @media (max-width: 540px) {
-    .container { padding: 22px 18px; border-radius: 20px; }
-  }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--primary-soft); color: var(--primary);
-    font-weight: 700; font-size: 13px; padding: 6px 14px;
-    border-radius: 999px; margin-bottom: 14px;
-  }
-  h1 { font-size: 25px; font-weight: 800; margin-bottom: 10px; line-height: 1.25; }
-  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
-  .name-box {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px; margin-bottom: 20px;
-  }
-  .name-box label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #334155; }
-  .name-input {
-    width: 100%; padding: 11px 14px; border-radius: 10px;
-    border: 1.5px solid #cbd5e1; font-size: 15px; outline: none;
-  }
-  .name-input:focus { border-color: var(--primary); }
-  .progress-meta {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; font-size: 13.5px; font-weight: 600;
-  }
-  .progress-bg { width: 100%; height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
-  .progress-fill {
-    height: 100%; background: linear-gradient(90deg, #6366f1, #ec4899);
-    width: 0%; transition: width 0.35s ease;
-  }
-  .topic-tag {
-    display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary);
-    background: var(--primary-soft); padding: 4px 10px; border-radius: 8px; margin-bottom: 10px;
-  }
-  .q-text { font-size: 19px; font-weight: 700; margin-bottom: 18px; line-height: 1.38; }
-  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-  .opt-btn {
-    display: flex; align-items: flex-start; gap: 12px; width: 100%;
-    text-align: left; padding: 14px 16px; border: 2px solid var(--border);
-    border-radius: 14px; background: #fff; cursor: pointer; font-size: 15px;
-    color: var(--text); transition: all 0.15s; font-family: inherit; line-height: 1.4;
-  }
-  .opt-btn:hover:not(:disabled) { border-color: #a5b4fc; background: #f8fafc; }
-  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
-  .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
-  .opt-btn.wrong { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); }
-  .opt-btn:disabled { cursor: default; }
-  .opt-letter {
-    width: 26px; height: 26px; border-radius: 8px; background: #f1f5f9;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 13px; flex-shrink: 0; color: #475569;
-  }
-  .opt-btn.selected .opt-letter { background: var(--primary); color: #fff; }
-  .opt-btn.correct .opt-letter { background: var(--ok-border); color: #fff; }
-  .opt-btn.wrong .opt-letter { background: var(--err-border); color: #fff; }
-  .feedback {
-    display: none; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;
-  }
-  .feedback.ok { display: block; background: var(--ok-bg); border: 1.5px solid #6ee7b7; color: var(--ok-text); }
-  .feedback.hint { display: block; background: var(--hint-bg); border: 1.5px solid #fcd34d; color: var(--hint-text); }
-  .fb-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
-  .fb-text { font-size: 14px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 14px 20px; border-radius: 14px; border: none;
-    font-size: 15.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
-    text-decoration: none;
-  }
-  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(99,102,241,0.3); }
-  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
-  .btn-primary:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
-  .btn-save { background: #0ea5e9; color: #fff; margin-bottom: 10px; }
-  .btn-save:hover { background: #0284c7; }
-  .btn-repeat { background: #10b981; color: #fff; margin-top: 10px; box-shadow: 0 4px 14px rgba(16,185,129,0.25); }
-  .btn-repeat:hover { background: #059669; }
-  .btn-secondary { background: #f1f5f9; color: #0f172a; margin-top: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 680px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 26px; font-weight: 800; line-height: 1.25; margin-bottom: 12px; }
+  p.desc { color: var(--muted); font-size: 15.5px; line-height: 1.55; margin-bottom: 24px; }
+  .input-group { margin-bottom: 22px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
   .btn-secondary:hover { background: #e2e8f0; }
-  .score-circle {
-    width: 110px; height: 110px; border-radius: 50%;
-    background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    margin: 0 auto 16px;
-  }
-  .score-big { font-size: 27px; font-weight: 800; line-height: 1.1; }
-  .score-small { font-size: 12px; opacity: 0.9; }
-  .center { text-align: center; }
-  .summary-box {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 16px; padding: 14px 16px; margin: 18px 0;
-  }
-  .summary-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 0; border-bottom: 1px solid #e2e8f0; font-size: 13.5px;
-  }
-  .summary-row:last-child { border-bottom: none; }
-  .tag-ok { background: #d1fae5; color: #065f46; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-  .tag-warn { background: #fef3c7; color: #92400e; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #059669; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #a5b4fc; background: #fafaff; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #4338ca; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
   .hidden { display: none !important; }
-  .toast {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-    background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 999px;
-    font-size: 14px; font-weight: 600; z-index: 99;
-  }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Экран 1: Старт -->
+  <!-- START SCREEN -->
   <div id="start-screen">
-    <div class="badge">💻 Часть 1 • 30 базовых вопросов</div>
-    <h1>Базовые навыки работы на ПК</h1>
-    <p class="subtitle">Спокойный тренажёр с мгновенной проверкой и подсказками. Без таймера и стресса — проходи в комфортном темпе!</p>
-    <div class="name-box">
-      <label for="user-name">Твоё имя (для сохранения результата в файл):</label>
-      <input type="text" id="user-name" class="name-input" placeholder="Например: Аня">
+    <span class="badge">Часть 1 • 30 базовых вопросов</span>
+    <h1>Базовая компьютерная грамотность</h1>
+    <p class="desc">Спокойный тест без ограничений по времени. Выбирай ответ, нажимай «Ответить» — если всё верно, получишь похвалу, а если есть неточность, появится понятная подсказка.</p>
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
     </div>
-    <button class="btn btn-primary" onclick="startQuiz()">Начать тренажёр 🚀</button>
-    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
   </div>
 
-  <!-- Экран 2: Вопросы -->
+  <!-- QUIZ SCREEN -->
   <div id="quiz-screen" class="hidden">
-    <div class="progress-meta">
-      <span id="step-label" style="color: var(--primary);">Вопрос 1</span>
-      <span id="score-live" style="color: var(--muted);">Верно: 0</span>
+    <div class="top-bar">
+      <span id="q-counter">Вопрос 1 из 30</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
     </div>
-    <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
-
-    <div class="topic-tag" id="topic-tag">Тема</div>
-    <div class="q-text" id="q-text">Текст вопроса</div>
-
-    <div class="options" id="options-list"></div>
-
-    <div class="feedback" id="feedback">
-      <div class="fb-title" id="fb-title"></div>
-      <div class="fb-text" id="fb-text"></div>
-    </div>
-
-    <button class="btn btn-primary" id="action-btn" disabled onclick="handleAction()">Ответить</button>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
   </div>
 
-  <!-- Экран 3: Итоги -->
+  <!-- END SCREEN -->
   <div id="end-screen" class="hidden">
-    <div class="center">
-      <div class="score-circle">
-        <div class="score-big" id="final-score">0/0</div>
-        <div class="score-small">верно</div>
-      </div>
-      <h1 id="end-title">Отличный результат! 🎉</h1>
-      <p class="subtitle" id="end-desc"></p>
+    <span class="badge">Часть 1 пройдена!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Вот твоя статистика по базовым темам:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 30</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
     </div>
-
-    <div class="summary-box" id="summary-list"></div>
-
-    <button class="btn btn-save" onclick="downloadReport()">💾 Сохранить результат (файл)</button>
-    <button class="btn btn-primary" onclick="copyReport()">📋 Скопировать в буфер</button>
-    <button class="btn btn-repeat" onclick="startQuiz()">🔄 Пройти ещё раз</button>
-    <a class="btn btn-secondary" href="index.html">← Вернуться в главное меню</a>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
   </div>
 </div>
 
-<div id="toast" class="toast hidden">Готово!</div>
-
 <script>
-  const questions = [{"t": "Microsoft Office", "q": "Какие программы входят в пакет Microsoft Office?", "o": ["Word, Excel и PowerPoint", "Google Chrome, Opera и Telegram", "Paint, Калькулятор и Блокнот", "Windows 10, Windows 11 и Linux"], "c": 0, "p": "Word, Excel и PowerPoint — главная троица офисных программ.", "h": "Подумай о программах для текстов, таблиц и презентаций."}, {"t": "Microsoft Office", "q": "В какой программе удобнее всего вести таблицы и считать суммы?", "o": ["В Microsoft Word", "В Microsoft Excel", "В браузере Opera", "В программе Paint"], "c": 1, "p": "Excel создан специально для таблиц, списков и автоматических расчётов.", "h": "Эта программа состоит из ячеек, строк и столбцов."}, {"t": "Microsoft Office", "q": "Какая программа нужна для создания и редактирования текстовых документов?", "o": ["Microsoft Word", "Microsoft Excel", "Google Chrome", "Проводник"], "c": 0, "p": "Word — основной редактор для писем, договоров и статей.", "h": "Название этой программы переводится с английского как «Слово»."}, {"t": "Интернет и браузер", "q": "Что такое браузер (например, Google Chrome, Яндекс Браузер, Opera)?", "o": ["Программа для просмотра сайтов в интернете", "Антивирус для защиты компьютера", "Папка для хранения фотографий", "Программа для очистки корзины"], "c": 0, "p": "Браузер открывает любые веб-страницы, почту и онлайн-сервисы.", "h": "Через эту программу мы заходим на сайты и в поисковики."}, {"t": "Windows", "q": "Какие версии операционной системы Windows сейчас являются актуальными и современными?", "o": ["Windows 10 и Windows 11", "Windows XP и Windows Vista", "Windows 95 и Windows 98", "Windows 7 и Windows 8"], "c": 0, "p": "Windows 10 и Windows 11 стоят на большинстве современных компьютеров.", "h": "Обрати внимание на самые большие номера версий."}, {"t": "Windows", "q": "Какое главное внешнее отличие Windows 11 от Windows 10 сразу бросается в глаза?", "o": ["Кнопка «Пуск» и значки на нижней панели расположены по центру, а углы окон скруглены", "В Windows 11 совсем нет рабочего стола и папок", "В Windows 11 нельзя открывать браузер", "Кнопка «Пуск» находится в правом верхнем углу экрана"], "c": 0, "p": "Кнопка «Пуск» по центру и плавные скруглённые окна — визитная карточка Windows 11.", "h": "Посмотри на нижнюю панель задач, где находятся значки программ."}, {"t": "Горячие клавиши", "q": "Какая комбинация клавиш копирует выделенный текст или файл?", "o": ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Alt + F4"], "c": 0, "p": "Ctrl + C (от слова Copy) копирует всё выделенное в буфер обмена.", "h": "Первая буква английского слова Copy («копировать»)."}, {"t": "Горячие клавиши", "q": "Какая комбинация клавиш вставляет скопированный текст или файл?", "o": ["Ctrl + V", "Ctrl + C", "Ctrl + A", "Ctrl + F"], "c": 0, "p": "Ctrl + V вставляет скопированный фрагмент в нужное место.", "h": "Клавиша находится на клавиатуре сразу справа от буквы C."}, {"t": "Горячие клавиши", "q": "Какая комбинация клавиш отменяет последнее действие (например, если случайно удалили текст)?", "o": ["Ctrl + Z", "Ctrl + X", "Ctrl + S", "Ctrl + P"], "c": 0, "p": "Ctrl + Z возвращает всё на шаг назад — самая полезная комбинация.", "h": "Используется последняя буква английского алфавита."}, {"t": "Работа с экраном", "q": "Что такое «скриншот»?", "o": ["Снимок изображения с экрана компьютера или телефона", "Видеозвонок с коллегами", "Удаление всех файлов с рабочего стола", "Перезагрузка компьютера"], "c": 0, "p": "Скриншот помогает быстро показать собеседнику то, что сейчас открыто на экране.", "h": "От английского screen shot — «снимок экрана»."}, {"t": "Электронная почта", "q": "На какой значок в почте обычно нажимают, чтобы прикрепить файл к письму?", "o": ["На значок скрепки", "На значок корзины", "На значок лупы", "На значок шестерёнки"], "c": 0, "p": "Скрепка во всех почтовых сервисах и мессенджерах означает прикрепление файла.", "h": "Канцелярский предмет, которым скрепляют листы бумаги."}, {"t": "Безопасность", "q": "На почту пришло странное письмо с просьбой перейти по ссылке и срочно ввести пароль от аккаунта. Что нужно сделать?", "o": ["Не переходить по ссылке и удалить письмо", "Сразу перейти и ввести пароль, чтобы аккаунт не заблокировали", "Переслать ссылку всем коллегам", "Ответить на письмо и написать свой пароль текстом"], "c": 0, "p": "Никогда не вводи пароли по ссылкам из подозрительных писем — это мошенники (фишинг).", "h": "Подумай о самом безопасном действии при встрече с мошенниками."}, {"t": "Microsoft Office", "q": "Какая программа из пакета Microsoft Office нужна для создания презентаций со слайдами?", "o": ["Microsoft PowerPoint", "Microsoft Excel", "Microsoft Word", "Блокнот"], "c": 0, "p": "PowerPoint используется для красивых презентаций и слайд-шоу.", "h": "В этой программе делают слайды для выступлений и отчётов."}, {"t": "Файлы и папки", "q": "В какую папку на компьютере по умолчанию попадают файлы, скачанные из интернета?", "o": ["В папку «Загрузки» (Downloads)", "В «Корзину»", "В папку «Изображения»", "В «Панель управления»"], "c": 0, "p": "Все файлы из браузера по умолчанию сохраняются в папку «Загрузки».", "h": "Название папки говорит само за себя — туда попадает всё загруженное."}, {"t": "Windows", "q": "Куда попадает файл, если выделить его и нажать клавишу Delete?", "o": ["В «Корзину», откуда его ещё можно восстановить", "Удаляется навсегда без возможности вернуть", "Отправляется на рабочий стол", "Отправляется на печать на принтер"], "c": 0, "p": "Из «Корзины» случайно удалённый файл легко восстановить в пару кликов.", "h": "В Windows есть специальный значок для удалённых файлов, как в офисе под столом."}, {"t": "Файлы и форматы", "q": "Что такое файл формата PDF (например, договор.pdf)?", "o": ["Документ, который одинаково выглядит на любом устройстве и удобен для просмотра и печати", "Музыкальная аудиозапись", "Архив со сжатыми фотографиями", "Программа для установки игр"], "c": 0, "p": "PDF сохраняет оформление документа неизменным на любом компьютере и телефоне.", "h": "В этом формате чаще всего присылают квитанции, билеты и договоры."}, {"t": "Интернет и браузер", "q": "Страница в браузере зависла или не обновилась. На какую кнопку нажать, чтобы перезагрузить её?", "o": ["На значок круглой стрелки рядом с адресной строкой (или клавишу F5)", "На крестик в правом верхнем углу окна", "На знак вопроса", "На кнопку «Пуск»"], "c": 0, "p": "Круглая стрелка или клавиша F5 обновляет текущую вкладку.", "h": "Значок выглядит как стрелка, закрученная в круг."}, {"t": "Видеозвонки", "q": "Какая кнопка во время видеозвонка (Zoom, Телемост, Meet) позволяет показать коллегам свой экран?", "o": ["«Демонстрация экрана» (Поделиться экраном)", "«Выключить звук»", "«Поднять руку»", "«Завершить звонок»"], "c": 0, "p": "Демонстрация экрана позволяет показать собеседникам открытую таблицу или документ.", "h": "Название функции прямо говорит о показе своего экрана."}, {"t": "Видеозвонки", "q": "Что нужно нажать на созвоне, чтобы другие участники временно вас не слышали (например, если рядом шумно)?", "o": ["Нажать на значок микрофона, чтобы он стал перечёркнутым", "Закрыть крышку ноутбука", "Выключить монитор", "Нажать на значок камеры"], "c": 0, "p": "Перечёркнутый микрофон отключает передачу звука с вашего устройства.", "h": "Какое устройство отвечает за передачу голоса?"}, {"t": "Клавиатура", "q": "Как быстро переключить язык ввода на клавиатуре с русского на английский и обратно?", "o": ["Нажать Alt + Shift (или Win + Пробел)", "Нажать Ctrl + Alt + Delete", "Нажать Enter", "Выключить и включить клавиатуру"], "c": 0, "p": "Alt + Shift или Win + Пробел мгновенно меняют раскладку клавиатуры.", "h": "Обычно это сочетание двух клавиш в левом нижнем углу клавиатуры."}, {"t": "Файлы и папки", "q": "Как создать новую папку на рабочем столе Windows?", "o": ["Нажать правой кнопкой мыши по пустому месту → «Создать» → «Папку»", "Дважды нажать левой кнопкой по значку «Корзина»", "Нажать клавишу Пробел", "Перезагрузить компьютер"], "c": 0, "p": "Контекстное меню по правой кнопке мыши позволяет быстро создавать папки и файлы.", "h": "Нужно вызвать меню правой кнопкой мыши на свободном месте экрана."}, {"t": "Файлы и архивы", "q": "Вам прислали архив с документами (файл .zip или .rar). Что нужно сделать, чтобы удобно работать с файлами внутри?", "o": ["Распаковать (извлечь) файлы из архива в обычную папку", "Переименовать файл в .jpg", "Открыть его в программе Paint", "Удалить файл и попросить прислать заново"], "c": 0, "p": "Перед редактированием файлов из архива их нужно извлечь в обычную папку.", "h": "Архив — это «упакованная коробка» с файлами, её нужно сначала открыть и выложить содержимое."}, {"t": "Клавиатура", "q": "Какую клавишу нужно зажать на клавиатуре, чтобы напечатать заглавную букву или знак восклицания (!)?", "o": ["Shift", "Ctrl", "Tab", "Esc"], "c": 0, "p": "Удерживая Shift, мы печатаем заглавные буквы и верхние символы на цифрах.", "h": "На этой клавише обычно нарисована стрелка вверх."}, {"t": "Горячие клавиши", "q": "Какая комбинация клавиш выделяет сразу весь текст в документе или все файлы в папке?", "o": ["Ctrl + A", "Ctrl + F", "Ctrl + S", "Alt + Tab"], "c": 0, "p": "Ctrl + A (от английского All — «все») выделяет всё содержимое сразу.", "h": "Первая буква английского слова All («все»)."}, {"t": "Интернет и браузер", "q": "Как быстро поделиться ссылкой на нужную страницу сайта с коллегой?", "o": ["Нажать на адресную строку сверху, скопировать ссылку (Ctrl + C) и вставить в чат (Ctrl + V)", "Сфотографировать монитор на телефон", "Переписать адрес сайта от руки на бумажку", "Сохранить страницу на рабочий стол"], "c": 0, "p": "Копирование из адресной строки занимает пару секунд и передаёт точную ссылку.", "h": "Адрес сайта находится в верхней строке браузера."}, {"t": "Облачные сервисы", "q": "Для чего нужны облачные хранилища (Google Диск, Яндекс Диск, Облако Mail.ru)?", "o": ["Чтобы хранить файлы в интернете, открывать их с любого устройства и делиться ссылками", "Чтобы ускорять работу вентилятора в ноутбуке", "Чтобы печатать документы без принтера", "Чтобы заряжать телефон от монитора"], "c": 0, "p": "Облако позволяет не носить флешку и легко делиться большими файлами по ссылке.", "h": "Представь личную флешку, которая всегда доступна через интернет."}, {"t": "Онлайн-документы", "q": "В чём главное удобство Google Документов и Google Таблиц при работе в команде?", "o": ["Несколько человек могут одновременно открывать и редактировать один файл, а изменения сохраняются сами", "Они работают только без интернета", "В них нельзя менять шрифт и цвет текста", "Их можно открыть только ночью"], "c": 0, "p": "Совместная работа в реальном времени и автосохранение — главный плюс Google Документов.", "h": "Подумай, как несколько коллег работают над одной таблицей одновременно."}, {"t": "Электронная почта", "q": "Коллега отправил вам письмо, но во «Входящих» его нет. Где стоит проверить в первую очередь?", "o": ["В папке «Спам» (Нежелательная почта)", "В «Корзине» компьютера на рабочем столе", "В папке «Загрузки»", "В настройках громкости звука"], "c": 0, "p": "Иногда письма от новых отправителей по ошибке попадают в папку «Спам».", "h": "В почте есть специальная папка для нежелательных писем."}, {"t": "Windows", "q": "Где в Windows обычно находятся часы, значок громкости звука и индикатор подключения к Wi-Fi?", "o": ["В правом нижнем углу экрана (на панели задач)", "В левом верхнем углу экрана", "Внутри программы Word", "В меню «Корзина»"], "c": 0, "p": "Системный трей в правом нижнем углу показывает время, сеть, звук и раскладку.", "h": "Посмотри в самый нижний правый угол экрана."}, {"t": "Безопасность", "q": "Какой из этих паролей является самым надёжным для рабочего аккаунта?", "o": ["K9#mP2$vL8qR (разные буквы, цифры и спецсимволы)", "12345678", "qwerty", "Имя и год рождения (например, anna1998)"], "c": 0, "p": "Надёжный пароль сочетает заглавные и строчные буквы, цифры и специальные знаки.", "h": "Сложный пароль не должен состоять из простых слов или подряд идущих цифр."}];
+const QUESTIONS = [{"id": 1, "topic": "Программы и файлы", "q": "Какие программы входят в стандартный пакет Microsoft Office?", "options": ["Telegram, WhatsApp и Skype", "Paint, Блокнот и Калькулятор", "Word, Excel и PowerPoint", "Google Chrome, Opera и Яндекс Браузер"], "correct": 2, "hint": "Microsoft Office — это офисный пакет программ для работы с документами (Word), таблицами (Excel) и презентациями (PowerPoint)."}, {"id": 2, "topic": "Программы и файлы", "q": "В какой программе удобнее всего работать с таблицами и автоматическими расчётами?", "options": ["Блокнот", "Браузер Opera", "Microsoft Excel (или Google Таблицы)", "Microsoft Word"], "correct": 2, "hint": "Excel и Google Таблицы созданы специально для таблиц, списков и формул."}, {"id": 3, "topic": "Программы и файлы", "q": "Какая программа предназначена для создания и редактирования текстовых документов?", "options": ["Microsoft Excel", "Калькулятор", "Microsoft PowerPoint", "Microsoft Word (или Google Документы)"], "correct": 3, "hint": "Word и Google Документы используются для писем, договоров, заявлений и других текстов."}, {"id": 4, "topic": "Программы и файлы", "q": "Что такое браузер (например, Google Chrome, Яндекс Браузер, Edge)?", "options": ["Программа для очистки компьютера от пыли", "Антивирус для защиты от мошенников", "Программа для открытия и просмотра сайтов в интернете", "Папка для хранения фотографий на рабочем столе"], "correct": 2, "hint": "Браузер — это окно в интернет: через него мы открываем сайты, почту и онлайн-сервисы."}, {"id": 5, "topic": "Операционная система", "q": "Какие версии Windows являются современными и актуальными для работы?", "options": ["Windows 10 и Windows 11", "Windows 2000 и Windows ME", "Windows XP и Windows Vista", "Windows 95 и Windows 98"], "correct": 0, "hint": "Windows 10 и Windows 11 — современные поддерживаемые системы, на которых работают все актуальные программы."}, {"id": 6, "topic": "Операционная система", "q": "В чём главное внешнее отличие Windows 11 от Windows 10 на рабочем столе?", "options": ["В Windows 11 кнопка «Пуск» и значки на нижней панели по умолчанию расположены по центру, а углы окон скруглены", "В Windows 11 нельзя открывать папки", "В Windows 11 вообще нет кнопки «Пуск» и рабочего стола", "В Windows 11 экран всегда чёрно-белый"], "correct": 0, "hint": "Самое заметное визуальное отличие Windows 11 — меню «Пуск» по центру панели задач и обновлённый дизайн окон."}, {"id": 7, "topic": "Горячие клавиши", "q": "Какая комбинация клавиш копирует выделенный текст или файл в буфер обмена?", "options": ["Ctrl + V", "Ctrl + P", "Ctrl + C", "Ctrl + Z"], "correct": 2, "hint": "Ctrl + C (от английского Copy) копирует выделенный объект, не удаляя оригинал."}, {"id": 8, "topic": "Горячие клавиши", "q": "Какая комбинация клавиш вставляет скопированный текст или файл?", "options": ["Ctrl + A", "Ctrl + V", "Ctrl + C", "Ctrl + X"], "correct": 1, "hint": "Ctrl + V вставляет то, что было скопировано или вырезано ранее."}, {"id": 9, "topic": "Горячие клавиши", "q": "Какая комбинация клавиш отменяет последнее действие (например, если случайно удалили абзац текста)?", "options": ["Ctrl + Z", "Ctrl + S", "Win + D", "Alt + F4"], "correct": 0, "hint": "Ctrl + Z — самая полезная клавиша спасения, она возвращает текст или действие на шаг назад."}, {"id": 10, "topic": "Интернет и почта", "q": "Что такое скриншот?", "options": ["Снимок (картинка) того, что сейчас отображается на экране компьютера или телефона", "Скрытая папка в электронной почте", "Программа для видеозвонков", "Название компьютерного вируса"], "correct": 0, "hint": "Скриншот помогает быстро показать коллеге экран, ошибку или нужный фрагмент документа."}, {"id": 11, "topic": "Интернет и почта", "q": "Какой значок в электронной почте или мессенджере обычно означает «Прикрепить файл»?", "options": ["Значок лупы", "Значок канцелярской скрепки", "Значок корзины", "Значок шестерёнки"], "correct": 1, "hint": "Иконка скрепки используется почти во всех почтовых сервисах и чатах для добавления документов и фото."}, {"id": 12, "topic": "Безопасность", "q": "Вам пришло письмо с незнакомого адреса со ссылкой и просьбой срочно ввести пароль от рабочей почты. Как поступить?", "options": ["Не переходить по ссылке и не вводить пароль, сообщить о письме руководителю или IT-специалисту", "Срочно перейти по ссылке и ввести свой пароль", "Переслать это письмо всем коллегам", "Ответить на письмо и написать свой логин и пароль текстом"], "correct": 0, "hint": "Это фишинг — попытка мошенников выманить пароль через поддельную страницу."}, {"id": 13, "topic": "Программы и файлы", "q": "Какая программа из пакета Microsoft Office нужна для создания презентаций со слайдами?", "options": ["Microsoft PowerPoint", "Microsoft Excel", "Microsoft Word", "Проводник"], "correct": 0, "hint": "PowerPoint (и Google Презентации) используется для оформления слайдов и выступлений."}, {"id": 14, "topic": "Работа с файлами", "q": "В какую папку на компьютере по умолчанию попадают файлы, которые вы скачали из интернета через браузер?", "options": ["На «Панель управления»", "В папку «Загрузки» (Downloads)", "В «Корзину»", "В папку «Шрифты»"], "correct": 1, "hint": "Все скачанные из браузера документы, картинки и программы по умолчанию сохраняются в папку «Загрузки»."}, {"id": 15, "topic": "Работа с файлами", "q": "Куда попадает файл с рабочего стола, если выделить его и нажать клавишу Delete?", "options": ["Он навсегда исчезает без возможности возврата", "Он отправляется в папку «Загрузки»", "В «Корзину», откуда его при необходимости можно восстановить", "Он автоматически отправляется на печать"], "correct": 2, "hint": "При обычном удалении через Delete файл перемещается в «Корзину»."}, {"id": 16, "topic": "Программы и файлы", "q": "Что такое файл формата .PDF?", "options": ["Архив со сжатыми фотографиями", "Электронный документ, который одинаково открывается на любом устройстве и удобен для отправки и печати", "Программа для установки игр", "Файл с аудиозаписью"], "correct": 1, "hint": "Формат PDF сохраняет оформление документа неизменным на любом компьютере и телефоне."}, {"id": 17, "topic": "Браузер", "q": "Какая кнопка в браузере позволяет обновить (перезагрузить) зависшую страницу?", "options": ["Значок минуса (свернуть окно)", "Значок крестика в правом верхнем углу окна", "Значок звёздочки", "Значок круглой стрелки рядом со строкой адреса (или клавиша F5)"], "correct": 3, "hint": "Круглая стрелка или клавиша F5 перезагружают текущую вкладку."}, {"id": 18, "topic": "Видеозвонки", "q": "Какая функция во время рабочего созвона (Zoom, Telegram, Яндекс Телемост) позволяет показать коллегам свой экран?", "options": ["«Виртуальный фон»", "«Зал ожидания»", "«Демонстрация экрана» (Поделиться экраном)", "«Поднять руку»"], "correct": 2, "hint": "Кнопка «Демонстрация экрана» транслирует ваше окно или рабочий стол другим участникам встречи."}, {"id": 19, "topic": "Видеозвонки", "q": "Как правильно вести себя со звуком на групповом онлайн-созвоне, когда говорит другой человек?", "options": ["Выключить звук на своих колонках/наушниках", "Закрыть окно звонка и зайти заново", "Выключить свой микрофон (нажать на значок микрофона), чтобы посторонние шумы не мешали говорящему", "Постоянно держать микрофон включённым"], "correct": 2, "hint": "Отключение микрофона (Mute), когда вы не говорите, — главное правило этикета на созвонах."}, {"id": 20, "topic": "Горячие клавиши", "q": "Какие сочетания клавиш в Windows чаще всего переключают язык ввода (с русского на английский и обратно)?", "options": ["Alt + Shift или Win + Пробел", "Ctrl + C или Ctrl + V", "Ctrl + Z или Ctrl + Y", "Alt + F4 или Esc"], "correct": 0, "hint": "В зависимости от настроек Windows раскладка переключается сочетанием Alt + Shift, Ctrl + Shift или Win + Пробел."}, {"id": 21, "topic": "Работа с файлами", "q": "Как быстрее всего создать новую папку на рабочем столе в Windows?", "options": ["Нажать левой кнопкой мыши по часам в углу экрана", "Нажать правой кнопкой мыши по пустому месту экрана → выбрать «Создать» → «Папку»", "Перезагрузить компьютер", "Открыть браузер и нажать Ctrl + T"], "correct": 1, "hint": "Контекстное меню правой кнопки мыши позволяет сразу создать новую папку или документ."}, {"id": 22, "topic": "Работа с файлами", "q": "Вам прислали архив с файлами (формат .zip или .rar). Что нужно сделать, чтобы удобно работать с документами внутри него?", "options": ["Распаковать (извлечь) файлы из архива в обычную папку", "Удалить архив в Корзину", "Открыть архив в программе Paint", "Переименовать файл в .docx"], "correct": 0, "hint": "Перед редактированием файлов из архива их нужно извлечь в обычную папку."}, {"id": 23, "topic": "Клавиатура", "q": "Какую клавишу на клавиатуре нужно удерживать, чтобы напечатать заглавную букву или верхний символ на клавише с цифрой (например, восклицательный знак)?", "options": ["Esc", "Tab", "Backspace", "Shift"], "correct": 3, "hint": "Удерживание клавиши Shift переключает ввод на заглавные буквы и символы верхнего регистра."}, {"id": 24, "topic": "Горячие клавиши", "q": "Какая комбинация клавиш выделяет сразу весь текст в документе или все файлы в открытой папке?", "options": ["Alt + Tab", "Ctrl + F", "Ctrl + A", "Ctrl + N"], "correct": 2, "hint": "Ctrl + A (от английского All — всё) выделяет весь контент целиком."}, {"id": 25, "topic": "Браузер", "q": "Как скопировать ссылку на открытый сайт, чтобы отправить её коллеге в мессенджер?", "options": ["Нажать на адресную строку сверху браузера, скопировать адрес (Ctrl + C) и вставить в чат (Ctrl + V)", "Переписать адрес сайта вручную на бумажку", "Сделать фотографию экрана на телефон", "Нажать значок закрытия вкладки"], "correct": 0, "hint": "Адресная строка в верхней части окна браузера содержит точную ссылку на текущую страницу."}, {"id": 26, "topic": "Облачные сервисы", "q": "Для чего нужны облачные хранилища (Яндекс Диск, Google Диск, Облако Mail.ru)?", "options": ["Для охлаждения процессора ноутбука", "Только для ускорения работы мышки", "Чтобы хранить файлы в интернете, открывать их с любого устройства и делиться ими по ссылке", "Для удаления программ с жёсткого диска"], "correct": 2, "hint": "Облако позволяет не носить файлы на флешке и быстро отправлять ссылки на большие документы."}, {"id": 27, "topic": "Облачные сервисы", "q": "В чём главное удобство Google Документов и Google Таблиц при работе в команде?", "options": ["Они работают только без интернета и без браузера", "В них нельзя печатать русскими буквами", "Несколько человек могут одновременно открывать и редактировать один файл по ссылке, а изменения сохраняются автоматически", "Каждый раз после правки файл нужно заново отправлять по почте"], "correct": 2, "hint": "Совместный доступ и автосохранение в реальном времени — главный плюс Google Документов и Таблиц."}, {"id": 28, "topic": "Интернет и почта", "q": "Коллега отправил вам важное письмо на электронную почту, но во «Входящих» его нет. Какую папку стоит проверить в первую очередь?", "options": ["Папку «Спам»", "Папку «Отправленные»", "Папку «Черновики»", "Папку «Загрузки» на компьютере"], "correct": 0, "hint": "Иногда почтовые фильтры по ошибке отправляют письма от новых отправителей в папку «Спам»."}, {"id": 29, "topic": "Операционная система", "q": "Где на экране Windows обычно отображаются текущее время, дата, индикатор громкости и значок подключения к Wi-Fi?", "options": ["Внутри программы Калькулятор", "В меню «Корзина»", "В левом верхнем углу экрана", "В правом нижнем углу экрана (в области уведомлений на панели задач)"], "correct": 3, "hint": "В правом нижнем углу панели задач находятся часы, раскладка клавиатуры, звук и значок сети."}, {"id": 30, "topic": "Безопасность", "q": "Какой пароль для рабочего аккаунта считается надёжным?", "options": ["Дата своего рождения или номер телефона", "Своё имя и фамилия латиницей", "Длинный пароль (от 10–12 символов) из разных букв, цифр и спецсимволов, который не используется на других сайтах", "Слово «qwerty» или цифры «123456»"], "correct": 2, "hint": "Надёжный уникальный пароль защищает рабочий аккаунт от подбора и взлома."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Молодец, всё правильно! 🎉",
+  "Умница, совершенно верно! 🌟",
+  "Отлично! Так держать! 👏",
+  "В точку! Супер! ✨",
+  "Прекрасно, всё верно! 🚀"
+];
 
-  const praises = [
-    "Молодец, всё правильно! 🎉",
-    "Умница, совершенно верно! 🌟",
-    "Отлично, в самую точку! ✨",
-    "Супер, так держать! 🙌",
-    "Браво, отличный ответ! 💫"
-  ];
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
 
-  let current = 0;
-  let score = 0;
-  let selectedIdx = null;
-  let answered = false;
-  let userName = "";
-  let resultsLog = [];
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0;
+  score = 0;
+  resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 2800);
-  }
+function restartQuiz() {
+  currentIdx = 0;
+  score = 0;
+  resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
 
-  function startQuiz() {
-    userName = document.getElementById("user-name").value.trim() || "Участница";
-    current = 0;
-    score = 0;
-    resultsLog = [];
-    document.getElementById("start-screen").classList.add("hidden");
-    document.getElementById("end-screen").classList.add("hidden");
-    document.getElementById("quiz-screen").classList.remove("hidden");
-    renderQuestion();
-  }
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null;
+  answered = false;
 
-  function renderQuestion() {
-    answered = false;
-    selectedIdx = null;
-    const item = questions[current];
+  document.getElementById('q-counter').textContent = `Вопрос ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
 
-    document.getElementById("step-label").textContent = `Вопрос ${current + 1} из ${questions.length}`;
-    document.getElementById("score-live").textContent = `Верно: ${score}`;
-    document.getElementById("progress-fill").style.width = `${(current / questions.length) * 100}%`;
-    document.getElementById("topic-tag").textContent = item.t;
-    document.getElementById("q-text").textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
 
-    const fb = document.getElementById("feedback");
-    fb.className = "feedback";
-    fb.style.display = "none";
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить';
+  btn.disabled = true;
 
-    const btn = document.getElementById("action-btn");
-    btn.textContent = "Ответить";
-    btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
 
-    const list = document.getElementById("options-list");
-    list.innerHTML = "";
-    const letters = ["А", "Б", "В", "Г"];
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button';
+    div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
 
-    item.o.forEach((optText, idx) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "opt-btn";
-      b.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
-      b.onclick = () => selectOption(idx, b);
-      list.appendChild(b);
-    });
-  }
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
 
-  function selectOption(idx, el) {
-    if (answered) return;
-    selectedIdx = idx;
-    document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
-    el.classList.add("selected");
-    document.getElementById("action-btn").disabled = false;
-  }
-
-  function handleAction() {
-    if (!answered) {
-      checkAnswer();
-    } else {
-      nextQuestion();
-    }
-  }
-
-  function checkAnswer() {
-    answered = true;
-    const item = questions[current];
-    const btns = document.querySelectorAll(".opt-btn");
-    btns.forEach(b => b.disabled = true);
-
-    const isOk = selectedIdx === item.c;
-    const fb = document.getElementById("feedback");
-    const fbTitle = document.getElementById("fb-title");
-    const fbText = document.getElementById("fb-text");
-
-    if (isOk) {
-      score++;
-      document.getElementById("score-live").textContent = `Верно: ${score}`;
-      btns[selectedIdx].classList.add("correct");
-      fb.className = "feedback ok";
-      fbTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
-      fbText.textContent = item.p;
-    } else {
-      btns[selectedIdx].classList.add("wrong");
-      fb.className = "feedback hint";
-      fbTitle.textContent = "Немного не так — вот подсказка 💡";
-      fbText.textContent = item.h;
-    }
-    fb.style.display = "block";
-
-    resultsLog.push({
-      num: current + 1,
-      topic: item.t,
-      question: item.q,
-      chosen: item.o[selectedIdx],
-      isOk
-    });
-
-    const btn = document.getElementById("action-btn");
-    btn.textContent = current === questions.length - 1 ? "Посмотреть итоги 🏁" : "Следующий вопрос →";
-    document.getElementById("progress-fill").style.width = `${((current + 1) / questions.length) * 100}%`;
-  }
-
-  function nextQuestion() {
-    if (current < questions.length - 1) {
-      current++;
+function handleAction() {
+  if (!answered) {
+    checkAnswer();
+  } else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) {
       renderQuestion();
     } else {
-      showSummary();
+      showResults();
     }
   }
+}
 
-  function showSummary() {
-    document.getElementById("quiz-screen").classList.add("hidden");
-    document.getElementById("end-screen").classList.remove("hidden");
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
 
-    document.getElementById("final-score").textContent = `${score}/${questions.length}`;
-    document.getElementById("end-title").textContent = `${userName}, ты молодец! 🎉`;
+  const fb = document.getElementById('feedback-box');
 
-    const pct = Math.round((score / questions.length) * 100);
-    let desc = "";
-    if (pct >= 85) desc = "Отличный уровень! База на высоте, можно спокойно переходить к следующим разделам.";
-    else if (pct >= 60) desc = "Хороший результат! Большинство тем уже знакомо, а пару моментов легко разберём вместе.";
-    else desc = "Отличная разминка! Теперь понятно, какие темы стоит спокойно разобрать на практике.";
-    document.getElementById("end-desc").textContent = desc;
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так, но ничего страшного! 💡</strong>Подсказка: ${item.hint}`;
+  }
 
-    const byTopic = {};
-    resultsLog.forEach(r => {
-      if (!byTopic[r.topic]) byTopic[r.topic] = { ok: 0, total: 0 };
-      byTopic[r.topic].total++;
-      if (r.isOk) byTopic[r.topic].ok++;
+  resultsLog.push({
+    num: item.id,
+    topic: item.topic,
+    q: item.q,
+    chosen: item.options[selectedOpt],
+    isCorrect: isCorrect
+  });
+
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующий вопрос →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  // Сохраняем отметку о прохождении для главного меню index.html
+  localStorage.setItem('pk_course_mod1', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, тест завершён!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Часть 1 • Базовая компьютерная грамотность (30 вопросов)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 30 вопросов решены верно!`);
+  } else {
+    lines.push(`ВОПРОСЫ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
     });
-
-    const list = document.getElementById("summary-list");
-    list.innerHTML = "";
-    Object.entries(byTopic).forEach(([topic, st]) => {
-      const row = document.createElement("div");
-      row.className = "summary-row";
-      const allGood = st.ok === st.total;
-      row.innerHTML = `
-        <span>${topic}</span>
-        <span class="${allGood ? 'tag-ok' : 'tag-warn'}">${st.ok} из ${st.total}</span>
-      `;
-      list.appendChild(row);
-    });
   }
+  return lines.join('\n');
+}
 
-  function buildReport() {
-    const now = new Date().toLocaleString("ru-RU");
-    let txt = `РЕЗУЛЬТАТЫ ТРЕНАЖЁРА: БАЗОВЫЕ НАВЫКИ ПК (ЧАСТЬ 1)\n`;
-    txt += `Участница: ${userName} | Дата: ${now}\n`;
-    txt += `Итоговый счёт: ${score} из ${questions.length}\n\n`;
-    const wrongs = resultsLog.filter(r => !r.isOk);
-    if (wrongs.length === 0) {
-      txt += `Все ответы верные! Ошибок нет.\n`;
-    } else {
-      txt += `Вопросы, над которыми стоит поработать (${wrongs.length}):\n`;
-      wrongs.forEach(w => {
-        txt += `• Вопрос ${w.num} (${w.topic}): ${w.question}\n  Выбранный ответ: ${w.chosen}\n`;
-      });
-    }
-    return txt;
-  }
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_baza_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
-  function copyReport() {
-    navigator.clipboard.writeText(buildReport()).then(() => showToast("Результат скопирован! 📋"));
-  }
-
-  function downloadReport() {
-    const blob = new Blob([buildReport()], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const safeName = userName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-    a.href = url;
-    a.download = `Rezultat_Chast1_${safeName}_${score}_iz_${questions.length}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("Файл с результатами сохранён 💾");
-  }
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
 </script>
-
-</body>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
 </html>
+

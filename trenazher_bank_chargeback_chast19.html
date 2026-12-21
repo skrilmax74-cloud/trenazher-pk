@@ -1,0 +1,456 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Банковский блок 8 • Чарджбэк (Chargeback) и диспуты</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px 14px 48px; }
+  .container { max-width: 780px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); }
+  .badge { display: inline-block; background: #eff6ff; color: var(--primary); font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; line-height: 1.25; }
+  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+
+  /* Tabs for theory */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { background: #f1f5f9; border: 1px solid var(--border); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab-panel { display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 22px; }
+  .tab-panel.active { display: block; }
+  .tab-panel h3 { font-size: 16px; margin-bottom: 8px; color: var(--primary); }
+  .tab-panel ul { padding-left: 20px; font-size: 14.5px; color: #334155; }
+  .tab-panel li { margin-bottom: 6px; }
+
+  .input-group { margin-bottom: 18px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .input-group input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; outline: none; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 20px; border-radius: 14px; font-size: 15.5px; font-weight: 700; border: none; cursor: pointer; transition: 0.15s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  /* Quiz UI */
+  .hidden { display: none !important; }
+  .progress-wrap { margin-bottom: 18px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+  .q-text { font-size: 18px; font-weight: 700; margin-bottom: 16px; line-height: 1.35; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .option { text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; font-size: 15px; cursor: pointer; transition: 0.15s; color: var(--text); }
+  .option:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+  .option.selected { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
+  .option.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-bg); color: #7f1d1d; }
+
+  .feedback { padding: 14px 16px; border-radius: 14px; font-size: 14.5px; margin-bottom: 16px; }
+  .feedback.ok { background: var(--success-bg); color: #14532d; border: 1px solid #86efac; }
+  .feedback.err { background: #fef3c7; color: #78350f; border: 1px solid #fde68a; }
+
+  .score-box { text-align: center; padding: 18px; background: #f8fafc; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 18px; }
+  .score-num { font-size: 36px; font-weight: 800; color: var(--primary); }
+  .mistake-list { margin-bottom: 18px; }
+  .mistake-item { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="card">
+    <div class="badge">Банковский блок 8 • Диспуты и возвраты</div>
+    <h1>Чарджбэк (Chargeback): оспаривание операций по карте</h1>
+    <p class="subtitle">Изучите мини-курс о том, как помочь клиенту вернуть деньги, если магазин или онлайн-школа не выполнили услугу, а затем закрепите знания на 10 практических вопросах.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab(0)">1. Что такое чарджбэк</button>
+      <button class="tab-btn" onclick="openTab(1)">2. Когда он работает</button>
+      <button class="tab-btn" onclick="openTab(2)">3. Документы и сроки</button>
+      <button class="tab-btn" onclick="openTab(3)">4. Частые ошибки</button>
+    </div>
+
+    <div class="tab-panel active">
+      <h3>Что такое чарджбэк и кто участвует</h3>
+      <ul>
+        <li><strong>Чарджбэк (Chargeback)</strong> — процедура принудительного возврата платежа через платёжную систему (МИР, Visa, Mastercard), если продавец нарушил условия договора.</li>
+        <li><strong>Участники спора:</strong> клиент → банк-эмитент (выпустил карту клиента) → платёжная система → банк-эквайер (обслуживает магазин) → продавец (мерчант).</li>
+        <li><strong>Важно объяснить клиенту:</strong> банк не забирает деньги из своего кармана и не списывает их мгновенно — банк формирует официальную претензию (диспут) в адрес банка продавца.</li>
+      </ul>
+    </div>
+
+    <div class="tab-panel">
+      <h3>Когда можно запустить чарджбэк</h3>
+      <ul>
+        <li><strong>Товар или услуга не оказаны:</strong> онлайн-курс не открылся, магазин обанкротился или посылка не отправлена.</li>
+        <li><strong>Товар не соответствует описанию / брак:</strong> прислали подделку или сломанную вещь, а магазин отказывает в возврате.</li>
+        <li><strong>Двойное списание или списание после отмены подписки:</strong> за одну покупку деньги ушли дважды или подписка списалась после официального отключения.</li>
+        <li><strong>Некорректная сумма или сбой банкомата:</strong> списали больше, чем в чеке, или банкомат не выдал наличные.</li>
+      </ul>
+    </div>
+
+    <div class="tab-panel">
+      <h3>Что нужно собрать от клиента (доказательная база)</h3>
+      <ul>
+        <li><strong>Досудебная переписка с продавцом (обязательно!):</strong> скриншоты обращений в поддержку магазина/школы с требованием вернуть деньги и отказ (либо игнорирование).</li>
+        <li><strong>Подтверждение сделки:</strong> чек об оплате, договор/оферта, скриншот заказа с указанием сроков оказания услуги.</li>
+        <li><strong>Сроки подачи:</strong> обычно до <strong>120 календарных дней</strong> с момента операции или даты, когда услуга должна была быть оказана (по правилам ПС «МИР» и др.). Рассмотрение занимает в среднем 30–60 дней.</li>
+      </ul>
+    </div>
+
+    <div class="tab-panel">
+      <h3>Когда чарджбэк НЕ работает (частые ошибки)</h3>
+      <ul>
+        <li><strong>Переводы по СБП и с карты на карту (P2P) физлицу:</strong> чарджбэк действует только для оплаты товаров и услуг по карте юрлицу/ИП (через эквайринг). Переводы физлицам через чарджбэк не оспариваются.</li>
+        <li><strong>Клиент сам подтвердил операцию мошенникам (социальная инженерия):</strong> если клиент сам ввёл код из 3D-Secure, оплатив фейковый сайт, это не «неисполнение услуги» (здесь подключается 161-ФЗ / полиция).</li>
+        <li><strong>Оплата наличными или криптовалютой:</strong> карточная платёжная система в таких расчётах не участвует.</li>
+      </ul>
+    </div>
+
+    <div class="input-group">
+      <label for="userName">Ваше имя (для итогового отчёта):</label>
+      <input type="text" id="userName" placeholder="Например, Аня">
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест (10 вопросов) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="q-counter">Вопрос 1 из 10</span>
+        <span id="q-score">Верно: 0</span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div id="q-text" class="q-text"></div>
+    <div id="options-box" class="options"></div>
+    <div id="feedback-box" class="feedback hidden"></div>
+
+    <button id="submit-btn" class="btn btn-primary" onclick="checkAnswer()" disabled>Ответить</button>
+    <button id="next-btn" class="btn btn-primary hidden" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="card hidden">
+    <div class="badge">Модуль завершён</div>
+    <h1>Отличная работа!</h1>
+    <p class="subtitle">Результаты по теме «Чарджбэк (Chargeback) и оспаривание операций»:</p>
+
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 10</div>
+      <div id="final-comment" style="color: var(--muted); font-size: 14.5px; margin-top: 6px;"></div>
+    </div>
+
+    <div id="mistakes-wrap" class="mistake-list hidden">
+      <h3 style="font-size: 15px; margin-bottom: 10px;">Темы, которые стоит повторить:</h3>
+      <div id="mistakes-container"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить отчёт (.txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()">📋 Скопировать результат</button>
+    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 Пройти тест ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Что такое процедура чарджбэк (Chargeback) в банковской практике?",
+    options: [
+      "Оспаривание карточной операции через платёжную систему для возврата денег, если продавец не оказал услугу или нарушил условия",
+      "Мгновенный возврат денег из собственных средств банка без проверки документов",
+      "Бесплатное страхование любых переводов физическим лицам по номеру телефона",
+      "Отмена налогового взыскания по требованию держателя карты"
+    ],
+    correct: 0,
+    hint: "Это официальный диспут между банком клиента и банком продавца через платёжную систему (например, МИР)."
+  },
+  {
+    q: "Клиент перевёл 15 000 ₽ мошеннику по номеру телефона через СБП за «аренду квартиры», а тот пропал. Можно ли оформить чарджбэк?",
+    options: [
+      "Да, если приложить скриншот переписки из мессенджера",
+      "Да, через платёжную систему МИР в течение 120 дней",
+      "Нет, чарджбэк работает только при оплате картой юрлицу/ИП, а переводы физлицам (P2P/СБП) им не оспариваются",
+      "Да, но только если сумма превышает 10 000 ₽"
+    ],
+    correct: 2,
+    hint: "Вспомните главное ограничение чарджбэка: он применяется к покупкам по карте у компаний, а не к переводам физлицам."
+  },
+  {
+    q: "Какое обязательное действие клиент должен сделать ДО подачи заявления на чарджбэк, если онлайн-школа не открыла доступ к курсу?",
+    options: [
+      "Обратиться к продавцу с требованием вернуть деньги и зафиксировать переписку (отказ или отсутствие ответа)",
+      "Закрыть и разрезать банковскую карту в отделении банка",
+      "Оплатить курс повторно с другой карты для проверки сбоя",
+      "Подать заявление о банкротстве физического лица"
+    ],
+    correct: 0,
+    hint: "Платёжная система требует доказательство того, что покупатель сначала попытался урегулировать вопрос напрямую с магазином."
+  },
+  {
+    q: "В какой ситуации клиент имеет полное право инициировать процедуру чарджбэк?",
+    options: [
+      "Клиент купил билет в кино по невозвратному тарифу, но сам передумал идти",
+      "Клиент оплатил картой мебель в интернет-магазине, но продавец закрылся и не доставил заказ",
+      "Клиент ошибся в цифре номера телефона при переводе другу через СБП",
+      "Клиент забыл ПИН-код от своей кредитной карты"
+    ],
+    correct: 1,
+    hint: "Ищите ситуацию, где клиент оплатил товар/услугу картой юрлицу, но продавец не выполнил свои обязательства."
+  },
+  {
+    q: "Клиент спрашивает: «Как быстро вернутся деньги по чарджбэку — прямо сегодня после обращения в чат?». Как правильно ответить?",
+    options: [
+      "Да, банк зачислит средства на карту в течение 15 минут",
+      "Нет, рассмотрение диспута через платёжную систему и банк продавца обычно занимает от 30 до 60 дней",
+      "Деньги вернутся завтра утром автоматически без проверки",
+      "Срок возврата всегда составляет ровно 3 рабочих часа"
+    ],
+    correct: 1,
+    hint: "Запрос проходит через несколько этапов: банк клиента → платёжная система → банк продавца → продавец, поэтому процесс не быстрый."
+  },
+  {
+    q: "Какие документы нужно попросить у клиента для оформления заявки на чарджбэк по неоказанной услуге?",
+    options: [
+      "Только фотографию лицевой стороны паспорта",
+      "Чек/квитанцию об оплате, договор (оферту) с условиями и скриншоты переписки с продавцом",
+      "Справку 2-НДФЛ с места работы за последние 6 месяцев",
+      "Выписку из домовой книги и ИНН"
+    ],
+    correct: 1,
+    hint: "Банку нужны доказательства факта оплаты, условий сделки и попытки досудебного урегулирования с магазином."
+  },
+  {
+    q: "У клиента дважды списалась одинаковая сумма за одну и ту же покупку в супермаркете (чек один, списаний два). Подходит ли это под чарджбэк?",
+    options: [
+      "Нет, дублирующие списания никогда не возвращаются",
+      "Да, это классический повод для диспута (дублирование операции), если вторая сумма не разблокировалась сама после авторизации",
+      "Да, но только если покупка совершена за границей",
+      "Нет, нужно требовать деньги только у кассира наличными"
+    ],
+    correct: 1,
+    hint: "Если операция прошла дважды по счёту за одну покупку (не просто зависла в Hold), это основание для оспаривания."
+  },
+  {
+    q: "Кто принимает окончательное решение при споре по чарджбэку, если продавец прислал возражения и не согласен возвращать деньги?",
+    options: [
+      "Оператор онлайн-чата службы поддержки банка",
+      "Арбитраж платёжной системы (например, ПС «МИР»), изучив доказательства обеих сторон",
+      "Ближайший банкомат при проверке баланса",
+      "Курьерская служба, доставлявшая заказ"
+    ],
+    correct: 1,
+    hint: "Независимым судьёй между банком покупателя и банком продавца выступает сама платёжная система."
+  },
+  {
+    q: "Клиент оплатил подписку на сервис, вовремя отключил её в личном кабинете (есть скриншот отмены), но через месяц с карты снова списали 990 ₽. Что делать оператору?",
+    options: [
+      "Сказать, что подписки невозможно оспорить ни при каких условиях",
+      "Принять обращение на диспут, запросить скриншот отмены подписки и переписку с поддержкой сервиса",
+      "Посоветовать клиенту навсегда удалить приложение банка",
+      "Списать 990 ₽ с другой карты клиента"
+    ],
+    correct: 1,
+    hint: "Списание после подтверждённой отмены подписки — частый кейс для оспаривания операции по карте."
+  },
+  {
+    q: "Какой типичный предельный срок подачи заявления на чарджбэк от даты операции (или даты несостоявшейся услуги) по правилам платёжных систем?",
+    options: [
+      "Не позднее 24 часов с момента покупки",
+      "Обычно до 120 календарных дней",
+      "В течение 5 лет с момента выдачи карты",
+      "Строго до конца текущего рабочего дня"
+    ],
+    correct: 1,
+    hint: "У клиента есть несколько месяцев (обычно около 120 дней), чтобы собрать переписку с продавцом и подать заявление."
+  }
+];
+
+const PRAISES = [
+  "Молодец, всё абсолютно верно! 🎉",
+  "Отличный ответ, так держать! 🌟",
+  "Супер, ты отлично разбираешься в диспутах! 👏",
+  "Точно в цель! Клиент получил бы грамотную помощь ✨"
+];
+
+let current = 0;
+let score = 0;
+let selectedIdx = null;
+let mistakes = [];
+
+function openTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function startQuiz() {
+  current = 0;
+  score = 0;
+  mistakes = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  selectedIdx = null;
+  const item = QUESTIONS[current];
+  document.getElementById('q-counter').textContent = `Вопрос ${current + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-score').textContent = `Верно: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(i);
+    box.appendChild(btn);
+  });
+
+  document.getElementById('feedback-box').classList.add('hidden');
+  document.getElementById('submit-btn').classList.remove('hidden');
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('next-btn').classList.add('hidden');
+}
+
+function selectOption(idx) {
+  selectedIdx = idx;
+  document.querySelectorAll('.option').forEach((b, i) => b.classList.toggle('selected', i === idx));
+  document.getElementById('submit-btn').disabled = false;
+}
+
+function checkAnswer() {
+  if (selectedIdx === null) return;
+  const item = QUESTIONS[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback-box');
+  fb.classList.remove('hidden', 'ok', 'err');
+
+  if (selectedIdx === item.correct) {
+    score++;
+    opts[selectedIdx].classList.add('correct');
+    fb.classList.add('ok');
+    fb.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+  } else {
+    opts[selectedIdx].classList.add('wrong');
+    fb.classList.add('err');
+    fb.innerHTML = `<strong>Не совсем так, но ничего страшного! 💡</strong><br>Подсказка: ${item.hint}`;
+    mistakes.push({ q: item.q, hint: item.hint });
+  }
+
+  document.getElementById('q-score').textContent = `Верно: ${score}`;
+  document.getElementById('submit-btn').classList.add('hidden');
+  document.getElementById('next-btn').classList.remove('hidden');
+  document.getElementById('next-btn').textContent = current === QUESTIONS.length - 1 ? 'Посмотреть итоги →' : 'Следующий вопрос →';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+
+  localStorage.setItem('pk_course_mod19', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+
+  const comment = score >= 9
+    ? 'Блестящий результат! Ты полностью готова консультировать клиентов по сложным спорам и чарджбэкам.'
+    : score >= 7
+    ? 'Хороший результат! Основные правила оспаривания операций усвоены.'
+    : 'Отличное начало! Пробегись ещё раз по вкладкам мини-курса и попробуй закрепить материал.';
+  document.getElementById('final-comment').textContent = comment;
+
+  const mWrap = document.getElementById('mistakes-wrap');
+  const mCont = document.getElementById('mistakes-container');
+  mCont.innerHTML = '';
+  if (mistakes.length > 0) {
+    mWrap.classList.remove('hidden');
+    mistakes.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'mistake-item';
+      div.innerHTML = `<strong>Вопрос:</strong> ${m.q}<br><span style="color:#78350f;">Подсказка: ${m.hint}</span>`;
+      mCont.appendChild(div);
+    });
+  } else {
+    mWrap.classList.add('hidden');
+  }
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function buildReportText() {
+  const name = document.getElementById('userName').value.trim() || 'Участник';
+  const date = new Date().toLocaleDateString('ru-RU');
+  let text = `Отчёт: Банковский блок 8 — Чарджбэк (Chargeback)
+Участник: ${name}
+Дата: ${date}
+Результат: ${score} из ${QUESTIONS.length}
+`;
+  if (mistakes.length > 0) {
+    text += `
+Вопросы для повторения:
+`;
+    mistakes.forEach((m, i) => { text += `${i + 1}. ${m.q}
+`; });
+  } else {
+    text += `
+Все вопросы решены без единой ошибки!`;
+  }
+  return text;
+}
+
+function downloadReport() {
+  const blob = new Blob([buildReportText()], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'otchet_chargeback_block8.txt';
+  a.click();
+}
+
+function copyReport() {
+  navigator.clipboard.writeText(buildReportText()).then(() => {
+    alert('Отчёт скопирован в буфер обмена!');
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>

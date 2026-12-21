@@ -1,0 +1,1022 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Банковский симулятор чата поддержки (18 диалогов)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+    color: #1e293b;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; }
+  .badge-counter {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .progress-bar-wrap {
+    height: 6px;
+    background: #e2e8f0;
+    width: 100%;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #10b981;
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+  .start-screen, .end-screen {
+    padding: 36px 28px;
+    text-align: center;
+    max-width: 660px;
+    margin: 0 auto;
+  }
+  .start-screen h2 { font-size: 24px; margin-bottom: 12px; color: #0f172a; }
+  .start-screen p { color: #475569; line-height: 1.6; margin-bottom: 20px; font-size: 15.5px; }
+  .input-name {
+    width: 100%;
+    max-width: 340px;
+    padding: 13px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 15px;
+    margin-bottom: 18px;
+    outline: none;
+  }
+  .input-name:focus { border-color: #2563eb; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success { background: #10b981; color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-secondary { background: #f1f5f9; color: #0f172a; }
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  .workspace {
+    display: none;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 20px;
+    padding: 22px;
+  }
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .topic-tag {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .chat-window {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    min-height: 155px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg-client {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 12px 15px;
+    border-radius: 14px 14px 14px 4px;
+    max-width: 90%;
+    font-size: 14.5px;
+    line-height: 1.5;
+    align-self: flex-start;
+  }
+  .msg-meta {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .msg-operator {
+    background: #dbeafe;
+    color: #1e3a8a;
+    padding: 12px 15px;
+    border-radius: 14px 14px 4px 14px;
+    max-width: 90%;
+    font-size: 14.5px;
+    line-height: 1.5;
+    align-self: flex-end;
+    white-space: pre-wrap;
+  }
+  .templates-box {
+    margin-bottom: 12px;
+  }
+  .templates-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .tpl-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tpl-btn {
+    text-align: left;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tpl-btn:hover { border-color: #2563eb; background: #eff6ff; }
+  textarea.reply-area {
+    width: 100%;
+    min-height: 105px;
+    padding: 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  textarea.reply-area:focus { border-color: #2563eb; }
+  .hint-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 6px;
+  }
+
+  .crm-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .crm-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 13.5px;
+    gap: 10px;
+  }
+  .crm-row:last-child { border-bottom: none; }
+  .crm-key { color: #64748b; }
+  .crm-val { font-weight: 700; color: #0f172a; text-align: right; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  select.crm-select, input.crm-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    outline: none;
+  }
+  select.crm-select:focus, input.crm-input:focus { border-color: #2563eb; }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-err {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+  .feedback-ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+  }
+  .actions-bar {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .score-big {
+    font-size: 42px;
+    font-weight: 800;
+    color: #10b981;
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>🏦 Банковский симулятор чата поддержки</h1>
+      <p>Живая смена оператора: 18 клиентских обращений по всем банковским продуктам</p>
+    </div>
+    <div class="badge-counter" id="headerCounter">Смена: 18 клиентов</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <!-- СТАРТОВЫЙ ЭКРАН -->
+  <div class="start-screen" id="startScreen">
+    <h2>Готовы выйти на линию банковского чата?</h2>
+    <p>
+      В этой смене вам напишут <strong>18 реальных клиентов</strong> с вопросами по дебетовым и кредитным картам, «Кубышке», вкладам, кредитам, страховкам, СБП, 115-ФЗ, арестам ФССП, блокировкам ФНС и оспариванию операций (Чарджбэк).<br><br>
+      Выберите подходящий шаблон, <strong>замените данные в квадратных скобках [ ]</strong> на информацию из профиля клиента справа и зафиксируйте категорию обращения.
+    </p>
+    <input type="text" id="operatorName" class="input-name" placeholder="Введите ваше имя (необязательно)"><br>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="startShift()">🚀 Начать смену (18 диалогов)</button>
+      <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+    </div>
+  </div>
+
+  <!-- РАБОЧЕЕ МЕСТО ОПЕРАТОРА -->
+  <div class="workspace" id="workspace">
+    <!-- ЛЕВАЯ ПАНЕЛЬ: ЧАТ -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>💬 Окно чата с клиентом</span>
+        <span class="topic-tag" id="caseTopic">Тема</span>
+      </div>
+
+      <div class="chat-window" id="chatWindow">
+        <div>
+          <div class="msg-meta" id="clientHeader">Клиент</div>
+          <div class="msg-client" id="clientMessage">Текст сообщения...</div>
+        </div>
+        <div class="msg-operator" id="operatorPreview" style="display:none;"></div>
+      </div>
+
+      <div class="templates-box">
+        <div class="templates-label">⚡ Быстрые шаблоны (нажмите, чтобы вставить в поле ответа):</div>
+        <div class="tpl-btns" id="templatesContainer"></div>
+      </div>
+
+      <textarea id="replyInput" class="reply-area" placeholder="Выберите шаблон выше или напишите ответ вручную. Не забудьте заменить все [скобки] на данные клиента!"></textarea>
+      <div class="hint-note">Подсказка: проверьте, чтобы в тексте не осталось символов [ и ], а цифры совпадали с карточкой справа.</div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="actions-bar">
+        <button class="btn btn-primary" id="sendBtn" onclick="checkAndSend()">📤 Отправить и закрыть тикет</button>
+        <button class="btn btn-success" id="nextBtn" style="display:none;" onclick="nextCase()">Следующий клиент →</button>
+        <a href="index.html" class="btn btn-secondary" style="margin-left:auto;">В меню</a>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ: ПРОФИЛЬ КЛИЕНТА В БАНКЕ -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🗂️ Досье клиента в банковской CRM</span>
+        <span id="stepIndicator" style="color:#0f172a;">1 / 18</span>
+      </div>
+
+      <div class="crm-card" id="crmProfile"></div>
+
+      <div class="form-group">
+        <label for="crmCategory">1. Выберите категорию обращения в CRM:</label>
+        <select id="crmCategory" class="crm-select">
+          <option value="">-- Выберите тематику тикета --</option>
+          <option value="debet_cashback">Дебетовая карта: кэшбэк и авторизация (Hold)</option>
+          <option value="kubyshka">Овердрафт / «Кубышка»: автопогашение</option>
+          <option value="credit_grace">Кредитная карта: грейс-период и платёж</option>
+          <option value="deposit_min">Накопительный счёт: расчёт процентов</option>
+          <option value="security_loss">Безопасность: утеря карты / блокировка</option>
+          <option value="loan_early">Потребительский кредит: досрочное погашение</option>
+          <option value="insurance_cool">Страхование: период охлаждения (30 дней)</option>
+          <option value="credit_transfer">Кредитная карта: комиссия за перевод</option>
+          <option value="sub_recurring">Дебетовая карта: автосписание подписки</option>
+          <option value="sbp_mistake">Переводы СБП: ошибочный платёж</option>
+          <option value="fraud_sms">Фрод-мониторинг: звонок мошенников / SMS-код</option>
+          <option value="credit_close">Кредитная карта: закрытие счёта</option>
+          <option value="aml_115">115-ФЗ: запрос документов финмониторинга</option>
+          <option value="fssp_arrest">ФССП (229-ФЗ): арест / взыскание приставов</option>
+          <option value="fns_block">ФНС (ст. 76 НК РФ): приостановление операций</option>
+          <option value="cb_school">Чарджбэк: неисполнение услуги (онлайн-школа)</option>
+          <option value="cb_sub">Чарджбэк: списание после отмены подписки</option>
+          <option value="cb_p2p">Оспаривание: перевод по СБП физлицу (отказ в чарджбэке)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="crmNote">2. Внутренний комментарий для коллег:</label>
+        <input type="text" id="crmNote" class="crm-input" placeholder="Кратко: что проверили и что рекомендовали клиенту">
+      </div>
+    </div>
+  </div>
+
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <div class="end-screen" id="endScreen" style="display:none;">
+    <h2>🎉 Смена завершена!</h2>
+    <div class="score-big" id="finalScore">18 / 18</div>
+    <p id="finalText">Вы успешно отработали все 18 клиентских диалогов, включая сложные кейсы по 115-ФЗ, ФССП, ФНС и процедуре чарджбэка.</p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+      <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить отчёт (.txt)</button>
+      <button class="btn btn-success" onclick="restartShift()">🔄 Пройти смену ещё раз</button>
+      <a href="index.html" class="btn btn-secondary">← В главное меню курса</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASES = [
+  {
+    topic: "Дебетовая карта",
+    clientName: "Анна",
+    clientMsg: "Здравствуйте! Вчера купила продукты в «Пятёрочке» на 2 450 ₽ по карте *4812, а кэшбэк до сих пор не отображается. Почему?",
+    profile: {
+      "Клиент": "Анна Смирнова",
+      "Карта": "Дебетовая Мир *4812",
+      "Операция": "2 450 ₽ — Пятёрочка",
+      "Статус платежа": "В обработке (Hold / Авторизация)",
+      "Категория кэшбэка": "Супермаркеты (3%)"
+    },
+    correctCategory: "debet_cashback",
+    requiredTokens: ["Анна", "2 450", "4812"],
+    templates: [
+      {
+        label: "Шаблон 1: Статус «В обработке» (Hold)",
+        text: "Здравствуйте, [Имя]! Проверил операцию по карте *[Карта] на сумму [Сумма] ₽. Сейчас платёж находится в статусе «В обработке» (авторизация) — это стандартная процедура до 3 рабочих дней. Как только магазин подтвердит списание, кэшбэк отобразится автоматически."
+      },
+      {
+        label: "Шаблон 2: Блокировка карты",
+        text: "Здравствуйте, [Имя]! Ваша карта *[Карта] заблокирована. Перевыпуск займёт до 5 рабочих дней."
+      }
+    ],
+    successMsg: "Отлично! Чётко объяснили клиенту разницу между авторизацией (Hold) и финальным списанием.",
+    hintMsg: "Проверьте, что выбран шаблон про статус «В обработке» и заменены [Имя], [Карта] (4812) и [Сумма] (2 450)."
+  },
+  {
+    topic: "Овердрафт и «Кубышка»",
+    clientName: "Дмитрий",
+    clientMsg: "Добрый день! Пополнил дебетовую карту на 5 000 ₽, а на балансе показывает только 1 500 ₽. Куда делись 3 500 ₽?",
+    profile: {
+      "Клиент": "Дмитрий Волков",
+      "Пополнение": "+5 000 ₽ (сегодня)",
+      "Долг по «Кубышке»": "3 500 ₽ (использован 4 дня назад)",
+      "Текущий остаток": "1 500 ₽",
+      "Бесплатный период": "7 дней (комиссия 0 ₽)"
+    },
+    correctCategory: "kubyshka",
+    requiredTokens: ["Дмитрий", "3 500", "1 500"],
+    templates: [
+      {
+        label: "Шаблон 1: Автопогашение «Кубышки»",
+        text: "Добрый день, [Имя]! При пополнении карты система автоматически погасила использованный лимит по услуге «Кубышка» в размере [Долг] ₽ (без комиссии, так как вы уложились в льготные 7 дней). Оставшиеся [Остаток] ₽ доступны на вашем счёте."
+      },
+      {
+        label: "Шаблон 2: Арест по ФССП",
+        text: "Добрый день, [Имя]! Средства списаны по исполнительному производству ФССП."
+      }
+    ],
+    successMsg: "Верно! Клиент сразу видит прозрачный расчёт по автопогашению «Кубышки».",
+    hintMsg: "Замените [Имя], [Долг] (3 500) и [Остаток] (1 500) на точные цифры из профиля."
+  },
+  {
+    topic: "Кредитная карта",
+    clientName: "Елена",
+    clientMsg: "Подскажите, по выписке минимальный платёж 1 800 ₽, а общая задолженность за прошлый период 24 000 ₽. Если внесу 1 800 ₽, проценты начислят?",
+    profile: {
+      "Клиент": "Елена Морозова",
+      "Карта": "Кредитная *9034",
+      "Минимальный платёж": "1 800 ₽",
+      "Сумма для грейс-периода": "24 000 ₽",
+      "Дата платежа": "до 25 числа"
+    },
+    correctCategory: "credit_grace",
+    requiredTokens: ["Елена", "1 800", "24 000"],
+    templates: [
+      {
+        label: "Шаблон 1: Разница платежей при грейсе",
+        text: "Здравствуйте, [Имя]! Внесение минимального платежа [Мин] ₽ защитит от просрочки и штрафов, но на остаток долга начнут начисляться проценты. Чтобы сохранить беспроцентный период 0%, необходимо внести полную сумму задолженности по выписке — [Полная] ₽ до 25 числа."
+      },
+      {
+        label: "Шаблон 2: Полное закрытие счёта",
+        text: "Здравствуйте, [Имя]! Для закрытия кредитного счёта подайте заявление в приложении."
+      }
+    ],
+    successMsg: "Супер! Очень важно предупредить клиента, что минимальный платёж не сохраняет беспроцентный период.",
+    hintMsg: "Укажите в шаблоне [Имя], [Мин] (1 800) и [Полная] (24 000)."
+  },
+  {
+    topic: "Накопительный счёт",
+    clientName: "Игорь",
+    clientMsg: "Почему мне начислили проценты по накопительному счёту только на 40 000 ₽, хотя почти весь месяц лежало 150 000 ₽?",
+    profile: {
+      "Клиент": "Игорь Соколов",
+      "Продукт": "Накопительный счёт «Базовый»",
+      "Условие начисления": "На минимальный остаток за месяц",
+      "Минимальный остаток": "40 000 ₽ (снимал 110 000 ₽ на 2 дня)"
+    },
+    correctCategory: "deposit_min",
+    requiredTokens: ["Игорь", "40 000"],
+    templates: [
+      {
+        label: "Шаблон 1: Начисление на минимальный остаток",
+        text: "Здравствуйте, [Имя]! По условиям вашего накопительного счёта проценты рассчитываются на минимальный остаток, зафиксированный в течение расчётного месяца. Поскольку баланс опускался до [МинОстаток] ₽, доход начислен именно на эту сумму."
+      },
+      {
+        label: "Шаблон 2: Налог на вклады",
+        text: "Здравствуйте, [Имя]! Налог на процентный доход рассчитывает ФНС по итогам года."
+      }
+    ],
+    successMsg: "Отлично! Точно указали причину — расчёт ставки на минимальный остаток за месяц.",
+    hintMsg: "Проверьте, что заменены [Имя] и [МинОстаток] (40 000)."
+  },
+  {
+    topic: "Безопасность",
+    clientName: "Марина",
+    clientMsg: "Срочно! Потеряла кошелёк с дебетовой картой *7710 в метро! Боюсь, что ей расплатятся без ПИН-кода!",
+    profile: {
+      "Клиент": "Марина Лебедева",
+      "Карта": "Дебетовая *7710",
+      "Баланс": "38 900 ₽",
+      "Перевыпуск": "Бесплатно (доставка курьером завтра)"
+    },
+    correctCategory: "security_loss",
+    requiredTokens: ["Марина", "7710"],
+    templates: [
+      {
+        label: "Шаблон 1: Экстренная блокировка и перевыпуск",
+        text: "[Имя], не переживайте — я уже заблокировал вашу карту *[Карта], теперь никто не сможет ей воспользоваться, а деньги на счёте в полной безопасности. Могу сразу оформить бесплатный перевыпуск новой карты с доставкой курьером на завтра."
+      },
+      {
+        label: "Шаблон 2: Запрос документов 115-ФЗ",
+        text: "[Имя], предоставьте документы, подтверждающие происхождение средств."
+      }
+    ],
+    successMsg: "Блестяще! Мгновенная блокировка и спокойная поддержка клиента в стрессовой ситуации.",
+    hintMsg: "Подставьте [Имя] и номер карты [Карта] (7710)."
+  },
+  {
+    topic: "Потребительский кредит",
+    clientName: "Сергей",
+    clientMsg: "Внёс на кредитный счёт 45 000 ₽ сверх обычного платежа, а сумма следующего платежа в графике не уменьшилась. Почему так?",
+    profile: {
+      "Клиент": "Сергей Белов",
+      "Продукт": "Кредит наличными №8821",
+      "Остаток на счёте": "45 000 ₽ (лежат на текущем счёте)",
+      "Заявка на ЧДП": "Не оформлена"
+    },
+    correctCategory: "loan_early",
+    requiredTokens: ["Сергей", "45 000"],
+    templates: [
+      {
+        label: "Шаблон 1: Оформление заявки на ЧДП",
+        text: "Здравствуйте, [Имя]! Сумма [Сумма] ₽ сейчас находится на вашем счёте, но для её списания в счёт основного долга нужно подать заявку на частично-досрочное погашение в приложении (раздел «Кредит → Погасить досрочно») и выбрать: уменьшить платёж или сократить срок."
+      },
+      {
+        label: "Шаблон 2: Период охлаждения",
+        text: "Здравствуйте, [Имя]! Вы можете отказаться от страховки в течение 30 дней."
+      }
+    ],
+    successMsg: "Верно! Без поручения на досрочное погашение деньги просто ждут даты планового списания.",
+    hintMsg: "Подставьте [Имя] и сумму [Сумма] (45 000)."
+  },
+  {
+    topic: "Страхование кредита",
+    clientName: "Ольга",
+    clientMsg: "Вчера оформила кредит и дома увидела, что подключена страховка за 25 000 ₽. Могу я от неё отказаться и вернуть деньги?",
+    profile: {
+      "Клиент": "Ольга Новикова",
+      "Дата договора": "Вчера (прошёл 1 день из 30)",
+      "Стоимость полиса": "25 000 ₽",
+      "Влияние на ставку": "Без страховки ставка вырастет на 2%"
+    },
+    correctCategory: "insurance_cool",
+    requiredTokens: ["Ольга", "25 000", "30"],
+    templates: [
+      {
+        label: "Шаблон 1: Период охлаждения 30 дней",
+        text: "Здравствуйте, [Имя]! Да, по закону действует «период охлаждения» — [Дни] календарных дней с даты оформления, в течение которых можно вернуть 100% стоимости полиса ([Сумма] ₽). Обратите внимание: по условиям договора при отказе от страховки ставка по кредиту может увеличиться на 2%."
+      },
+      {
+        label: "Шаблон 2: Отказ в возврате",
+        text: "Здравствуйте, [Имя]! Возврат страховой премии после подписания договора невозможен."
+      }
+    ],
+    successMsg: "Отлично! И про 30 дней периода охлаждения напомнили, и про возможное изменение ставки честно предупредили.",
+    hintMsg: "Проверьте, что указаны [Имя], [Дни] (30) и [Сумма] (25 000)."
+  },
+  {
+    topic: "Кредитная карта",
+    clientName: "Артём",
+    clientMsg: "Перевёл другу с кредитной карты 10 000 ₽ по номеру телефона, а у меня списали комиссию 590 ₽ и написали, что льготный период не действует!",
+    profile: {
+      "Клиент": "Артём Захаров",
+      "Карта": "Кредитная *3319",
+      "Операция": "Перевод физлицу 10 000 ₽",
+      "Комиссия по тарифу": "590 ₽ (3,9% + 200 ₽)"
+    },
+    correctCategory: "credit_transfer",
+    requiredTokens: ["Артём", "10 000", "590"],
+    templates: [
+      {
+        label: "Шаблон 1: Правила переводов с кредитки",
+        text: "Здравствуйте, [Имя]! Беспроцентный период 0% распространяется только на безналичную оплату покупок в магазинах и интернете. Переводы на другие карты и снятие наличных по тарифу не входят в грейс-период, поэтому за перевод [Сумма] ₽ списалась комиссия [Комиссия] ₽ и начали начисляться проценты."
+      },
+      {
+        label: "Шаблон 2: Перевод по СБП без комиссии",
+        text: "Здравствуйте, [Имя]! Переводы по СБП до 100 000 ₽ с дебетовой карты проходят без комиссии."
+      }
+    ],
+    successMsg: "Точно! Спокойно и понятно объяснили разницу между покупками и переводами с кредитки.",
+    hintMsg: "Замените [Имя], [Сумма] (10 000) и [Комиссия] (590)."
+  },
+  {
+    topic: "Автосписания и подписки",
+    clientName: "Наталья",
+    clientMsg: "У меня сейчас списали 399 ₽ за какой-то «КиноПлюс»! Я ничего не покупала, верните деньги, это мошенники!",
+    profile: {
+      "Клиент": "Наталья Козлова",
+      "Карта": "Дебетовая *6104",
+      "Списание": "399 ₽ — КиноПлюс (рекуррентный платёж)",
+      "Привязка": "Оформлена 30 дней назад (пробный период за 1 ₽)"
+    },
+    correctCategory: "sub_recurring",
+    requiredTokens: ["Наталья", "399"],
+    templates: [
+      {
+        label: "Шаблон 1: Регулярная подписка",
+        text: "Здравствуйте, [Имя]! Проверил платёж на [Сумма] ₽ — это автоматическое продление подписки «КиноПлюс», к которой карта была привязана месяц назад при пробном периоде. Чтобы списания не повторялись, отключите подписку в приложении банка в разделе «Куда привязаны карты» и в личном кабинете сервиса."
+      },
+      {
+        label: "Шаблон 2: Заявление в полицию",
+        text: "Здравствуйте, [Имя]! По факту кражи средств обратитесь в отделение полиции."
+      }
+    ],
+    successMsg: "Молодец! Помогли клиенту разобраться с пробной подпиской и подсказали, как отвязать карту.",
+    hintMsg: "Подставьте [Имя] и сумму [Сумма] (399)."
+  },
+  {
+    topic: "Переводы СБП",
+    clientName: "Павел",
+    clientMsg: "Ошибся в одной цифре номера и отправил по СБП 4 500 ₽ незнакомому человеку в другой банк! Отмените платёж срочно!",
+    profile: {
+      "Клиент": "Павел Орлов",
+      "Перевод": "4 500 ₽ через СБП (статус: Исполнен)",
+      "Банк получателя": "Сторонний банк",
+      "Правовой статус": "Списание без согласия получателя запрещено законом"
+    },
+    correctCategory: "sbp_mistake",
+    requiredTokens: ["Павел", "4 500"],
+    templates: [
+      {
+        label: "Шаблон 1: Порядок возврата при ошибке в СБП",
+        text: "Здравствуйте, [Имя]! Перевод через СБП на [Сумма] ₽ исполняется мгновенно, и по закону банк не вправе списать деньги со счёта другого человека без его согласия. Я уже сформировал запрос в банк получателя на добровольный возврат средств — также вы можете связаться с получателем по номеру телефона. Если он откажется, сумму можно взыскать через суд как неосновательное обогащение."
+      },
+      {
+        label: "Шаблон 2: Мгновенная отмена",
+        text: "Здравствуйте, [Имя]! Я отменил перевод, деньги вернутся через 5 минут."
+      }
+    ],
+    successMsg: "Грамотно и юридически точно! Никаких ложных обещаний «отменить СБП», только реальный алгоритм действий.",
+    hintMsg: "Замените [Имя] и [Сумма] (4 500)."
+  },
+  {
+    topic: "Фрод-мониторинг",
+    clientName: "Светлана",
+    clientMsg: "Мне только что позвонили якобы из службы безопасности ЦБ, сказали, что мой вклад взламывают, и я продиктовала им код из СМС! Что делать?!",
+    profile: {
+      "Клиент": "Светлана Титова",
+      "Вклад": "850 000 ₽ (активен)",
+      "Риск": "Компрометация входа в онлайн-банк",
+      "Действие": "Экстренная блокировка ДБО и карт"
+    },
+    correctCategory: "fraud_sms",
+    requiredTokens: ["Светлана"],
+    templates: [
+      {
+        label: "Шаблон 1: Экстренная защита при звонке мошенников",
+        text: "[Имя], без паники — я прямо сейчас заблокировал ваш личный кабинет и все карты, доступ мошенникам перекрыт, все средства на вкладе на месте! Пожалуйста, положите трубку, если они перезвонят, и никому больше не сообщайте коды. Восстановить доступ можно будет с новым паролем после проверки."
+      },
+      {
+        label: "Шаблон 2: Обычная консультация",
+        text: "[Имя], код из СМС действует 3 минуты."
+      }
+    ],
+    successMsg: "Супер! Быстрая реакция и чёткие инструкции спасли сбережения клиента.",
+    hintMsg: "Выберите шаблон экстренной защиты и подставьте [Имя]."
+  },
+  {
+    topic: "Закрытие кредитки",
+    clientName: "Виктор",
+    clientMsg: "Я ещё в прошлом месяце погасил кредитку в ноль и разрезал её ножницами! Почему сегодня списали 99 ₽ за SMS-уведомления?!",
+    profile: {
+      "Клиент": "Виктор Кузнецов",
+      "Карта": "Кредитная *1180",
+      "Статус счёта": "Открыт (заявление на закрытие не подавалось)",
+      "Списание": "99 ₽ за услугу SMS-информирования"
+    },
+    correctCategory: "credit_close",
+    requiredTokens: ["Виктор", "99"],
+    templates: [
+      {
+        label: "Шаблон 1: Разница между пластиком и счётом",
+        text: "Здравствуйте, [Имя]! Уничтожение пластиковой карты не закрывает сам банковский счёт, поэтому продолжила действовать платная услуга SMS-уведомлений ([Сумма] ₽). Я уже отключил платные СМС и вернул [Сумма] ₽ на счёт — теперь давайте оформим в приложении заявление на закрытие кредитного счёта (оно занимает 30 дней)."
+      },
+      {
+        label: "Шаблон 2: Выпуск новой карты",
+        text: "Здравствуйте, [Имя]! Мы можем бесплатно перевыпустить для вас новый пластик."
+      }
+    ],
+    successMsg: "Идеальный сервис: и объяснили, почему счёт остался открытым, и помогли закрыть его правильно!",
+    hintMsg: "Подставьте [Имя] и сумму [Сумма] (99)."
+  },
+  {
+    topic: "115-ФЗ и финмониторинг",
+    clientName: "Руслан",
+    clientMsg: "Почему мне заблокировали переводы и онлайн-банк по 115-ФЗ?! Вы забрали мои 148 500 ₽?!",
+    profile: {
+      "Клиент": "Руслан Ахметов",
+      "Остаток на счёте": "148 500 ₽ (в полной сохранности)",
+      "Причина ограничения": "Запрос по 115-ФЗ (частые входящие переводы от разных лиц)",
+      "Что нужно": "Пояснения о цели операций и подтверждающие документы"
+    },
+    correctCategory: "aml_115",
+    requiredTokens: ["Руслан", "148 500"],
+    templates: [
+      {
+        label: "Шаблон 1: Успокоение и запрос документов по 115-ФЗ",
+        text: "Здравствуйте, [Имя]! Ваши деньги в размере [Сумма] ₽ в полной сохранности — банк ничего не списывал, временно ограничен только дистанционный доступ в рамках требований закона 115-ФЗ. Чтобы снять ограничения, загрузите в этот чат пояснения о смысле последних операций и подтверждающие документы (например, справку о доходах, договоры или чеки)."
+      },
+      {
+        label: "Шаблон 2: Раскрытие алгоритмов",
+        text: "Здравствуйте, [Имя]! Вы превысили лимит в 15 переводов в сутки."
+      }
+    ],
+    successMsg: "Отлично! Успокоили клиента насчёт сохранности средств и не раскрыли внутренние триггеры банка.",
+    hintMsg: "Замените [Имя] и [Сумма] (148 500)."
+  },
+  {
+    topic: "Арест ФССП (229-ФЗ)",
+    clientName: "Татьяна",
+    clientMsg: "Я 10 минут назад оплатила штраф на Госуслугах и прикрепляю чек! Снимите арест с карты *5502 прямо сейчас, мне нужно купить продукты!",
+    profile: {
+      "Клиент": "Татьяна Громова",
+      "Карта": "Дебетовая *5502",
+      "Основание ареста": "Постановление ФССП №44910/26 по 229-ФЗ",
+      "Постановление о снятии": "Ещё не поступило от пристава в банк"
+    },
+    correctCategory: "fssp_arrest",
+    requiredTokens: ["Татьяна", "5502"],
+    templates: [
+      {
+        label: "Шаблон 1: Порядок снятия ареста ФССП",
+        text: "Здравствуйте, [Имя]! По закону 229-ФЗ банк обязан исполнять постановления судебных приставов и не имеет права самостоятельно снять арест с карты *[Карта] по чеку об оплате. Как только пристав увидит оплату и направит в банк электронное постановление о снятии ареста, ограничения снимутся автоматически (обычно это занимает от 1 до 3 рабочих дней)."
+      },
+      {
+        label: "Шаблон 2: Снятие ареста вручную",
+        text: "Здравствуйте, [Имя]! Спасибо за чек, я снял арест вручную."
+      }
+    ],
+    successMsg: "Точно! Банк не имеет права снимать арест ФССП по скриншоту оплаты без официального постановления пристава.",
+    hintMsg: "Замените [Имя] и номер карты [Карта] (5502)."
+  },
+  {
+    topic: "Блокировка ФНС (ст. 76 НК РФ)",
+    clientName: "Алексей",
+    clientMsg: "Налоговая заблокировала счёт ИП из-за долга 18 500 ₽, а у меня на счёте лежит 310 000 ₽! Я теперь вообще ни копейкой не могу пользоваться?",
+    profile: {
+      "Клиент": "ИП Алексей Воронов",
+      "Остаток на расчётном счёте": "310 000 ₽",
+      "Сумма приостановления ФНС": "18 500 ₽ (ст. 76 НК РФ)",
+      "Свободный остаток": "291 500 ₽"
+    },
+    correctCategory: "fns_block",
+    requiredTokens: ["Алексей", "18 500", "291 500"],
+    templates: [
+      {
+        label: "Шаблон 1: Частичное приостановление ФНС",
+        text: "Здравствуйте, [Имя]! По статье 76 НК РФ налоговая приостанавливает операции не по всему счёту, а только в пределах суммы задолженности — [Долг] ₽. Свободным остатком сверх этой суммы ([Свободно] ₽) вы можете пользоваться в обычном режиме, а после погашения долга ФНС направит решение об отмене приостановления."
+      },
+      {
+        label: "Шаблон 2: Полная заморозка счёта",
+        text: "Здравствуйте, [Имя]! Все 310 000 ₽ заморожены до визита в налоговую."
+      }
+    ],
+    successMsg: "Блестяще! Чётко объяснили клиенту разницу между суммой блокировки ФНС и свободным остатком.",
+    hintMsg: "Подставьте [Имя], [Долг] (18 500) и [Свободно] (291 500)."
+  },
+  {
+    topic: "Чарджбэк (онлайн-школа)",
+    clientName: "Кристина",
+    clientMsg: "Месяц назад оплатила картой *2094 онлайн-курс за 36 000 ₽, а школа закрылась, сайт не работает и на письма не отвечают! Можно вернуть деньги через банк?",
+    profile: {
+      "Клиент": "Кристина Беляева",
+      "Операция": "36 000 ₽ по карте *2094 (оплата эквайрингом на сайте)",
+      "Срок с даты покупки": "32 дня (укладывается в сроки МПС)",
+      "Статус услуги": "Услуга не оказана, продавец не выходит на связь"
+    },
+    correctCategory: "cb_school",
+    requiredTokens: ["Кристина", "36 000", "2094"],
+    templates: [
+      {
+        label: "Шаблон 1: Запуск процедуры чарджбэка",
+        text: "Здравствуйте, [Имя]! Да, поскольку оплата [Сумма] ₽ прошла картой *[Карта] как покупка и услуга не была оказана, мы можем инициировать процедуру чарджбэка (оспаривания операции через платёжную систему). Для подачи заявления прикрепите в чат чек об оплате, договор/оферту и скриншоты ваших обращений к продавцу с требованием вернуть деньги."
+      },
+      {
+        label: "Шаблон 2: Отказ в оспаривании",
+        text: "Здравствуйте, [Имя]! Банк не возвращает деньги за покупки в интернете."
+      }
+    ],
+    successMsg: "Супер! И право на чарджбэк подтвердили, и чёткий список доказательств запросили.",
+    hintMsg: "Проверьте, что заменены [Имя], [Сумма] (36 000) и [Карта] (2094)."
+  },
+  {
+    topic: "Чарджбэк (отменённая подписка)",
+    clientName: "Максим",
+    clientMsg: "Я ещё две недели назад отменил подписку на сервис дизайна и сделал скриншот отмены, а вчера с карты *8841 снова списали 1 990 ₽! Поддержка сервиса молчит.",
+    profile: {
+      "Клиент": "Максим Фролов",
+      "Операция": "1 990 ₽ по карте *8841 (списание после отмены)",
+      "Доказательства": "Есть скриншот отмены подписки и переписка с поддержкой",
+      "Основание диспута": "Повторное списание после отмены регулярного платежа"
+    },
+    correctCategory: "cb_sub",
+    requiredTokens: ["Максим", "1 990", "8841"],
+    templates: [
+      {
+        label: "Шаблон 1: Диспут по списанию после отмены подписки",
+        text: "Здравствуйте, [Имя]! Списание [Сумма] ₽ по карте *[Карта] после подтверждённой отмены подписки можно оспорить по процедуре чарджбэка. Пришлите в чат скриншот из личного кабинета сервиса с датой отмены подписки и ваше обращение в их поддержку — мы передадим документы в банк-эквайер для возврата средств."
+      },
+      {
+        label: "Шаблон 2: Ожидание 60 дней",
+        text: "Здравствуйте, [Имя]! Подождите 60 дней, возможно, сервис сам вернёт деньги."
+      }
+    ],
+    successMsg: "Отлично! Чётко зафиксировали основание для чарджбэка и запросили скриншот отмены.",
+    hintMsg: "Замените [Имя], [Сумма] (1 990) и [Карта] (8841)."
+  },
+  {
+    topic: "Оспаривание (перевод по СБП физлицу)",
+    clientName: "Денис",
+    clientMsg: "Нашёл объявление о продаже дивана на доске объявлений, перевёл продавцу по СБП 12 000 ₽ на карту, а он удалил объявление и пропал. Запустите чарджбэк!",
+    profile: {
+      "Клиент": "Денис Рябов",
+      "Операция": "Перевод по СБП физлицу 12 000 ₽",
+      "Тип транзакции": "P2P-перевод (не покупка по карте через эквайринг)",
+      "Правило МПС": "Чарджбэк на переводы по СБП / P2P не распространяется"
+    },
+    correctCategory: "cb_p2p",
+    requiredTokens: ["Денис", "12 000"],
+    templates: [
+      {
+        label: "Шаблон 1: Почему чарджбэк не работает для переводов физлицам",
+        text: "Здравствуйте, [Имя]! К сожалению, процедура чарджбэка применяется только к оплате товаров и услуг банковской картой через эквайринг, а на переводы по СБП физическим лицам ([Сумма] ₽) она не распространяется. В этой ситуации рекомендуем как можно скорее обратиться с заявлением в полицию (мы предоставим справку об операции) и подать иск о неосновательном обогащении."
+      },
+      {
+        label: "Шаблон 2: Запуск чарджбэка по СБП",
+        text: "Здравствуйте, [Имя]! Я запустил процедуру чарджбэка по вашему переводу СБП."
+      }
+    ],
+    successMsg: "Блестяще! Очень важный нюанс: честно объяснили границы чарджбэка при P2P-переводах и подсказали правильный правовой путь.",
+    hintMsg: "Подставьте [Имя] и сумму [Сумма] (12 000)."
+  }
+];
+
+let currentIdx = 0;
+let score = 0;
+let caseSolved = false;
+let shiftLog = [];
+
+function startShift() {
+  currentIdx = 0;
+  score = 0;
+  shiftLog = [];
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('endScreen').style.display = 'none';
+  document.getElementById('workspace').style.display = 'grid';
+  renderCase();
+}
+
+function renderCase() {
+  caseSolved = false;
+  const c = CASES[currentIdx];
+  document.getElementById('headerCounter').textContent = `Обращение ${currentIdx + 1} из ${CASES.length}`;
+  document.getElementById('stepIndicator').textContent = `${currentIdx + 1} / ${CASES.length}`;
+  document.getElementById('progressBar').style.width = `${(currentIdx / CASES.length) * 100}%`;
+
+  document.getElementById('caseTopic').textContent = c.topic;
+  document.getElementById('clientHeader').textContent = `Клиент: ${c.clientName}`;
+  document.getElementById('clientMessage').textContent = c.clientMsg;
+
+  const opPrev = document.getElementById('operatorPreview');
+  opPrev.style.display = 'none';
+  opPrev.textContent = '';
+
+  const tplWrap = document.getElementById('templatesContainer');
+  tplWrap.innerHTML = '';
+  c.templates.forEach((tpl) => {
+    const btn = document.createElement('button');
+    btn.className = 'tpl-btn';
+    btn.textContent = tpl.label;
+    btn.onclick = () => {
+      document.getElementById('replyInput').value = tpl.text;
+    };
+    tplWrap.appendChild(btn);
+  });
+
+  document.getElementById('replyInput').value = '';
+  document.getElementById('crmCategory').value = '';
+  document.getElementById('crmNote').value = '';
+
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'none';
+  fb.className = 'feedback-box';
+
+  document.getElementById('sendBtn').style.display = 'inline-flex';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  const profWrap = document.getElementById('crmProfile');
+  profWrap.innerHTML = '';
+  for (const [k, v] of Object.entries(c.profile)) {
+    const row = document.createElement('div');
+    row.className = 'crm-row';
+    row.innerHTML = `<span class="crm-key">${k}</span><span class="crm-val">${v}</span>`;
+    profWrap.appendChild(row);
+  }
+}
+
+function checkAndSend() {
+  if (caseSolved) return;
+  const c = CASES[currentIdx];
+  const reply = document.getElementById('replyInput').value.trim();
+  const category = document.getElementById('crmCategory').value;
+  const note = document.getElementById('crmNote').value.trim();
+  const fb = document.getElementById('feedbackBox');
+
+  if (reply.length < 25) {
+    showFeedback(false, "Ответ слишком короткий. Выберите подходящий шаблон или напишите подробный ответ клиенту.");
+    return;
+  }
+  if (reply.includes('[') || reply.includes(']')) {
+    showFeedback(false, "В тексте ответа остались незаменённые скобки [ ]. Подставьте вместо них реальные данные из карточки клиента справа!");
+    return;
+  }
+
+  const normalizedReply = reply.replace(/\s+/g, ' ').toLowerCase();
+  const missingTokens = c.requiredTokens.filter(tok => !normalizedReply.includes(tok.toLowerCase()));
+  if (missingTokens.length > 0) {
+    showFeedback(false, `Проверьте, что выбран правильный шаблон и в ответе точно указаны данные клиента: ${missingTokens.join(', ')}.`);
+    return;
+  }
+
+  if (category !== c.correctCategory) {
+    showFeedback(false, `Ответ клиенту составлен верно, но проверьте пункт 1 в CRM справа — выбрана неверная категория обращения. (${c.hintMsg})`);
+    return;
+  }
+
+  if (note.length < 5) {
+    showFeedback(false, "Заполните пункт 2 в CRM справа — добавьте короткий внутренний комментарий для коллег (например: «Разъяснил условия, клиент согласен»).");
+    return;
+  }
+
+  // Успех
+  caseSolved = true;
+  score++;
+  shiftLog.push(`${currentIdx + 1}. ${c.topic} (${c.clientName}) — отработано верно`);
+
+  const opPrev = document.getElementById('operatorPreview');
+  opPrev.textContent = reply;
+  opPrev.style.display = 'block';
+
+  showFeedback(true, `✅ ${c.successMsg}`);
+  document.getElementById('sendBtn').style.display = 'none';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-flex';
+  nextBtn.textContent = (currentIdx === CASES.length - 1) ? "Завершить смену →" : "Следующий клиент →";
+}
+
+function showFeedback(isOk, text) {
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'block';
+  fb.className = 'feedback-box ' + (isOk ? 'feedback-ok' : 'feedback-err');
+  fb.textContent = text;
+}
+
+function nextCase() {
+  if (currentIdx < CASES.length - 1) {
+    currentIdx++;
+    renderCase();
+  } else {
+    finishShift();
+  }
+}
+
+function finishShift() {
+  document.getElementById('workspace').style.display = 'none';
+  document.getElementById('endScreen').style.display = 'block';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('headerCounter').textContent = 'Смена завершена';
+  document.getElementById('finalScore').textContent = `${score} / ${CASES.length}`;
+
+  try {
+    localStorage.setItem('pk_course_mod16', JSON.stringify({ label: `${score}/${CASES.length} диалогов` }));
+  } catch (e) {}
+}
+
+function restartShift() {
+  startShift();
+}
+
+function downloadReport() {
+  const opName = document.getElementById('operatorName').value.trim() || 'Оператор';
+  const dateStr = new Date().toLocaleDateString('ru-RU');
+  const lines = [
+    `ОТЧЁТ ПО БАНКОВСКОМУ СИМУЛЯТОРУ ЧАТА ПОДДЕРЖКИ`,
+    `Оператор: ${opName}`,
+    `Дата: ${dateStr}`,
+    `Результат смены: ${score} из ${CASES.length} диалогов`,
+    ``,
+    `Отработанные обращения:`,
+    ...shiftLog
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `otchet_bank_chat_${dateStr.replace(/\./g, '-')}.txt`;
+  link.click();
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+

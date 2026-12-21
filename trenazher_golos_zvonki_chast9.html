@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Часть 9 • Работа на звонках и голосовой этикет</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #7c3aed; --primary-hover: #6d28d9; --primary-soft: #f3e8ff;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 760px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+  p.desc { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+
+  .course-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .lesson-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; }
+  .lesson-panel { display: none; }
+  .lesson-panel.active { display: block; }
+  .lesson-panel h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-list li { font-size: 14px; line-height: 1.5; color: #334155; padding-left: 18px; position: relative; }
+  .lesson-list li::before { content: "•"; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }
+  .code-pill { display: inline-block; background: #e2e8f0; color: #0f172a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #059669; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 19.5px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #c4b5fd; background: #faf5ff; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #6d28d9; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <span class="badge">Мини-курс + Практика • Голосовая линия и звонки</span>
+    <h1>Работа на звонках: техника, голос и этикет</h1>
+    <p class="desc">Подготовка к работе на голосовой линии: как настроить гарнитуру без эха, правильно вести диалог по этапам и спокойно общаться даже с эмоциональными клиентами:</p>
+
+    <div class="course-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab(0)">🎧 1. Гарнитура и звук</button>
+      <button type="button" class="tab-btn" onclick="switchTab(1)">📞 2. Этапы звонка</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)">🧘 3. Голос и сложные клиенты</button>
+    </div>
+
+    <div class="lesson-box">
+      <div class="lesson-panel active" id="panel-0">
+        <h3>🎧 Подготовка техники и звука перед сменой</h3>
+        <ul class="lesson-list">
+          <li><b>Только гарнитура:</b> никогда не работай на звонках через динамики ноутбука — клиент будет слышать своё эхо и громкий стук клавиш, когда ты печатаешь в CRM.</li>
+          <li><b>Проверка за 1 минуту до старта:</b> открой <b>Параметры → Система → Звук</b> (или тестовый звонок) и убедись, что выбраны именно наушники и микрофон гарнитуры, а полоска громкости реагирует на голос.</li>
+          <li><b>Кнопка Mute (выкл. микрофона):</b> если нужно кашлянуть, глотнуть воды или на фоне возник шум — нажми Mute на проводе или в окне звонка.</li>
+          <li><b>Разрешение в браузере:</b> если звонилка открыта в браузере и тебя не слышно, нажми на значок замка/настроек слева от адреса сайта и разреши доступ к микрофону.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-1">
+        <h3>📞 4 золотых правила идеального телефонного звонка</h3>
+        <ul class="lesson-list">
+          <li><b>Приветствие:</b> <i>«Добрый день! Компания [Название], меня зовут [Имя], чем я могу вам помочь?»</i> — чётко и без спешки.</li>
+          <li><b>Сверка данных вслух:</b> когда записываешь телефон, адрес или номер заказа, обязательно повтори их клиенту вслух для проверки.</li>
+          <li><b>Вежливая пауза (Hold):</b> перед тем как поставить звонок на удержание для проверки базы, спроси: <i>«Удобно ли вам подождать около минуты?»</i>, а вернувшись — поблагодари за ожидание.</li>
+          <li><b>Финал разговора:</b> подведите итог, уточните, остались ли ещё вопросы, попрощайтесь и дождитесь, пока трубку положит клиент.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-2">
+        <h3>🧘 Управление голосом и спокойствие на линии</h3>
+        <ul class="lesson-list">
+          <li><b>«Улыбка в голосе»:</b> лёгкая улыбка и ровная спина автоматически делают тембр мягче и дружелюбнее — собеседник это чувствует даже без видео.</li>
+          <li><b>Если клиент кричит:</b> не зеркаль громкость и не перебивай первые 15–20 секунд. Сохраняй спокойный, низкий и ровный тон, извинись от лица компании и сразу предложи решение.</li>
+          <li><b>Если не знаешь ответа:</b> не придумывай наугад — уверенно скажи, что уточнишь деталь у профильного отдела и перезвонишь через 10–15 минут.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать практику по звонкам (12 ситуаций) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Ситуация 1 из 12</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <span class="badge">Модуль по звонкам пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Результаты подготовки к работе на голосовой линии:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 12</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
+    </div>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "topic": "Гарнитура, звук и техника", "q": "Перед началом рабочей смены на звонках (в IP-телефонии или мессенджере) как правильно проверить, что микрофон и наушники работают чисто без эха и шумов?", "options": ["Включить музыку на колонках на полную громкость", "Заранее сделать тестовый звонок (Echo / Sound Test) или проверить уровень полоски микрофона в «Параметрах звука» Windows", "Подождать первого реального клиента и спросить у него: «Алло, меня нормально слышно?»", "Подуть в микрофон во время разговора с клиентом"], "correct": 1, "hint": "Тестовый звонок или проверка в настройках звука Windows за 30 секунд до смены полностью страхует от неловких пауз и технических накладок."}, {"id": 2, "topic": "Гарнитура, звук и техника", "q": "Вы работаете из дома на звонках, и в комнате рядом включили телевизор или залаяла собака. Что нужно сделать в первую очередь?", "options": ["Выключить звук в своих наушниках, чтобы не слышать клиента", "Просто бросить трубку без объяснений", "Нажать кнопку «Выключить микрофон» (Mute) на гарнитуре или в программе звонка, пока говорит клиент, и включить функцию шумоподавления", "Начать громко кричать в микрофон, чтобы перекричать шум на фоне"], "correct": 2, "hint": "Кнопка Mute (отключение микрофона) и встроенное шумоподавление (в Zoom, Яндекс Телемосте, Контур.Толке или софтфоне) мгновенно отсекают посторонние звуки."}, {"id": 3, "topic": "Гарнитура, звук и техника", "q": "Почему для работы оператором на звонках настоятельно рекомендуют проводную или беспроводную гарнитуру с микрофоном, а не встроенный микрофон и динамики ноутбука?", "options": ["Встроенные динамики ноутбука тратят слишком много интернета", "Гарнитура автоматически переводит речь на иностранные языки", "Чтобы голос клиента из динамиков не попадал обратно в микрофон (не создавал эхо) и не было слышно стука клавиш при наборе текста в CRM", "Без гарнитуры программа IP-телефонии вообще не запускается на компьютере"], "correct": 2, "hint": "При работе через динамики ноутбука собеседник слышит собственное эхо и громкий стук клавиатуры, когда вы заполняете карточку в CRM."}, {"id": 4, "topic": "Гарнитура, звук и техника", "q": "Во время звонка в браузере (веб-телефония) клиент говорит, что совсем вас не слышит, хотя гарнитура подключена. Что проверить в первую очередь?", "options": ["Сразу переустанавливать операционную систему Windows", "Нажать на значок замка/настроек слева от адресной строки браузера и убедиться, что для сайта разрешён доступ к микрофону и выбрана нужная гарнитура", "Увеличить яркость экрана монитора до 100%", "Очистить папку «Загрузки» на компьютере"], "correct": 1, "hint": "Чаще всего браузер блокирует микрофон или переключается на неактивный микрофон веб-камеры — это решается в два клика в настройках сайта или звука Windows."}, {"id": 5, "topic": "Структура звонка и скрипт", "q": "С чего должен начинаться любой входящий рабочий звонок по стандартам клиентского сервиса?", "options": ["С молчания в трубку, пока клиент сам не начнёт говорить первым", "Со слова «Алло, говорите быстрее, у меня много звонков»", "С приветствия, названия компании, своего имени и вопроса, чем вы можете помочь («Добрый день! Компания ..., меня зовут Анна, чем могу помочь?»)", "С вопроса «Вы вообще кто и откуда звоните?»"], "correct": 2, "hint": "Чёткое приветствие с именем и названием компании сразу задаёт доброжелательный и профессиональный тон беседы."}, {"id": 6, "topic": "Структура звонка и скрипт", "q": "Во время разговора клиент надиктовывает длинный номер заказа или адрес доставки, а вы не уверены, что расслышали одну цифру или букву. Как правильно переспросить?", "options": ["Повторить услышанное вслух для сверки («Правильно ли я записала: заказ 485-19, улица Ленина, дом 12?»)", "Перебить клиента фразой «Говорите медленнее, я не успеваю»", "Положить трубку и перезвонить через час", "Записать наугад, чтобы не показаться невнимательной"], "correct": 0, "hint": "Приём «перефразирования и сверки вслух» исключает ошибки в адресах и телефонах и показывает клиенту, что вы внимательно его слушаете."}, {"id": 7, "topic": "Структура звонка и скрипт", "q": "Чтобы проверить статус заказа в сложной программе, вам понадобится около 40–60 секунд. Как правильно поставить клиента на удержание (Hold) или сделать паузу?", "options": ["Оставить микрофон включённым и громко вздыхать, пока ищете файл", "Сказать «Повисите там» и уйти пить чай", "Предупредить клиента и получить согласие («Подскажите, пожалуйста, удобно ли вам подождать на линии около минуты, пока я проверю информацию по складу?»)", "Молча нажать кнопку «Удержание» без предупреждения посреди фразы клиента"], "correct": 2, "hint": "Предупреждение о паузе и возврат на линию со словами «Спасибо за ожидание!» — золотой стандарт телефонного этикета."}, {"id": 8, "topic": "Структура звонка и скрипт", "q": "Как грамотно завершить телефонный разговор, когда вопрос клиента полностью решён?", "options": ["Подвести короткий итог договорённостей, спросить «Остались ли у вас ещё вопросы?» и вежливо попрощаться, дождавшись, пока клиент положит трубку первым", "Перевести звонок на случайного коллегу", "Сказать «Ну всё, давайте» и отключиться", "Бросить трубку сразу после ответа «Да», не попрощавшись"], "correct": 0, "hint": "Правило вежливости на телефоне: оператор завершает вызов только после прощания и после того, как трубку положил клиент."}, {"id": 9, "topic": "Голос, дикция и управление диалогом", "q": "Какой секрет помогает сделать голос по телефону более тёплым, дружелюбным и располагающим, даже если клиент вас не видит?", "options": ["Говорить максимально быстро без пауз, как скороговорку", "Повышать голос на каждом втором слове", "Говорить монотонным шёпотом, уткнувшись в стол", "Лёгкая улыбка во время разговора, ровная осанка и спокойный, чуть замедленный темп речи"], "correct": 3, "hint": "Улыбка физически меняет положение голосовых связок — собеседник буквально «слышит» доброжелательность в интонации."}, {"id": 10, "topic": "Голос, дикция и управление диалогом", "q": "Клиент говорит без остановки уже 3 минуты, уходя в посторонние подробности, а вам нужно уточнить номер заказа, чтобы помочь ему. Как мягко перехватить инициативу?", "options": ["Дождаться естественной паузы на вдохе, обратиться по имени, кратко подытожить его мысль и задать закрытый вопрос («Иван, понимаю вас. Чтобы я прямо сейчас проверила статус, подскажите, пожалуйста, номер заказа?»)", "Слушать молча 20 минут, ничего не предпринимая", "Резко перебить: «Стоп, хватит, мне это неинтересно, номер давайте»", "Включить музыку на удержании, пока клиент говорит"], "correct": 0, "hint": "Обращение по имени + короткое резюме + конкретный вопрос мягко возвращают диалог в конструктивное русло без обид."}, {"id": 11, "topic": "Сложные и конфликтные звонки", "q": "Клиент на линии сильно раздражён и говорит на повышенных тонах из-за задержки курьера. Как правильно отреагировать голосом?", "options": ["Сказать «Не повышайте на меня голос!» и бросить трубку", "Рассмеяться в трубку", "Начать кричать в ответ, чтобы показать, кто здесь главный", "Сохранять спокойный, ровный и уверенный тон (не зеркалить крик), дать клиенту выговориться 15–20 секунд, принести извинения от лица компании и сразу предложить решение"], "correct": 3, "hint": "Когда оператор сохраняет спокойный низкий тембр и уверенность, эмоциональный накал собеседника снижается сам собой через 20–30 секунд."}, {"id": 12, "topic": "Сложные и конфликтные звонки", "q": "Клиент задал нестандартный технический или финансовый вопрос, ответа на который нет в вашем скрипте, и вы не знаете точного решения. Что сказать на линии?", "options": ["Сказать «Я новенькая, я вообще ничего не знаю»", "Придумать ответ наугад, лишь бы побыстрее закончить звонок", "Честно и уверенно сказать: «Чтобы дать вам точную информацию, мне нужно уточнить этот момент у профильного специалиста. Я свяжусь с вами в течение 15 минут» — и зафиксировать задачу в CRM", "Отключить телефон и уйти на обед"], "correct": 2, "hint": "Честное обещание уточнить информацию и перезвонить в конкретный срок вызывает у клиента гораздо больше доверия, чем неуверенные догадки."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Великолепно! Голос и логика на высоте! 🌟",
+  "Умница! Идеальный подход к звонкам! 🎉",
+  "Супер! Клиент на линии точно будет доволен! 👏",
+  "Молодец, всё абсолютно верно! ✨",
+  "В яблочко! Спокойно, вежливо и уверенно! 🚀"
+];
+
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.lesson-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null; answered = false;
+  document.getElementById('q-counter').textContent = `Ситуация ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить'; btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button'; div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) { checkAnswer(); }
+  else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) renderQuestion();
+    else showResults();
+  }
+}
+
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('feedback-box');
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так — давай подумаем 💡</strong>Подсказка: ${item.hint}`;
+  }
+  resultsLog.push({ num: item.id, topic: item.topic, q: item.q, chosen: item.options[selectedOpt], isCorrect: isCorrect });
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующая ситуация →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  localStorage.setItem('pk_course_mod9', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, модуль пройден!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Работа на звонках и голосовой этикет (12 ситуаций)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 12 ситуаций решены верно!`);
+  } else {
+    lines.push(`СИТУАЦИИ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_zvonki_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+

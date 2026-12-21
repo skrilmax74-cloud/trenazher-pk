@@ -1,0 +1,358 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Банковский блок 4 • Вклады и накопительные счета</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #dbeafe;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 760px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: #1d4ed8; font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+  p.desc { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+
+  .course-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .lesson-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; }
+  .lesson-panel { display: none; }
+  .lesson-panel.active { display: block; }
+  .lesson-panel h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-list li { font-size: 14px; line-height: 1.5; color: #334155; padding-left: 18px; position: relative; }
+  .lesson-list li::before { content: "•"; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: #4f46e5; color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #4338ca; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+  .q-title { font-size: 19.5px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #93c5fd; background: #eff6ff; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: #1d4ed8; line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #1e40af; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <span class="badge">Банковские продукты • Модуль 4</span>
+    <h1>Вклады и накопительные счета: ставки, условия и защита</h1>
+    <p class="desc">Разбираем сберегательные продукты банка: в чём разница между вкладом и накопительным счётом, как работает капитализация, минимальный остаток, страховка АСВ и налоги:</p>
+
+    <div class="course-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab(0)">🏦 1. Вклад vs Счёт</button>
+      <button type="button" class="tab-btn" onclick="switchTab(1)">📈 2. Капитализация и остаток</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)">🛡️ 3. Страховка АСВ и налог</button>
+      <button type="button" class="tab-btn" onclick="switchTab(3)">🎧 4. Вопросы клиентов</button>
+    </div>
+
+    <div class="lesson-box">
+      <div class="lesson-panel active" id="panel-0">
+        <h3>🏦 Вклад и накопительный счёт: в чём разница</h3>
+        <ul class="lesson-list">
+          <li><b>Срочный вклад:</b> ставка фиксируется на весь срок (3, 6, 12 месяцев), но при досрочном расторжении проценты пересчитываются по ставке <b>0,01% годовых</b> (основная сумма возвращается полностью).</li>
+          <li><b>Накопительный счёт:</b> можно пополнять и снимать деньги в любой день без потери уже выплаченных процентов, но банк вправе менять ставку по тарифу.</li>
+          <li><b>Пролонгация:</b> автоматическое продление вклада на новый срок после его окончания по актуальной ставке на день продления.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-1">
+        <h3>📈 Как начисляются проценты</h3>
+        <ul class="lesson-list">
+          <li><b>Капитализация («проценты на проценты»):</b> ежемесячное прибавление процентов к телу вклада, за счёт чего в следующем месяце доход начисляется уже на большую сумму.</li>
+          <li><b>Минимальный остаток vs Ежедневный:</b> на накопительном счёте с расчётом на <b>минимальный остаток</b> процент за весь месяц начисляется на наименьшую сумму, которая была на счёте в течение месяца; при <b>ежедневном остатке</b> доход считается за каждый день.</li>
+          <li><b>Приветственная ставка:</b> повышенный процент в первые 2–3 месяца для новых клиентов или на «новые деньги», после чего действует базовая ставка.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-2">
+        <h3>🛡️ Государственная защита и налоги</h3>
+        <ul class="lesson-list">
+          <li><b>Страхование АСВ:</b> все вклады, накопительные счета и дебетовые карты физлица в одном банке застрахованы государством на сумму до <b>1 400 000 ₽</b> (включая проценты).</li>
+          <li><b>Налог на доход (НДФЛ):</b> сама сумма вклада налогом не облагается — налог берётся только с процентного дохода, превышающего годовой необлагаемый лимит (1 млн ₽ × макс. ключевая ставка ЦБ в году).</li>
+          <li><b>Отличие от ИСЖ/НСЖ:</b> инвестиционные и накопительные страховки жизни не застрахованы АСВ и не гарантируют фиксированный доход.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-panel" id="panel-3">
+        <h3>🎧 Типовые обращения клиентов по сбережениям</h3>
+        <ul class="lesson-list">
+          <li><b>«Снял деньги на 2 дня и вернул, а проценты пришли копеечные»:</b> объясняем правило минимального остатка — система взяла наименьший баланс за расчётный месяц.</li>
+          <li><b>«Нужна часть денег со вклада без потери процентов»:</b> если вклад без частичного снятия, подсказываем, что выгоднее перехватить сумму через беспроцентный период кредитки или «Кубышки», чем обнулять доход за несколько месяцев.</li>
+          <li><b>«Уезжаю в отпуск в день закрытия вклада»:</b> успокаиваем, что в офис идти не нужно — вкладом можно управлять в мобильном приложении из любой точки мира.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест: Вклады и счета (12 вопросов) →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Вопрос 1 из 12</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <span class="badge">Модуль пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Результаты по теме «Вклады, накопительные счета и страхование АСВ»:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 12</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
+    </div>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "topic": "Вклады vs Накопительные счета", "q": "В чём главное отличие срочного банковского вклада от накопительного счёта?", "options": ["Накопительный счёт можно открыть только на 100 лет без права снятия", "По вкладу проценты не начисляются вообще, а по накопительному счёту деньги забирает банк", "Никакой разницы нет — это два названия одной и той же кредитной карты", "По вкладу банк фиксирует процентную ставку на весь срок договора (но при досрочном закрытии проценты обычно сгорают до 0,01%), а по накопительному счёту можно свободно снимать и пополнять деньги в любой день без потери уже выплаченных процентов, но ставку банк может менять"], "correct": 3, "hint": "Срочный вклад подходит для фиксирования высокой ставки на конкретный срок, а накопительный счёт — как гибкий «кошелёк» с ежедневным доступом к деньгам."}, {"id": 2, "topic": "Вклады vs Накопительные счета", "q": "Что происходит с процентами по классическому срочному вкладу, если клиент закрывает его досрочно (раньше даты окончания договора)?", "options": ["Банк забирает себе половину вложенных денег клиента в качестве штрафа", "Банк выплачивает проценты в двойном размере", "Вклад вообще запрещено закрывать досрочно даже по заявлению", "Начисленные проценты пересчитываются по минимальной ставке «до востребования» (обычно 0,01% годовых), но вся основная сумма вложенных денег возвращается клиенту полностью"], "correct": 3, "hint": "По закону (ст. 837 ГК РФ) банк обязан вернуть вклад по первому требованию клиента; при досрочном закрытии сгорает только повышенный доход, а тело вклада не страдает."}, {"id": 3, "topic": "Вклады vs Накопительные счета", "q": "Что такое пролонгация (автопродление) вклада?", "options": ["Списание комиссии за закрытие счёта", "Блокировка карты на время действия вклада", "Автоматическое продление договора вклада на новый такой же срок после его окончания по ставке, которая действует в банке на день продления (если клиент сам не забрал деньги)", "Принудительный перевод всех денег в иностранную валюту"], "correct": 2, "hint": "Если клиент пропустил дату окончания вклада, деньги не пропадут — договор обычно продлевается автоматически на актуальных условиях, а закрыть его без потери уже начисленных процентов можно в день продления."}, {"id": 4, "topic": "Начисление процентов и капитализация", "q": "Что такое капитализация процентов по вкладу или накопительному счёту?", "options": ["Причисление начисленных процентов к основной сумме вклада (например, раз в месяц) — в следующем периоде проценты начисляются уже на увеличенную сумму («проценты на проценты»)", "Перевод процентов на оплату мобильной связи оператора", "Уменьшение ставки по вкладу каждый месяц на 1%", "Выплата процентов только бумажными купюрами в кассе"], "correct": 0, "hint": "Благодаря капитализации итоговая (эффективная) доходность вклада оказывается выше базовой ставки в договоре, если не снимать проценты со счёта."}, {"id": 5, "topic": "Начисление процентов и капитализация", "q": "В чём разница между начислением процентов на «минимальный остаток за месяц» и на «ежедневный остаток» на накопительном счёте?", "options": ["Никакой разницы нет — сумма процентов всегда одинаковая до копейки", "Минимальный остаток означает, что на счёте должно лежать не меньше 10 миллионов рублей", "При расчёте на минимальный остаток проценты начисляются только на наименьшую сумму, которая лежала на счёте в течение всего месяца (если снять деньги в середине месяца — доход за весь месяц уменьшится), а при ежедневном остатке процент считается за каждый конкретный день", "При ежедневном остатке деньги можно снимать только по воскресеньям"], "correct": 2, "hint": "Это ключевой нюанс накопительных счетов: если у клиента счёт с начислением на минимальный остаток, лучше пополнять его в начале расчётного периода и не снимать деньги до дня выплаты процентов."}, {"id": 6, "topic": "Начисление процентов и капитализация", "q": "Почему по накопительному счёту в рекламе часто указана высокая «приветственная ставка» (например, 18–20%), а через 2–3 месяца ставка снижается до базовой?", "options": ["Базовая ставка всегда выше приветственной в два раза", "Повышенная приветственная ставка действует первые 2–3 месяца только для новых клиентов или на «новые деньги» (которых не было в банке последние 30–90 дней), а затем начинает действовать стандартная базовая ставка", "Это технический сбой, который нужно исправлять переустановкой телефона", "Потому что клиент слишком редко заходил в приложение банка"], "correct": 1, "hint": "Оператор должен вежливо объяснить правила приветственного периода и напомнить, какие условия (например, покупки по карте от 10 000 ₽ в месяц) помогают сохранить повышенную ставку."}, {"id": 7, "topic": "Страхование вкладов и налоги", "q": "На какую максимальную сумму в одном банке застрахованы вклады и накопительные счета физических лиц государством (АСВ)?", "options": ["До 1 400 000 рублей (включая начисленные проценты) в одном банке; по некоторым особым случаям (например, продажа жилья или наследство) лимит временно повышается до 10 млн ₽", "Только до 50 000 рублей", "Вклады в банках вообще никем не застрахованы", "Страховка действует только для граждан старше 80 лет"], "correct": 0, "hint": "Система страхования вкладов (АСВ) автоматически защищает все счета, карты и вклады физлица в одном банке в пределах 1,4 млн рублей — оформлять отдельную платную страховку для этого не нужно."}, {"id": 8, "topic": "Страхование вкладов и налоги", "q": "Облагаются ли проценты по банковским вкладам и накопительным счетам налогом (НДФЛ) в России?", "options": ["Проценты по вкладам в РФ налогом никогда не облагаются ни при каких суммах", "Налогом облагается вся сумма вложенных денег, даже если процентов не было", "Да, но налогом облагается НЕ сам вклад, а только годовой процентный доход, превышающий необлагаемый лимит (рассчитывается как 1 млн ₽ × максимальная ключевая ставка ЦБ на 1-е число каждого месяца года); банк сам передаёт данные в ФНС", "Налог нужно платить каждый день в банкомате"], "correct": 2, "hint": "Большинство вкладчиков налог не платят, так как их годовой процентный доход не превышает необлагаемый лимит; если лимит превышен, ФНС сама присылает уведомление до 1 декабря следующего года."}, {"id": 9, "topic": "Типовые обращения клиентов", "q": "Клиент пишет в чат: «У меня открыт накопительный счёт с начислением процентов на минимальный остаток. 1-го числа я положил 100 000 ₽, 15-го снял 80 000 ₽ на пару дней и 18-го вернул их обратно. Почему проценты начислились только на 20 000 ₽?». Как объяснить?", "options": ["Ответить, что нужно было снимать деньги только ночью", "Сказать, что банк случайно потерял 80 000 ₽ при расчёте", "Вежливо пояснить механику минимального остатка: в период с 15-го по 18-е число на счёте оставалось 20 000 ₽ — именно эта сумма стала минимальной за месяц, поэтому процент рассчитался на неё", "Посоветовать клиенту закрыть все карты и больше не пользоваться банком"], "correct": 2, "hint": "Наглядный пример на цифрах клиента помогает сразу понять, как работает минимальный остаток, и при необходимости предложить счёт с ежедневным начислением."}, {"id": 10, "topic": "Типовые обращения клиентов", "q": "Клиент спрашивает: «Я открыл вклад без пополнения и снятия на 6 месяцев, но мне срочно понадобилась половина суммы. Могу ли я снять только часть денег, чтобы на вторую половину сохранились проценты?»", "options": ["Перевести деньги с вклада на карту без согласия клиента", "Сказать, что можно снять любую сумму через банкомат без потери процентов", "Посоветовать клиенту просто изменить условия договора в Фотошопе", "Объяснить условия договора: если вклад без частичного снятия, забрать половину без расторжения нельзя — при закрытии вклада пересчитаются проценты по ставке 0,01%; как альтернативу можно предложить кредитную карту с грейс-периодом или «Кубышку» на короткий срок"], "correct": 3, "hint": "Подсказать клиенту, что на короткий срок дешевле перехватить деньги через беспроцентный период, чем терять накопленные за несколько месяцев проценты по вкладу — отличный пример заботливого сервиса."}, {"id": 11, "topic": "Типовые обращения клиентов", "q": "Клиент беспокоится: «Завтра заканчивается мой вклад, а я в отъезде и не смогу прийти в отделение. Что станет с деньгами?»", "options": ["Ответить, что вклады закрываются только по почте России", "Посоветовать срочно покупать билет на самолёт обратно", "Успокоить клиента: в отделение идти не нужно — в дату окончания вклад либо автоматически закроется и переведёт всю сумму с процентами на его дебетовый счёт/карту, либо автоматически продлится (пролонгируется), и управлять им можно в мобильном приложении", "Сказать, что если не прийти ровно в 9:00 утра в офис, все деньги перейдут банку"], "correct": 2, "hint": "Все операции по открытию, пополнению и закрытию вкладов сегодня доступны в мобильном приложении в пару кликов."}, {"id": 12, "topic": "Типовые обращения клиентов", "q": "Клиент хочет открыть вклад под высокий процент, но спрашивает: «Чем Инвестиционное или Накопительное страхование жизни (ИСЖ / НСЖ), которое мне предлагали, отличается от обычного банковского вклада?»", "options": ["Сказать, что это абсолютно одно и то же, просто называется красивее", "Обязательно предупредить о ключевых различиях: ИСЖ/НСЖ — это страховой, а не банковский продукт: он НЕ застрахован государством (АСВ), доходность по нему не гарантирована, а при досрочном расторжении возвращается только выкупная сумма (часто меньше вложенного)", "Ответить, что по страховке государство гарантирует 50% годовых", "Сказать, что обычный вклад вообще не приносит дохода"], "correct": 1, "hint": "По требованиям ЦБ РФ оператор обязан чётко разделять застрахованные банковские вклады и инвестиционно-страховые продукты, чтобы не вводить клиента в заблуждение."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Блестяще! Отличное знание сберегательных продуктов! 🌟",
+  "Умница! Всё чётко, грамотно и понятно! 🎉",
+  "Супер! Клиент сразу бы разобрался в условиях вклада! 👏",
+  "Молодец, всё абсолютно верно! ✨",
+  "В яблочко! Настоящий эксперт банковского сервиса! 🚀"
+];
+
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.lesson-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null; answered = false;
+  document.getElementById('q-counter').textContent = `Вопрос ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить'; btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button'; div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) { checkAnswer(); }
+  else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) renderQuestion();
+    else showResults();
+  }
+}
+
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('feedback-box');
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так — давай разберёмся 💡</strong>Подсказка: ${item.hint}`;
+  }
+  resultsLog.push({ num: item.id, topic: item.topic, q: item.q, chosen: item.options[selectedOpt], isCorrect: isCorrect });
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующий вопрос →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  localStorage.setItem('pk_course_mod14', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, модуль пройден!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Банковские продукты — Вклады и накопительные счета (12 вопросов)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 12 вопросов решены верно!`);
+  } else {
+    lines.push(`ВОПРОСЫ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_bank_vklady_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+

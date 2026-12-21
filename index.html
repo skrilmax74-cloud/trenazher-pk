@@ -3,179 +3,530 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Обучающий курс: Компьютерная грамотность</title>
+<title>Обучающий курс для удалённой работы</title>
 <style>
-  :root {
-    --bg: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 50%, #f0f9ff 100%);
-    --card: #ffffff;
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
-    --primary-soft: #eef2ff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    min-height: 100vh;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    line-height: 1.5;
-  }
-  .container {
-    width: 100%;
-    max-width: 720px;
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
-    padding: 34px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-  }
-  @media (max-width: 560px) {
-    .container { padding: 24px 18px; border-radius: 20px; }
-  }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--primary-soft); color: var(--primary);
-    font-weight: 700; font-size: 13px; padding: 6px 14px;
-    border-radius: 999px; margin-bottom: 14px;
-  }
-  h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; line-height: 1.25; }
-  .subtitle { color: var(--muted); font-size: 15.5px; margin-bottom: 24px; }
-  .cards { display: flex; flex-direction: column; gap: 12px; }
-  .module-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 20px;
-    border: 2px solid var(--border);
-    border-radius: 18px;
-    background: #ffffff;
-    text-decoration: none;
-    color: inherit;
-    transition: all 0.2s ease;
-  }
-  .module-card:hover {
-    border-color: var(--primary);
-    background: #f8fafc;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px -8px rgba(99, 102, 241, 0.25);
-  }
-  .module-left { display: flex; align-items: flex-start; gap: 14px; }
-  .module-icon {
-    width: 44px; height: 44px; border-radius: 14px;
-    background: var(--primary-soft);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 21px; flex-shrink: 0;
-  }
-  .module-tag {
-    font-size: 11.5px; font-weight: 700; color: var(--primary);
-    text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px;
-  }
-  .module-title { font-size: 16.5px; font-weight: 800; margin-bottom: 3px; color: #0f172a; }
-  .module-desc { font-size: 13.5px; color: var(--muted); }
-  .arrow {
-    font-size: 20px; font-weight: 700; color: var(--primary);
-    flex-shrink: 0; transition: transform 0.2s;
-  }
-  .module-card:hover .arrow { transform: translateX(4px); }
-  .tip-box {
-    margin-top: 20px;
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .tip-box strong { color: #334155; }
-  @media (max-width: 520px) {
-    .module-card { padding: 14px; }
-    .arrow { display: none; }
-  }
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --teal: #0d9488;
+  --teal-hover: #0f766e;
+  --tag-bg: #eff6ff;
+  --tag-text: #1d4ed8;
+  --badge-bg: #f1f5f9;
+  --badge-text: #64748b;
+}
+body.dark {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --teal: #14b8a6;
+  --teal-hover: #0d9488;
+  --tag-bg: #1e3a8a;
+  --tag-text: #93c5fd;
+  --badge-bg: #334155;
+  --badge-text: #94a3b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 24px 16px 60px;
+  transition: background 0.2s, color 0.2s;
+}
+.container { max-width: 1120px; margin: 0 auto; }
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+.hero p { color: var(--muted); font-size: 15px; }
+.progress-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.bar-bg {
+  height: 10px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2563eb, #10b981);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: transform 0.1s, opacity 0.2s, background 0.2s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-teal:hover { background: var(--teal-hover); }
+.btn-ghost {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { opacity: 0.85; }
+.section-title {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 30px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+}
+.card.done { border-color: #10b981; }
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+}
+.status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+.status-badge.ok {
+  background: #dcfce7;
+  color: #15803d;
+}
+body.dark .status-badge.ok {
+  background: #064e3b;
+  color: #6ee7b7;
+}
+.card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+.card p { font-size: 13.5px; color: var(--muted); flex: 1; margin-bottom: 14px; }
+.go { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  max-width: 500px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.modal-head h2 { font-size: 19px; font-weight: 800; }
+.close-btn {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pdf-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+.pdf-item:last-child { margin-bottom: 0; }
+.pdf-item h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pdf-item p { font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
 <body>
-
 <div class="container">
-  <div class="badge">✨ Интерактивный тренажёр</div>
-  <h1>Компьютерная грамотность для работы</h1>
-  <p class="subtitle">
-    Выбери любой раздел и проходи в удобном темпе — без стресса. В конце каждой части можно сохранить файл с результатами.
-  </p>
-
-  <div class="cards">
-    <a class="module-card" href="trenazher_baza_chast1.html">
-      <div class="module-left">
-        <div class="module-icon">💻</div>
-        <div>
-          <div class="module-tag">Часть 1 • 30 вопросов</div>
-          <div class="module-title">Базовые навыки работы на ПК</div>
-          <div class="module-desc">Windows, Microsoft Office, файлы, папки, браузер, почта и основы безопасности.</div>
-        </div>
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Обучающий курс для удалённой работы</h1>
+        <p>Интерактивные мини-курсы, тесты с подсказками, клавиатурные тренажёры и рабочие симуляторы чатов.</p>
       </div>
-      <div class="arrow">→</div>
-    </a>
+      <button type="button" class="btn btn-ghost" id="themeBtn" onclick="toggleTheme()">🌙 Тёмная тема</button>
+    </div>
 
-    <a class="module-card" href="trenazher_praktika_chast2.html">
-      <div class="module-left">
-        <div class="module-icon">📊</div>
-        <div>
-          <div class="module-tag">Часть 2 • 20 кейсов</div>
-          <div class="module-title">Рабочая практика и ситуации</div>
-          <div class="module-desc">Excel и Google Таблицы, настройки доступа на Google Диске, PDF, почта и созвоны.</div>
-        </div>
+    <div class="progress-box">
+      <div class="progress-head">
+        <span id="progText">Пройдено: 0 из 22 модулей</span>
+        <span id="progPct">0%</span>
       </div>
-      <div class="arrow">→</div>
-    </a>
+      <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
+    </div>
 
-    <a class="module-card" href="trenazher_goryachie_klavishi_chast3.html">
-      <div class="module-left">
-        <div class="module-icon">⌨️</div>
-        <div>
-          <div class="module-tag">Часть 3 • 12 заданий</div>
-          <div class="module-title">Практикум горячих клавиш</div>
-          <div class="module-desc">Живая тренировка полезных комбинаций прямо на клавиатуре (или кнопками с телефона).</div>
-        </div>
-      </div>
-      <div class="arrow">→</div>
-    </a>
-
-    <a class="module-card" href="trenazher_skorost_pechati_chast4.html">
-      <div class="module-left">
-        <div class="module-icon">⚡</div>
-        <div>
-          <div class="module-tag">Часть 4 • Замер скорости</div>
-          <div class="module-title">Проверка скорости и точности печати</div>
-          <div class="module-desc">Спокойный набор текста без обратного отсчёта с подсчётом знаков в минуту и точности.</div>
-        </div>
-      </div>
-      <div class="arrow">→</div>
-    </a>
-
-    <a class="module-card" href="trenazher_slepaya_pechat_chast5.html">
-      <div class="module-left">
-        <div class="module-icon">🖐️</div>
-        <div>
-          <div class="module-tag">Часть 5 • 5 пошаговых уроков</div>
-          <div class="module-title">Тренажёр слепой печати</div>
-          <div class="module-desc">Интерактивная клавиатура с подсветкой букв и подсказками, каким пальцем нажимать клавишу.</div>
-        </div>
-      </div>
-      <div class="arrow">→</div>
-    </a>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="copyBtn" onclick="copyReport()">📋 Скопировать общий отчёт по курсу</button>
+      <button type="button" class="btn btn-teal" id="pdfBtn" onclick="openPdfModal()">📥 Скачать шпаргалку</button>
+      <button type="button" class="btn btn-ghost" id="resetBtn" onclick="resetProgress()">Сбросить отметки</button>
+    </div>
   </div>
 
-  <div class="tip-box">
-    <strong>Подсказка:</strong> положи все файлы курса в одну общую папку и открывай обучение через эту главную страницу.
+<div class="section-title"><span>💻</span> Раздел 1. Компьютерная грамотность, софт и сервисы</div>
+<div class="grid">
+<a class="card" href="trenazher_baza_chast1.html" data-key="pk_course_mod1" data-title="Базовая компьютерная грамотность">
+  <div class="card-top"><span class="tag">Часть 1 • 30 вопросов</span><span class="status-badge" id="st_pk_course_mod1">Не пройден</span></div>
+  <h3>Базовая компьютерная грамотность</h3>
+  <p>Основы Windows, браузера, файлов, горячих клавиш, Word и Excel для уверенного старта.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_soft_pc_chast7.html" data-key="pk_course_mod7" data-title="Установка, удаление софта и уход за ПК">
+  <div class="card-top"><span class="tag">Часть 2 • Курс + 24 вопроса</span><span class="status-badge" id="st_pk_course_mod7">Не пройден</span></div>
+  <h3>Установка, удаление софта и уход за ПК</h3>
+  <p>Безопасное скачивание программ, удаление через Панель управления и деинсталляторы, автозагрузка.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_prodvinutiy_chast6.html" data-key="pk_course_mod6" data-title="Продвинутый уровень (Блок 2)">
+  <div class="card-top"><span class="tag">Часть 3 • Курс + 30 вопросов</span><span class="status-badge" id="st_pk_course_mod6">Не пройден</span></div>
+  <h3>Продвинутый уровень (Блок 2)</h3>
+  <p>Формулы ВПР и СЧЁТЕСЛИ в Excel, стили в Word, кэш браузера, маски поиска и кибербезопасность.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_praktika_chast2.html" data-key="pk_course_mod2" data-title="Рабочая практика">
+  <div class="card-top"><span class="tag">Часть 4 • 20 рабочих кейсов</span><span class="status-badge" id="st_pk_course_mod2">Не пройден</span></div>
+  <h3>Рабочая практика</h3>
+  <p>Реальные офисные задачи с перепиской, документами, таблицами и файлами.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_tolk_chast20.html" data-key="pk_course_mod20" data-title="Онлайн-созвоны и Контур.Толк">
+  <div class="card-top"><span class="tag">Курс 1 • Теория + 10 вопросов</span><span class="status-badge" id="st_pk_course_mod20">Не пройден</span></div>
+  <h3>Онлайн-созвоны и Контур.Толк</h3>
+  <p>Проверка звука и микрофона, размытие фона, демонстрация одного окна без лишних вкладок.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_oblako_chast21.html" data-key="pk_course_mod21" data-title="Облачные диски: Яндекс и Google Диск">
+  <div class="card-top"><span class="tag">Курс 2 • Теория + 10 вопросов</span><span class="status-badge" id="st_pk_course_mod21">Не пройден</span></div>
+  <h3>Облачные диски: Яндекс и Google Диск</h3>
+  <p>Настройка прав доступа (Читатель / Редактор), история версий, копии шаблонов и общие папки.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_messendzhery_chast22.html" data-key="pk_course_mod22" data-title="Рабочие мессенджеры">
+  <div class="card-top"><span class="tag">Курс 3 • Теория + 10 вопросов</span><span class="status-badge" id="st_pk_course_mod22">Не пройден</span></div>
+  <h3>Рабочие мессенджеры</h3>
+  <p>Папки чатов, отправка скриншотов файлом без сжатия, треды, правило «Не привет» и защита от фишинга.</p>
+  <span class="go">Открыть модуль →</span>
+</a>
+</div><div class="section-title"><span>⌨️</span> Раздел 2. Клавиатура и скорость печати</div>
+<div class="grid">
+<a class="card" href="trenazher_goryachie_klavishi_chast3.html" data-key="pk_course_mod3" data-title="Тренажёр горячих клавиш">
+  <div class="card-top"><span class="tag">Часть 5 • 12 заданий</span><span class="status-badge" id="st_pk_course_mod3">Не пройден</span></div>
+  <h3>Тренажёр горячих клавиш</h3>
+  <p>Отработка сочетаний клавиш Windows и браузера для быстрой работы без мышки.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_skorost_pechati_chast4.html" data-key="pk_course_mod4" data-title="Проверка скорости печати">
+  <div class="card-top"><span class="tag">Часть 6 • 12 текстов</span><span class="status-badge" id="st_pk_course_mod4">Не пройден</span></div>
+  <h3>Проверка скорости печати</h3>
+  <p>Замер скорости (зн/мин) и точности набора на 3 уровнях сложности с разными рабочими текстами.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_slepaya_pechat_chast5.html" data-key="pk_course_mod5" data-title="Слепая печать по зонам">
+  <div class="card-top"><span class="tag">Часть 7 • 5 уроков</span><span class="status-badge" id="st_pk_course_mod5">Не пройден</span></div>
+  <h3>Слепая печать по зонам</h3>
+  <p>Пошаговое обучение печати не глядя на клавиатуру с цветовой подсветкой пальцев.</p>
+  <span class="go">Открыть модуль →</span>
+</a>
+</div><div class="section-title"><span>🎧</span> Раздел 3. Клиентский сервис, чаты и CRM</div>
+<div class="grid">
+<a class="card" href="trenazher_crm_chaty_chast8.html" data-key="pk_course_mod8" data-title="Оператор чатов и CRM">
+  <div class="card-top"><span class="tag">Часть 8 • Курс + 15 кейсов</span><span class="status-badge" id="st_pk_course_mod8">Не пройден</span></div>
+  <h3>Оператор чатов и CRM</h3>
+  <p>Буфер обмена Win+V, работа с карточками клиентов в CRM, шаблоны ответов и деловой этикет.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_golos_zvonki_chast9.html" data-key="pk_course_mod9" data-title="Голосовая линия и звонки">
+  <div class="card-top"><span class="tag">Часть 9 • Курс + 12 кейсов</span><span class="status-badge" id="st_pk_course_mod9">Не пройден</span></div>
+  <h3>Голосовая линия и звонки</h3>
+  <p>Настройка гарнитуры, структура звонка, постановка на удержание (Hold) и работа со сложными клиентами.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_simulyator_crm_chast10.html" data-key="pk_course_mod10" data-title="Симулятор рабочего места «Чат + CRM»">
+  <div class="card-top"><span class="tag">Часть 10 • 15 живых диалогов</span><span class="status-badge" id="st_pk_course_mod10">Не пройден</span></div>
+  <h3>Симулятор рабочего места «Чат + CRM»</h3>
+  <p>Практикум: переписка с клиентами, подстановка данных в шаблоны и смена статусов в карточке CRM.</p>
+  <span class="go">Открыть модуль →</span>
+</a>
+</div><div class="section-title"><span>🏦</span> Раздел 4. Банковские продукты и поддержка</div>
+<div class="grid">
+<a class="card" href="trenazher_bank_debet_chast11.html" data-key="pk_course_mod11" data-title="Дебетовая карта и СБП">
+  <div class="card-top"><span class="tag">Банк 1 • Курс + 18 вопросов</span><span class="status-badge" id="st_pk_course_mod11">Не пройден</span></div>
+  <h3>Дебетовая карта и СБП</h3>
+  <p>Счёт и карта, статус Hold, кэшбэк и МСС-коды, лимиты СБП и отключение платных подписок.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_overdraft_chast13.html" data-key="pk_course_mod13" data-title="Овердрафт и «Кубышка»">
+  <div class="card-top"><span class="tag">Банк 2 • Курс + 12 вопросов</span><span class="status-badge" id="st_pk_course_mod13">Не пройден</span></div>
+  <h3>Овердрафт и «Кубышка»</h3>
+  <p>Бесплатный срок 7–14 дней, плата после льготного периода, автопогашение и влияние на БКИ.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_kreditka_chast12.html" data-key="pk_course_mod12" data-title="Кредитная карта и грейс-период">
+  <div class="card-top"><span class="tag">Банк 3 • Курс + 16 вопросов</span><span class="status-badge" id="st_pk_course_mod12">Не пройден</span></div>
+  <h3>Кредитная карта и грейс-период</h3>
+  <p>Как работает льготный период, минимальный платёж, операции-исключения и закрытие счёта.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_vklady_chast14.html" data-key="pk_course_mod14" data-title="Вклады и накопительные счета">
+  <div class="card-top"><span class="tag">Банк 4 • Курс + 12 вопросов</span><span class="status-badge" id="st_pk_course_mod14">Не пройден</span></div>
+  <h3>Вклады и накопительные счета</h3>
+  <p>Капитализация, минимальный и ежедневный остаток, страхование АСВ до 1,4 млн ₽ и налог на доход.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_kredity_chast15.html" data-key="pk_course_mod15" data-title="Потребительские кредиты и рассрочки">
+  <div class="card-top"><span class="tag">Банк 5 • Курс + 12 вопросов</span><span class="status-badge" id="st_pk_course_mod15">Не пройден</span></div>
+  <h3>Потребительские кредиты и рассрочки</h3>
+  <p>ПСК, аннуитетные платежи, досрочное погашение, период охлаждения 30 дней по страховке.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_115fz_chast17.html" data-key="pk_course_mod17" data-title="115-ФЗ и финмониторинг (AML)">
+  <div class="card-top"><span class="tag">Банк 6 • Курс + 12 вопросов</span><span class="status-badge" id="st_pk_course_mod17">Не пройден</span></div>
+  <h3>115-ФЗ и финмониторинг (AML)</h3>
+  <p>Ограничение ДБО, сохранность средств клиента, пакет документов для проверки и запреты ст. 4 115-ФЗ.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_fssp_fns_chast18.html" data-key="pk_course_mod18" data-title="ФССП и ФНС: аресты и взыскания">
+  <div class="card-top"><span class="tag">Банк 7 • Курс + 10 вопросов</span><span class="status-badge" id="st_pk_course_mod18">Не пройден</span></div>
+  <h3>ФССП и ФНС: аресты и взыскания</h3>
+  <p>Арест и взыскание по 229-ФЗ, защищённые выплаты, сохранение прожиточного минимума и ст. 76 НК РФ.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_chargeback_chast19.html" data-key="pk_course_mod19" data-title="Чарджбэк (Chargeback) и диспуты">
+  <div class="card-top"><span class="tag">Банк 8 • Курс + 10 вопросов</span><span class="status-badge" id="st_pk_course_mod19">Не пройден</span></div>
+  <h3>Чарджбэк (Chargeback) и диспуты</h3>
+  <p>Оспаривание операций по картам, пакет доказательств, сроки и границы чарджбэка для СБП.</p>
+  <span class="go">Открыть модуль →</span>
+</a><a class="card" href="trenazher_bank_simulyator_chast16.html" data-key="pk_course_mod16" data-title="Банковский симулятор чата поддержки">
+  <div class="card-top"><span class="tag">Банк 9 • 18 живых диалогов</span><span class="status-badge" id="st_pk_course_mod16">Не пройден</span></div>
+  <h3>Банковский симулятор чата поддержки</h3>
+  <p>Реальная смена оператора банка: карты, кредиты, 115-ФЗ, ФССП и чарджбэк.</p>
+  <span class="go">Открыть модуль →</span>
+</a>
+</div>
+</div>
+
+<div class="modal-overlay" id="pdfModal" onclick="if(event.target===this) closePdfModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📥 Выберите шпаргалку (PDF)</h2>
+      <button type="button" class="close-btn" onclick="closePdfModal()">✕</button>
+    </div>
+    <div class="pdf-item">
+      <div>
+        <h4>База ПК, Office и чаты</h4>
+        <p>Горячие клавиши, Excel/Word, софт и CRM на 1 лист А4.</p>
+      </div>
+      <a class="btn btn-primary" target="_blank" href="shpargalka_baza_pk.pdf" download>Скачать</a>
+    </div>
+    <div class="pdf-item">
+      <div>
+        <h4>Все банковские продукты</h4>
+        <p>Карты, грейс, вклады, 115-ФЗ, ФССП и чарджбэк на 1 лист А4.</p>
+      </div>
+      <a class="btn btn-teal" target="_blank" href="shpargalka_bankovskie_produkty.pdf" download>Скачать</a>
+    </div>
   </div>
 </div>
 
+<script>
+function applyTheme() {
+  var isDark = localStorage.getItem('pk_theme') === 'dark';
+  if (isDark) {
+    document.body.classList.add('dark');
+  } else {
+    document.body.classList.remove('dark');
+  }
+  var btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.textContent = isDark ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+  }
+}
+
+function toggleTheme() {
+  var isDark = localStorage.getItem('pk_theme') === 'dark';
+  localStorage.setItem('pk_theme', isDark ? 'light' : 'dark');
+  applyTheme();
+}
+
+function openPdfModal() {
+  var m = document.getElementById('pdfModal');
+  if (m) m.classList.add('open');
+}
+
+function closePdfModal() {
+  var m = document.getElementById('pdfModal');
+  if (m) m.classList.remove('open');
+}
+
+function updateProgress() {
+  var cards = document.querySelectorAll('.card[data-key]');
+  var done = 0;
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var key = c.getAttribute('data-key');
+    var raw = localStorage.getItem(key);
+    var badge = document.getElementById('st_' + key);
+    if (raw) {
+      done++;
+      c.classList.add('done');
+      var label = 'Пройдено';
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.label) label = parsed.label;
+      } catch (e) {}
+      if (badge) {
+        badge.textContent = '✅ ' + label;
+        badge.classList.add('ok');
+      }
+    } else {
+      c.classList.remove('done');
+      if (badge) {
+        badge.textContent = 'Не пройден';
+        badge.classList.remove('ok');
+      }
+    }
+  }
+  var total = cards.length;
+  var pct = total ? Math.round((done / total) * 100) : 0;
+  var pt = document.getElementById('progText');
+  var pp = document.getElementById('progPct');
+  var pb = document.getElementById('progBar');
+  if (pt) pt.textContent = 'Пройдено: ' + done + ' из ' + total + ' модулей';
+  if (pp) pp.textContent = pct + '%';
+  if (pb) pb.style.width = pct + '%';
+}
+
+function copyReport() {
+  var cards = document.querySelectorAll('.card[data-key]');
+  var lines = ['📊 Отчёт по курсу для удалённой работы:'];
+  var done = 0;
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var key = c.getAttribute('data-key');
+    var title = c.getAttribute('data-title');
+    var raw = localStorage.getItem(key);
+    if (raw) {
+      done++;
+      var label = 'Пройдено';
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.label) label = parsed.label;
+      } catch (e) {}
+      lines.push('✅ ' + title + ' — ' + label);
+    } else {
+      lines.push('⬜ ' + title + ' — не пройден');
+    }
+  }
+  lines.splice(1, 0, 'Итого: ' + done + ' из ' + cards.length + ' модулей\n');
+  var text = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      alert('Общий отчёт скопирован в буфер обмена!');
+    }).catch(function() {
+      prompt('Скопируйте отчёт вручную:', text);
+    });
+  } else {
+    prompt('Скопируйте отчёт вручную:', text);
+  }
+}
+
+function resetProgress() {
+  if (!confirm('Сбросить все отметки о прохождении модулей?')) return;
+  var cards = document.querySelectorAll('.card[data-key]');
+  for (var i = 0; i < cards.length; i++) {
+    localStorage.removeItem(cards[i].getAttribute('data-key'));
+  }
+  updateProgress();
+}
+
+applyTheme();
+updateProgress();
+</script>
 </body>
 </html>

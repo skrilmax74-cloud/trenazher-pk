@@ -1,0 +1,306 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практика ПК • Установка, удаление программ и обслуживание</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef2ff;
+    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
+    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
+    --warn-soft: #fffbeb; --warn-text: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .container { width: 100%; max-width: 720px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
+  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 12px; }
+  p.desc { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 20px; }
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+  @media (max-width: 600px) { .guide-grid { grid-template-columns: 1fr; } }
+  .guide-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+  .guide-card h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .guide-card p { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: var(--primary); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
+  .btn-success:hover { background: #059669; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .topic-tag { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+  .q-title { font-size: 19.5px; font-weight: 700; line-height: 1.4; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.15s; background: #fff; text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--text); }
+  .option:hover:not(.locked) { border-color: #a5b4fc; background: #fafaff; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+  .option-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; }
+  .option.selected .option-letter { background: var(--primary); color: #fff; }
+  .option.correct .option-letter { background: var(--success); color: #fff; }
+  .option.wrong .option-letter { background: var(--danger); color: #fff; }
+  .feedback { padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; line-height: 1.5; display: none; }
+  .feedback.ok { display: block; background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--warn-soft); color: var(--warn-text); border: 1px solid #fde68a; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 15.5px; }
+  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 22px; }
+  .score-num { font-size: 42px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 6px; }
+  .score-label { font-size: 15px; color: #4338ca; font-weight: 600; }
+  .stats-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; }
+  .stat-val { font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="start-screen">
+    <span class="badge">Мини-курс + Тест • 24 вопроса</span>
+    <h1>Установка, удаление программ и уход за ПК</h1>
+    <p class="desc">Короткая памятка перед тестом — пробегись глазами по 4 главным правилам, а затем закрепи на 24 практических вопросах:</p>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>📥 1. Откуда скачивать</h3>
+        <p>Только с <b>официальных сайтов</b> разработчиков или из <b>Microsoft Store</b>. Установщики имеют формат <b>.exe</b> или <b>.msi</b>. Если файл в <b>.zip/.rar</b> — сначала распакуй его в папку.</p>
+      </div>
+      <div class="guide-card">
+        <h3>🛡️ 2. Как устанавливать</h3>
+        <p>Внимательно читай окна мастера установки и <b>снимай галочки</b> с навязанных браузеров и рекламы. Программы ставятся в папку <b>C:\Program Files</b>.</p>
+      </div>
+      <div class="guide-card">
+        <h3>🗑️ 3. Как правильно удалять</h3>
+        <p>Не удаляй папку программы через Delete! Используй <b>Параметры → Приложения</b>, <b>Панель управления → Удаление программы</b> или файл <b>uninstall.exe</b> внутри папки.</p>
+      </div>
+      <div class="guide-card">
+        <h3>⚙️ 4. Порядок в системе</h3>
+        <p>Лишнее из автозагрузки убирается в <b>Диспетчере задач (Ctrl+Shift+Esc)</b>. Флешку извлекай безопасно через значок у часов, а зависшее окно закрывай кнопкой «Снять задачу».</p>
+      </div>
+    </div>
+    <div class="input-group">
+      <label for="user-name">Твоё имя (для отчёта в конце):</label>
+      <input type="text" id="user-name" placeholder="Например: Аня" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Начать тест по практике ПК →</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="top-bar">
+      <span id="q-counter">Вопрос 1 из 24</span>
+      <span class="topic-tag" id="q-topic">Тема</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-title" id="q-text">Текст вопроса</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn btn-primary" id="action-btn" onclick="handleAction()" disabled>Ответить</button>
+  </div>
+
+  <div id="end-screen" class="hidden">
+    <span class="badge">Модуль пройден!</span>
+    <h1 id="end-title">Отличная работа!</h1>
+    <p class="desc">Результаты по скачиванию, установке, удалению программ и обслуживанию Windows:</p>
+    <div class="score-box">
+      <div class="score-num" id="final-score">0 / 24</div>
+      <div class="score-label" id="final-percent">0% правильных ответов</div>
+    </div>
+    <div class="stats-list" id="topic-stats"></div>
+    <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить результат (файл .txt)</button>
+    <button class="btn btn-secondary" onclick="copyReport()" id="copy-btn">📋 Скопировать отчёт в буфер</button>
+    <button class="btn btn-success" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "topic": "Скачивание программ (Soft)", "q": "Где безопаснее всего скачивать бесплатные программы (например, браузер, архиватор 7-Zip или плеер VLC)?", "options": ["Из архивов, присланных незнакомыми людьми в мессенджерах", "С официального сайта разработчика или из официального магазина Microsoft Store", "Из комментариев под видео на YouTube или на неизвестных торрент-трекерах", "По первой рекламной ссылке в поиске с припиской «Скачать бесплатно без регистрации»"], "correct": 1, "hint": "Официальный сайт производителя или встроенный магазин приложений гарантируют, что в установщик не вшиты вирусы и рекламные модули."}, {"id": 2, "topic": "Скачивание программ (Soft)", "q": "Какое расширение имеют стандартные установочные файлы программ в операционной системе Windows?", "options": [".exe или .msi", ".docx или .txt", ".jpg или .png", ".mp3 или .mp4"], "correct": 0, "hint": "Файлы .exe (Executable) и .msi (Microsoft Installer) — это исполняемые установочные пакеты программ для Windows."}, {"id": 3, "topic": "Скачивание программ (Soft)", "q": "Вы скачали программу с сайта, и в папке «Загрузки» появился файл с расширением .zip или .rar. Что нужно сделать перед запуском установки?", "options": ["Переименовать файл, заменив .zip на .exe", "Открыть архив в программе Microsoft Word", "Распаковать (извлечь) содержимое архива в отдельную папку и уже оттуда запустить установщик", "Сразу перетащить архив в «Корзину», чтобы он сам установился"], "correct": 2, "hint": "Если запускать установщик прямо из окна архиватора без распаковки, программе может не хватить соседних файлов для корректной установки."}, {"id": 4, "topic": "Скачивание программ (Soft)", "q": "На сайте программы предлагают два варианта скачивания: «64-bit (x64)» и «32-bit (x86)». Какой вариант подходит для подавляющего большинства современных компьютеров и ноутбуков?", "options": ["32-bit (x86)", "Никакой, на Windows подходят только файлы с пометкой macOS (.dmg)", "64-bit (x64)", "Оба файла нужно скачать и установить по очереди"], "correct": 2, "hint": "Почти все современные компьютеры на Windows 10 и 11 работают на 64-разрядной архитектуре (x64)."}, {"id": 5, "topic": "Скачивание программ (Soft)", "q": "Что такое «Portable» (портативная) версия программы, которую иногда предлагают скачать на сайте?", "options": ["Версия программы, которая работает сразу из папки без установки в систему", "Вирус, который стирает все файлы на диске", "Пробная версия программы ровно на 1 час", "Программа, которая работает только на смартфонах"], "correct": 0, "hint": "Portable-программы не требуют установки и не оставляют записей в системе — их можно запускать даже с обычной флешки."}, {"id": 6, "topic": "Скачивание программ (Soft)", "q": "Вы нажали «Скачать», но вместо ожидаемой программы весом 80 МБ скачался крошечный файл весом 400 КБ с названием «Downloader_setup.exe». Что это, скорее всего?", "options": ["Текстовая инструкция по работе с программой", "Обязательный драйвер для клавиатуры", "Сторонний загрузчик-посредник, который может навязать установку лишних браузеров и рекламы", "Сверхсжатая официальная версия программы"], "correct": 2, "hint": "Подозрительно маленькие «загрузчики» с посторонних сайтов часто ставят на компьютер ненужные тулбары, рекламное ПО и меняют стартовую страницу браузера."}, {"id": 7, "topic": "Установка программ", "q": "При запуске скачанного установщика Windows показывает синее окно «Защита системы Windows (SmartScreen) заблокировала запуск неопознанного приложения». Как поступить, если вы точно скачали файл с официального сайта?", "options": ["Переустановить операционную систему Windows", "Сразу выключить компьютер из розетки", "Удалить браузер, через который скачивался файл", "Нажать «Подробнее» → «Выполнить в любом случае»"], "correct": 3, "hint": "SmartScreen предупреждает о новых или редких файлах из интернета. Если источник на 100% надёжный (официальный сайт), запуск разрешают через кнопку «Подробнее»."}, {"id": 8, "topic": "Установка программ", "q": "На что обязательно нужно обращать внимание в окнах мастера установки при нажатии кнопки «Далее» (Next)?", "options": ["На время на часах компьютера — устанавливать можно только утром", "На цвет рамки окна установщика", "На то, чтобы во время установки была нажата клавиша Shift", "На снятие галочек с пунктов вроде «Установить дополнительный браузер / антивирус / сделать стартовой страницей»"], "correct": 3, "hint": "Многие бесплатные программы зарабатывают на партнёрских предложениях — если жать «Далее» не глядя, на ПК появятся лишние программы."}, {"id": 9, "topic": "Установка программ", "q": "В какую папку на диске C: по умолчанию устанавливается большинство программ в Windows?", "options": ["C:\\Windows\\System32", "C:\\Users\\RecycleBin", "C:\\Program Files (или C:\\Program Files (x86))", "C:\\Downloads\\Temp"], "correct": 2, "hint": "Папки Program Files и Program Files (x86) созданы специально для хранения установленных приложений."}, {"id": 10, "topic": "Установка программ", "q": "Для чего при установке программы появляется окно «Контроль учётных записей (UAC): Разрешить этому приложению вносить изменения на вашем устройстве?»", "options": ["Это запрос на отправку ваших паролей разработчикам", "Это сообщение о том, что на диске закончилось свободное место", "Это защита Windows, которая запрашивает подтверждение прав администратора перед установкой ПО", "Это ошибка, означающая, что файл повреждён"], "correct": 2, "hint": "Окно UAC гарантирует, что ни одна программа не установится в систему тайно без вашего ведома и согласия."}, {"id": 11, "topic": "Установка программ", "q": "Что означает галочка «Создать значок на рабочем столе» (Create a desktop shortcut) в конце установки?", "options": ["Сама папка с программой переместится на рабочий стол", "На рабочем столе появится ярлык для быстрого запуска установленной программы", "Программа будет запускаться сама каждые 5 минут", "Рабочий стол сменит фоновую картинку на логотип программы"], "correct": 1, "hint": "Ярлык на рабочем столе — это просто ссылка для удобного запуска, сама программа при этом остаётся в Program Files."}, {"id": 12, "topic": "Установка программ", "q": "Какой способ установки программ в Windows самый простой и не требует скачивания файлов из браузера?", "options": ["Установка через встроенный магазин Microsoft Store (нажать кнопку «Получить» / «Установить»)", "Перетаскивание ссылки на сайт в Корзину", "Отправка названия программы себе на электронную почту", "Копирование текста программы в Блокнот"], "correct": 0, "hint": "Microsoft Store автоматически скачивает, проверяет на вирусы, устанавливает и обновляет программы в один клик."}, {"id": 13, "topic": "Удаление программ", "q": "Почему НЕЛЬЗЯ просто выделить папку с программой в Program Files и нажать Delete, чтобы удалить приложение?", "options": ["Потому что программа после этого станет платной", "Потому что клавиша Delete в Windows вообще не работает в папке Program Files", "В системе останутся записи в реестре, службы, ярлыки и фоновые файлы, а программа продолжит числиться в списке установленных", "Потому что удаление папки с программой сразу удалит и все ваши фотографии"], "correct": 2, "hint": "Удаление папки вручную «ломает» деинсталлятор, но не убирает программу из автозагрузки и системного реестра."}, {"id": 14, "topic": "Удаление программ", "q": "Как правильно удалить программу через стандартные настройки Windows 10 или Windows 11?", "options": ["Перетащить ярлык программы с рабочего стола в «Корзину»", "Открыть «Параметры → Приложения → Установленные приложения (Приложения и возможности)», выбрать программу и нажать «Удалить»", "Открыть «Диспетчер задач» и нажать «Снять задачу»", "Переименовать ярлык программы в слово «Удалить»"], "correct": 1, "hint": "Удаление ярлыка с рабочего стола убирает только кнопку запуска. Полное удаление выполняется через «Параметры → Приложения» или классическую «Панель управления»."}, {"id": 15, "topic": "Удаление программ", "q": "Как открыть классическую «Панель управления» для удаления программ через меню «Программы и компоненты»?", "options": ["Открыть браузер и ввести в адресную строку слово «Удалить»", "Нажать правой кнопкой мыши по часам в правом нижнем углу", "Нажать «Пуск» (или поиск на панели задач), ввести «Панель управления» и выбрать пункт «Удаление программы»", "Нажать комбинацию Ctrl + C на рабочем столе"], "correct": 2, "hint": "Классическая «Панель управления → Программы и компоненты» работает во всех версиях Windows и позволяет удобно сортировать программы по дате установки и размеру."}, {"id": 16, "topic": "Удаление программ", "q": "В папке с установленной программой часто лежит файл с названием «uninstall.exe» или «unins000.exe». Для чего он нужен?", "options": ["Это штатный деинсталлятор — его запуск корректно удалит именно эту программу с компьютера", "Это файл для обновления программы до новой версии", "Это резервная копия ваших документов", "Это файл для запуска самой программы в полноэкранном режиме"], "correct": 0, "hint": "Слово Uninstall переводится с английского как «деинсталлировать / удалить». Запуск этого файла запускает официальный мастер удаления программы."}, {"id": 17, "topic": "Удаление программ", "q": "Если удаляемая программа сейчас запущена и висит в трее (возле часов), что произойдёт при попытке её удалить?", "options": ["Программа установится второй раз рядом с первой", "Удалятся все остальные программы на компьютере", "Компьютер мгновенно перезагрузится без сохранения документов", "Мастер удаления попросит сначала закрыть программу (или предложит закрыть её автоматически), так как занятые файлы нельзя стереть"], "correct": 3, "hint": "Windows блокирует удаление файлов, которые в данный момент используются запущенным процессом — перед удалением программу лучше закрыть."}, {"id": 18, "topic": "Удаление программ", "q": "Что делать, если программа зависла при удалении или её обычный деинсталлятор выдаёт ошибку и не удаляет её?", "options": ["Воспользоваться специализированной утилитой для полного удаления программ (например, Revo Uninstaller или Geek Uninstaller)", "Скачать эту же программу ещё три раза", "Отключить монитор от розетки на 10 минут", "Отформатировать весь жёсткий диск C:"], "correct": 0, "hint": "Специальные деинсталляторы (Revo Uninstaller, Geek Uninstaller) умеют принудительно удалять сломанные программы и вычищать их остаточные папки и ключи реестра."}, {"id": 19, "topic": "Обслуживание и настройка ПК", "q": "Компьютер стал долго включаться, потому что после запуска Windows сразу сами открываются десятки ненужных программ. Где это отключить?", "options": ["Отключить мышку перед включением компьютера", "Уменьшить яркость экрана монитора до минимума", "В «Диспетчере задач» (Ctrl + Shift + Esc) на вкладке «Автозагрузка» нажать «Отключить» у лишних программ", "Удалить все фотографии с рабочего стола"], "correct": 2, "hint": "Вкладка «Автозагрузка» в Диспетчере задач позволяет за пару кликов убрать из автоматического старта программы, которые тормозят включение ПК."}, {"id": 20, "topic": "Обслуживание и настройка ПК", "q": "Как безопасно извлечь USB-флешку из компьютера после того, как вы скопировали на неё важные документы?", "options": ["Перезагрузить компьютер каждый раз, когда нужно вытащить флешку", "Нажать на значок флешки в правом нижнем углу экрана (возле часов) и выбрать «Извлечь», дождавшись надписи «Оборудование может быть извлечено»", "Просто резко выдернуть флешку, даже если индикатор на ней ещё мигает", "Удалить все файлы с флешки перед извлечением"], "correct": 1, "hint": "Безопасное извлечение завершает запись данных из кэша на флешку и защищает файлы от повреждения."}, {"id": 21, "topic": "Обслуживание и настройка ПК", "q": "На диске C: осталось совсем мало свободного места (горит красная полоска). Как быстро освободить несколько гигабайт стандартными средствами Windows?", "options": ["Удалить папку «Windows» с диска C:", "Уменьшить масштаб значков на рабочем столе", "Сменить обои рабочего стола на чёрный цвет", "Очистить «Корзину», проверить папку «Загрузки» и запустить встроенную «Очистку диска» (или «Контроль памяти» в Параметрах)"], "correct": 3, "hint": "В «Загрузках», «Корзине» и временных файлах обновлений Windows часто скапливаются десятки гигабайт старых установщиков и кэша."}, {"id": 22, "topic": "Обслуживание и настройка ПК", "q": "В Windows 10 и 11 при подключении нового принтера, мышки или веб-камеры устройство чаще всего начинает работать само через 10–20 секунд. Почему?", "options": ["Принтеры и мышки вообще не используют программное обеспечение", "Драйверы передаются по воздуху через экран монитора", "Устройства работают за счёт встроенного искусственного интеллекта без связи с ПК", "Windows автоматически находит и устанавливает нужные драйверы через «Центр обновления Windows»"], "correct": 3, "hint": "Драйвер — это программа-«переводчик» между устройством и Windows. Современная ОС подгружает базовые драйверы автоматически."}, {"id": 23, "topic": "Обслуживание и настройка ПК", "q": "Вам прислали PDF-файл, но при двойном клике он открывается в неудобном браузере, а вы хотите, чтобы все PDF всегда открывались в Adobe Reader. Как это настроить?", "options": ["Нажать правой кнопкой по файлу → «Открыть с помощью» → «Выбрать другое приложение» → выбрать Adobe Reader и поставить галочку «Всегда использовать»", "Переименовать все PDF-файлы в .adobe", "Удалить все браузеры с компьютера", "Каждый раз перетаскивать файл мышкой на значок программы"], "correct": 0, "hint": "Настройка «Открыть с помощью → Всегда использовать» закрепляет программу по умолчанию для всех файлов этого формата."}, {"id": 24, "topic": "Обслуживание и настройка ПК", "q": "Одна из программ намертво зависла, не реагирует на клики и не закрывается крестиком в углу. Как её принудительно закрыть, не перезагружая весь компьютер?", "options": ["Отключить интернет-кабель от компьютера", "Нажать клавишу F1 десять раз подряд", "Подождать 24 часа, пока она закроется сама", "Открыть «Диспетчер задач» (Ctrl + Shift + Esc), выбрать зависшую программу в списке и нажать «Снять задачу»"], "correct": 3, "hint": "Кнопка «Снять задачу» в Диспетчере задач принудительно завершает только зависшее приложение, сохраняя работу остальных окон."}];
+const LETTERS = ['А', 'Б', 'В', 'Г'];
+const PRAISES = [
+  "Умница! Всё абсолютно точно! 🌟",
+  "Отлично! Теперь с установкой софта не обманешь! 🎉",
+  "Супер! Правильный подход! 👏",
+  "Молодец, всё верно! ✨",
+  "В яблочко! Уверенный пользователь ПК! 🚀"
+];
+
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let userName = "Участница";
+let resultsLog = [];
+
+function startQuiz() {
+  const val = document.getElementById('user-name').value.trim();
+  userName = val || "Участница";
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentIdx = 0; score = 0; resultsLog = [];
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  selectedOpt = null; answered = false;
+  document.getElementById('q-counter').textContent = `Вопрос ${currentIdx + 1} из ${QUESTIONS.length}`;
+  document.getElementById('q-topic').textContent = item.topic;
+  document.getElementById('progress-fill').style.width = `${(currentIdx / QUESTIONS.length) * 100}%`;
+  document.getElementById('q-text').textContent = item.q;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Ответить'; btn.disabled = true;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button'; div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+    div.onclick = () => selectOption(idx, div);
+    box.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('action-btn').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) { checkAnswer(); }
+  else {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) renderQuestion();
+    else showResults();
+  }
+}
+
+function checkAnswer() {
+  answered = true;
+  const item = QUESTIONS[currentIdx];
+  const isCorrect = (selectedOpt === item.correct);
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('feedback-box');
+  if (isCorrect) {
+    score++;
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('correct');
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<strong>${praise}</strong>${item.hint}`;
+  } else {
+    opts[selectedOpt].classList.remove('selected');
+    opts[selectedOpt].classList.add('wrong');
+    fb.className = 'feedback err';
+    fb.innerHTML = `<strong>Немного не так — давай разберём 💡</strong>Подсказка: ${item.hint}`;
+  }
+  resultsLog.push({ num: item.id, topic: item.topic, q: item.q, chosen: item.options[selectedOpt], isCorrect: isCorrect });
+  const btn = document.getElementById('action-btn');
+  btn.textContent = (currentIdx + 1 < QUESTIONS.length) ? 'Следующий вопрос →' : 'Посмотреть итоги 🎉';
+}
+
+function showResults() {
+  localStorage.setItem('pk_course_mod7', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('end-title').textContent = `${userName}, модуль пройден!`;
+  document.getElementById('final-score').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('final-percent').textContent = `${pct}% правильных ответов`;
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  const statsBox = document.getElementById('topic-stats');
+  statsBox.innerHTML = '';
+  for (const [topic, st] of Object.entries(topicMap)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const icon = (st.ok === st.total) ? '✅' : (st.ok >= st.total / 2 ? '🟡' : '📌');
+    row.innerHTML = `<span>${icon} ${topic}</span><span class="stat-val">${st.ok} из ${st.total}</span>`;
+    statsBox.appendChild(row);
+  }
+}
+
+function buildReportText() {
+  const now = new Date().toLocaleString('ru-RU');
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let lines = [
+    `ОТЧЁТ ПО ПРОХОЖДЕНИЮ: Установка, удаление программ и уход за ПК (24 вопроса)`,
+    `Участница: ${userName}`,
+    `Дата: ${now}`,
+    `Итоговый балл: ${score} из ${QUESTIONS.length} (${pct}%)`,
+    `--------------------------------------------------`,
+    `СТАТИСТИКА ПО ТЕМАМ:`
+  ];
+  const topicMap = {};
+  resultsLog.forEach(r => {
+    if (!topicMap[r.topic]) topicMap[r.topic] = { ok: 0, total: 0 };
+    topicMap[r.topic].total++;
+    if (r.isCorrect) topicMap[r.topic].ok++;
+  });
+  for (const [t, st] of Object.entries(topicMap)) {
+    lines.push(`• ${t}: ${st.ok} / ${st.total}`);
+  }
+  const mistakes = resultsLog.filter(r => !r.isCorrect);
+  lines.push(`--------------------------------------------------`);
+  if (mistakes.length === 0) {
+    lines.push(`Ошибок нет — все 24 вопроса решены верно!`);
+  } else {
+    lines.push(`ВОПРОСЫ, НАД КОТОРЫМИ СТОИТ ПОРАБОТАТЬ (${mistakes.length}):`);
+    mistakes.forEach(m => {
+      lines.push(`${m.num}. [${m.topic}] ${m.q}`);
+      lines.push(`   Выбранный ответ: ${m.chosen}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rezultat_soft_pc_${userName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано в буфер!';
+    setTimeout(() => { btn.textContent = '📋 Скопировать отчёт в буфер'; }, 2500);
+  });
+}
+</script>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+</html>
+
