@@ -343,7 +343,7 @@ function copyReport() {
   });
 }
 </script>
-<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script><script id="pk-wip-script">
+<script id="pk-wip-script">
 (function(){
   const pageKey = 'pk_wip_' + location.pathname.split('/').pop().replace('.html', '');
   const origSetItem = localStorage.setItem.bind(localStorage);
@@ -430,8 +430,16 @@ function copyReport() {
   });
 })();
 </script>
+<script id="pk-dark-theme">
+if (localStorage.getItem("pk_theme") === "dark") {
+  const s = document.createElement("style");
+  s.textContent = "html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";
+  document.head.appendChild(s);
+}
+</script>
 </body>
 </html>
+
 
 
 
