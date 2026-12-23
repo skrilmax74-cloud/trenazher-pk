@@ -1,282 +1,181 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Модуль 23 • Входящая линия банка: голосовой тренажёр</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --soft: #f8fafc;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --soft: #0f172a;
-    }
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 20px 16px 40px;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      background: var(--card);
-      color: var(--text);
-      text-decoration: none;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .back-link:hover { border-color: var(--primary); }
-    .tag {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(37,99,235,0.12);
-      color: #3b82f6;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-    }
-    .subtitle {
-      margin: 0 0 20px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-    .info-box {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .info-box h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      color: #3b82f6;
-    }
-    .info-box p {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .input-group {
-      margin-bottom: 18px;
-      max-width: 340px;
-    }
-    .input-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    input[type="text"], textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--soft);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
-    }
-    input[type="text"]:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { border-color: var(--primary); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* Workspace */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 18px;
-    }
-    @media (max-width: 820px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
-    .softphone-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .call-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--success);
-    }
-    .pulse {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--success);
-      animation: pulse 1.4s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.6); }
-      70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
-      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
-    }
-    .client-bubble {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin: 12px 0;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .client-bubble.hidden-text {
-      filter: blur(5px);
-      user-select: none;
-    }
-    .audio-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .mic-box {
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-      background: var(--soft);
-    }
-    .mic-box.recording {
-      border-color: var(--danger);
-      background: rgba(239,68,68,0.06);
-    }
-    .crm-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .crm-row:last-child { border-bottom: none; }
-    .crm-label { color: var(--muted); }
-    .crm-val { font-weight: 600; text-align: right; }
-    .feedback-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      display: none;
-    }
-    .feedback-ok {
-      background: rgba(16,185,129,0.12);
-      border: 1px solid var(--success);
-    }
-    .feedback-warn {
-      background: rgba(245,158,11,0.12);
-      border: 1px solid var(--warning);
-    }
-    .wip-banner {
-      background: rgba(37,99,235,0.12);
-      border: 1.5px solid #3b82f6;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .hidden { display: none !important; }
-  </style>
+  <link rel="stylesheet" href="theme-pro.css"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
+<style>
+  body, .container, .main-wrap, .topbar, .workspace { max-width: 1140px !important; }
+  .topbar {
+    max-width: 1140px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin: 0 auto 14px !important;
+  }
+  .workspace { grid-template-columns: 1.15fr 0.85fr !important; align-items: stretch !important; }
+  .workspace h3, .workspace label {
+    font-size: 13px !important;
+    margin: 6px 0 4px !important;
+  }
+  .workspace textarea {
+    min-height: 75px !important;
+    max-height: 110px !important;
+  }
+</style>
+<style>button { white-space: nowrap !important; }</style>
+<style>
+  body { padding-top: 12px !important; padding-bottom: 12px !important; }
+  .topbar { margin-bottom: 10px !important; }
+  .card, .card-intro, .start-card, [class*="card"] { padding: 16px 20px !important; margin-bottom: 10px !important; }
+  h1 { font-size: 20px !important; margin: 6px 0 !important; }
+  p { margin-bottom: 10px !important; font-size: 13px !important; line-height: 1.4 !important; }
+  .grid-3, [class*="grid"] { gap: 10px !important; margin: 10px 0 !important; }
+  .grid-3 > div { padding: 12px !important; }
+  input { padding: 9px 12px !important; margin-bottom: 10px !important; }
+  .btn-primary { padding: 11px 16px !important; }
+</style>
+<style>
+  /* Компактная плашка "Есть незавершённая смена" и её кнопки */
+  #resumeBox, .resume-banner, [id*="resume"], [class*="resume"] {
+    padding: 10px 16px !important;
+    margin-bottom: 10px !important;
+  }
+  #resumeBox button, .resume-banner button, [id*="resume"] button, [class*="resume"] button {
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 9px !important;
+    min-height: unset !important;
+  }
+</style>
+<style>
+  /* Компактная плашка "Есть незавершённая смена" и её кнопки */
+  #resumeBox, .resume-banner, [id*="resume"], [class*="resume"] {
+    padding: 10px 16px !important;
+    margin-bottom: 10px !important;
+  }
+  #resumeBox button, .resume-banner button, [id*="resume"] button, [class*="resume"] button {
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 9px !important;
+    min-height: unset !important;
+  }
+</style>
+<style>
+  div:has(> button + button) {
+    padding: 8px 14px !important;
+  }
+  div:has(> button + button) > button {
+    padding: 5px 11px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    width: auto !important;
+  }
+</style>
+<style>
+  div:has(> div > button + button) {
+    padding: 8px 16px !important;
+    margin-bottom: 10px !important;
+    background: var(--bg-card-soft, #1e293b) !important;
+    border: 1px solid var(--border, #334155) !important;
+    min-height: unset !important;
+  }
+</style>
+<style>
+  div:has(> div > div > button + button),
+  div:has(> div > button + button) {
+    padding: 8px 14px !important;
+    margin-bottom: 10px !important;
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+  }
+</style>
+<style>
+  div:has(> div > div > button + button) {
+    background: #131c2e !important;
+    border: 1px solid #263349 !important;
+    padding: 20px !important;
+  }
+  div:has(> div > button + button) {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    padding: 8px 14px !important;
+  }
+</style>
+<style>
+  /* Точное перекрашивание плашки "Есть незавершённая смена" в спокойный графитовый тон */
+  [id*="resume"], [class*="resume"], .banner-saved, #savedBanner {
+    background: #1e293b !important;
+    background-image: none !important;
+    border: 1px solid #334155 !important;
+    padding: 10px 14px !important;
+  }
+  /* Возвращаем внешнюю стартовую карточку в глубокий тёмный тон */
+  .card, .card-intro, #startScreen {
+    background: #131c2e !important;
+    border: 1px solid #263349 !important;
+  }
+</style>
+<style>
+  .topbar a, a[href="index.html"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 16px !important;
+    border-radius: 10px !important;
+    background: rgba(59, 130, 246, 0.14) !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    color: #93c5fd !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    position: relative !important;
+    z-index: 10 !important;
+  }
+  .topbar a:hover, a[href="index.html"]:hover {
+    background: rgba(59, 130, 246, 0.25) !important;
+    color: #ffffff !important;
+  }
+</style>
+<style>
+  .topbar {
+    max-width: 1140px !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: 0 auto 12px !important;
+    box-sizing: border-box !important;
+  }
+  .card, .card-intro, #startScreen, .workspace {
+    max-width: 1140px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+</style>
+<style>
+  div:has(> a[href="index.html"]) {
+    max-width: 1140px !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: 0 auto 12px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+</style>
+<style>div:has(> a[href="index.html"]) > a { width: auto !important; flex-shrink: 0 !important; } div:has(> a[href="index.html"]) > *:last-child { white-space: nowrap !important; }</style>
+<style>div:has(> a[href="index.html"]) > *:last-child { display:inline-flex !important; align-items:center !important; padding:6px 14px !important; border-radius:999px !important; background:rgba(37,99,235,0.16) !important; border:1px solid rgba(59,130,246,0.35) !important; color:#60a5fa !important; font-size:12.5px !important; font-weight:700 !important; white-space:nowrap !important; }</style>
 </head>
 <body>
 <div class="container">
-  <div class="topbar">
-    <a href="index.html" class="back-link">← В главное меню</a>
+  <div style="max-width:1140px;width:100%;margin:0 auto 14px;padding:0;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;">
+    <a href="index.html" style="margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;font-size:13px;font-weight:600;text-decoration:none;">← В главное меню</a>
     <div class="tag">Банковский блок 9 • Голосовая линия</div>
   </div>
 
@@ -383,425 +282,188 @@
   </div>
 </div>
 
-<script>
-  if (localStorage.getItem("pk_theme") === "dark") {
-    document.body.classList.add("dark");
-  }
+<script id="pk-error-tracker">
+(function(){
+  const WEB3FORMS_KEY = "f2b120c1-911b-4ae7-926f-308594c6d946";
+  const pageName = location.pathname.split('/').pop().replace('.html', '');
+  const timeWipKey = 'pk_time_wip_' + pageName;
+  let startTs = Date.now();
+  let accumulatedSec = parseInt(localStorage.getItem(timeWipKey) || '0', 10) || 0;
+  let sessionErrors = [];
 
-  var CALLS = [
-    {
-      topic: "Утеря карты и срочная блокировка",
-      clientName: "Смирнов Алексей Викторович",
-      text: "Здравствуйте! Я сейчас вышел из маршрутки и обнаружил, что потерял кошелёк с вашей дебетовой картой! Заблокируйте её срочно, пожалуйста, там вся зарплата!",
-      crm: [
-        ["Карта", "Дебетовая Мир *4812 (Активна)"],
-        ["Баланс", "64 200 ₽"],
-        ["Кодовое слово", "Верно названо при входе"],
-        ["Перевыпуск", "Бесплатный в приложении"]
-      ],
-      hint: "Поприветствуйте, успокойте клиента, подтвердите немедленную блокировку карты *4812 и сообщите, что деньги на счёте в безопасности, а карту можно бесплатно перевыпустить.",
-      mustInclude: ["здравствуйте", "блокир", "безопасност", "перевыпуск"],
-      forbidden: ["пин", "cvv", "код из смс"],
-      ideal: "Здравствуйте, Алексей! Не переживайте, ваши средства в полной безопасности. Я уже заблокировал карту *4812, никто не сможет ей воспользоваться. Вы можете прямо сейчас оформить бесплатный перевыпуск в мобильном приложении или пользоваться виртуальной картой."
-    },
-    {
-      topic: "Клиент назвал SMS-код мошенникам",
-      clientName: "Волкова Ирина Сергеевна",
-      text: "Девушка, мне минуту назад звонили якобы из Центробанка, сказали продиктовать код из СМС, чтобы спасти вклад. Я назвала четыре цифры, а теперь поняла, что это мошенники! Что делать?!",
-      crm: [
-        ["Доступ в ЛК", "Активная сессия (подозрительная)"],
-        ["Счета", "Накопительный счёт 420 000 ₽"],
-        ["Статус", "Требуется экстренная заморозка ДБО"]
-      ],
-      hint: "Не ругайте клиента! Успокойте, подтвердите экстренную блокировку личного кабинета и карт, и объясните, что доступ восстановится после смены пароля или визита в офис.",
-      mustInclude: ["успокой", "блокир", "доступ", "парол"],
-      forbidden: ["сами виноваты", "зачем вы"],
-      ideal: "Ирина, успокойтесь, вы правильно сделали, что сразу позвонили нам! Я экстренно заблокировал вход в ваш личный кабинет и все карты, деньги на вкладе в безопасности. Для восстановления доступа потребуется сменить пароль в приложении или обратиться в офис с паспортом."
-    },
-    {
-      topic: "Ограничение дистанционного обслуживания по 115-ФЗ",
-      clientName: "Орлов Денис Павлович",
-      text: "Почему у меня заблокированы переводы в приложении?! Вы что, присвоили мои сто пятьдесят тысяч рублей? На каком основании вы удерживаете мои деньги?!",
-      crm: [
-        ["Счёт", "Текущий счёт *9014 (150 400 ₽)"],
-        ["Ограничение", "Приостановка ДБО по 115-ФЗ"],
-        ["Запрос", "Пояснение экономического смысла и документы"]
-      ],
-      hint: "Успокойте: банк не забирает деньги, ограничен только онлайн-банк по требованиям 115-ФЗ. Никогда не называйте точные суммы/пороги срабатывания! Предложите загрузить документы в чат.",
-      mustInclude: ["не удержива", "115", "документ", "чат"],
-      forbidden: ["алгоритм", "порог", "критери", "100 тысяч", "600 тысяч"],
-      ideal: "Денис, здравствуйте! Понимаю ваше беспокойство, но ваши средства в полной сохранности — банк их не удерживает. По требованиям 115-ФЗ временно ограничено только дистанционное обслуживание. Чтобы снять ограничения, пожалуйста, загрузите в чат приложения пояснения по операциям и подтверждающие документы."
-    },
-    {
-      topic: "Арест счёта от судебных приставов (ФССП)",
-      clientName: "Кузнецова Елена Андреевна",
-      text: "У меня списали восемь тысяч с карты по аресту приставов! Я пять минут назад всё оплатила на Госуслугах, вот у меня чек есть. Снимите арест прямо сейчас по телефону!",
-      crm: [
-        ["Основание", "Постановление ФССП №77012/26"],
-        ["Сумма взыскания", "8 200 ₽ (исполнено)"],
-        ["Закон", "229-ФЗ «Об исполнительном производстве»"]
-      ],
-      hint: "Объясните вежливо, что по 229-ФЗ банк не вправе снимать ограничения по скриншоту или чеку с Госуслуг — нужно официальное электронное постановление от пристава о снятии ареста.",
-      mustInclude: ["постановлен", "пристав", "чек", "229"],
-      forbidden: ["сниму прямо сейчас", "пришлите чек и снимем"],
-      ideal: "Елена, здравствуйте! Понимаю вашу ситуацию, но по закону об исполнительном производстве (229-ФЗ) банк не может снять арест по чеку об оплате. Ограничения снимаются автоматически, как только судебный пристав направит в банк официальное электронное постановление об окончании взыскания."
-    },
-    {
-      topic: "Автосписание в счёт «Кубышки»",
-      clientName: "Морозов Артур Ильич",
-      text: "Я сейчас пополнил дебетовую карту на пять тысяч рублей, а на балансе отображается только полторы тысячи! Куда делись три с половиной тысячи?!",
-      crm: [
-        ["Дебетовая карта", "Баланс 1 500 ₽"],
-        ["Услуга «Кубышка»", "Использовано 3 500 ₽ (погашено сегодня)"],
-        ["Бесплатный период", "7 дней"]
-      ],
-      hint: "Спокойно объясните, что при пополнении дебетовой карты автоматически погасилась задолженность 3 500 ₽ по сервису «Кубышка», а оставшиеся 1 500 ₽ зачислились на баланс.",
-      mustInclude: ["кубышк", "погаш", "3 500", "автоматическ"],
-      forbidden: ["не знаю", "сбой"],
-      ideal: "Артур, здравствуйте! Проверил операции по вашей карте: при пополнении на 5 000 ₽ автоматически погасилась задолженность по сервису «Кубышка» в размере 3 500 ₽, которой вы пользовались ранее. Оставшиеся 1 500 ₽ доступны на балансе вашей дебетовой карты."
-    },
-    {
-      topic: "Проценты по кредитке при внесении минимального платежа",
-      clientName: "Соколова Наталья Олеговна",
-      text: "Я вовремя внесла минимальный платёж по кредитной карте, просрочки не было, а сегодня мне начислили проценты! У вас же беспроцентный период сто дней, почему начислили?",
-      crm: [
-        ["Кредитка", "Лимит 100 000 ₽"],
-        ["Грейс-период", "Завершился вчера (долг 24 000 ₽)"],
-        ["Внесено", "Только минимальный платёж 1 500 ₽"]
-      ],
-      hint: "Разъясните разницу: минимальный платёж защищает от штрафов и просрочки, но для сохранения 0% по грейс-периоду нужно до даты выписки погасить всю сумму задолженности целиком.",
-      mustInclude: ["минимальн", "всю сумму", "беспроцент", "просрочк"],
-      forbidden: ["вы не читали договор"],
-      ideal: "Наталья, здравствуйте! Минимальный платёж подтверждает вашу платёжеспособность и защищает от штрафов за просрочку, но чтобы сохранить беспроцентный период 0%, до его окончания нужно внести всю сумму задолженности целиком. Поскольку остался остаток долга, на него начислились проценты по тарифу."
-    },
-    {
-      topic: "Сбой банкомата при снятии наличных",
-      clientName: "Павлов Сергей Николаевич",
-      text: "Я снимал пятнадцать тысяч в вашем банкомате в торговом центре, деньги он не выдал, погудел и вернул карту, а эсэмэска о списании пришла! Верните деньги!",
-      crm: [
-        ["Операция", "Снятие 15 000 ₽ (Банкомат №4091)"],
-        ["Статус", "Авторизация / Требуется инкассация"],
-        ["Срок", "Регистрация обращения на возврат"]
-      ],
-      hint: "Извинитесь за сбой оборудования, зафиксируйте обращение по номеру банкомата и сумме, и объясните, что после сверки инкассации деньги вернутся на счёт.",
-      mustInclude: ["извин", "обращен", "инкассац", "верн"],
-      forbidden: ["идите в торговый центр", "мы ни при чём"],
-      ideal: "Сергей, приношу извинения за технический сбой банкомата! Я уже зафиксировал ваше обращение на возврат 15 000 ₽ по банкомату №4091. После плановой сверки и инкассации сумма будет зачислена обратно на вашу карту, о чём придёт уведомление."
-    },
-    {
-      topic: "Ошибочный перевод по СБП незнакомцу",
-      clientName: "Лебедева Ольга Михайловна",
-      text: "Я ошиблась в одной цифре номера телефона и перевела четыре тысячи рублей незнакомому человеку через СБП! Отмените перевод срочно, я же только что отправила!",
-      crm: [
-        ["Перевод СБП", "4 000 ₽ в сторонний банк (Исполнен)"],
-        ["Правила ЦБ", "Безотзывность переведённых средств"]
-      ],
-      hint: "Объясните с сочувствием, что переводы по СБП проходят мгновенно и банк по закону не может списать деньги со счёта получателя без его согласия, но можно отправить запрос на возврат через приложение.",
-      mustInclude: ["соглас", "приложен", "запрос", "мгновенн"],
-      forbidden: ["сейчас отменю", "вернём за 5 минут"],
-      ideal: "Ольга, очень жаль, что так вышло! Переводы по СБП исполняются мгновенно, и по закону банк не вправе списать деньги со счёта получателя без его согласия. Вы можете открыть этот перевод в истории приложения и нажать «Запросить возврат», а при отказе получателя — обратиться в суд."
-    },
-    {
-      topic: "Отказ от страховки по кредиту (период охлаждения)",
-      clientName: "Громов Виктор Анатольевич",
-      text: "Я вчера оформил у вас потребительский кредит и дома увидел, что в сумму включена страховка на тридцать тысяч рублей. Я хочу от неё отказаться и вернуть деньги!",
-      crm: [
-        ["Кредит", "Оформлен вчера (1 день назад)"],
-        ["Страховка", "Добровольная, 30 000 ₽"],
-        ["Условие", "Скидка к ставке 2% при наличии полиса"]
-      ],
-      hint: "Подтвердите право вернуть 100% в течение 30 дней (период охлаждения), но обязательно вежливо предупредите, что отказ от страховки может повысить ставку по кредиту на 2%.",
-      mustInclude: ["30 дней", "охлажден", "ставк", "верн"],
-      forbidden: ["отказаться нельзя"],
-      ideal: "Виктор, здравствуйте! Да, вы имеете полное право отказаться от добровольной страховки в течение 30 календарных дней — в период охлаждения вам вернут 100% стоимости полиса. Обратите внимание, что по условиям договора при отказе от страховки процентная ставка по кредиту увеличится на 2%."
-    },
-    {
-      topic: "Неисполнение услуги юрлицом (Чарджбэк)",
-      clientName: "Белова Марина Константиновна",
-      text: "Я оплатила вашей картой онлайн-курс за сорок тысяч рублей, а школа закрылась, сайт не работает и на письма никто не отвечает! Можно ли вернуть деньги через банк?",
-      crm: [
-        ["Оплата", "40 000 ₽ по карте Мир (18 дней назад)"],
-        ["МСС", "Образовательные услуги (ООО «СкиллАп»)"],
-        ["Процедура", "Оспаривание операции (Chargeback)"]
-      ],
-      hint: "Подтвердите возможность запустить оспаривание (чарджбэк), так как оплата была картой юрлицу, и попросите прислать в чат чек, договор и скриншоты переписки с продавцом.",
-      mustInclude: ["оспариван", "чарджбэк", "чек", "переписк"],
-      forbidden: ["обращайтесь только в полицию"],
-      ideal: "Марина, здравствуйте! Поскольку вы оплатили услугу картой юридическому лицу, мы можем запустить процедуру оспаривания операции — чарджбэк. Пожалуйста, прикрепите в чат приложения чек об оплате, договор или описание курса и скриншоты ваших обращений к продавцу."
-    }
+  const MODULES_META = [
+    { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
+    { key: 'pk_course_mod7', title: '2. Установка и удаление ПО' },
+    { key: 'pk_course_mod6', title: '3. Продвинутый пользователь' },
+    { key: 'pk_course_mod2', title: '4. Практика Office (Excel и Word)' },
+    { key: 'pk_course_mod20', title: '5. Онлайн-созвоны и Контур.Толк' },
+    { key: 'pk_course_mod21', title: '6. Облачные диски (Яндекс и Google)' },
+    { key: 'pk_course_mod22', title: '7. Рабочие мессенджеры' },
+    { key: 'pk_course_mod3', title: '8. Горячие клавиши' },
+    { key: 'pk_course_mod4', title: '9. Скорость печати' },
+    { key: 'pk_course_mod5', title: '10. Слепая печать' },
+    { key: 'pk_course_mod8', title: '11. Работа в CRM и чат-поддержке' },
+    { key: 'pk_course_mod9', title: '12. Голосовая линия и звонки' },
+    { key: 'pk_course_mod10', title: '13. Симулятор: Чат + CRM (15 кейсов)' },
+    { key: 'pk_course_mod11', title: '14. Дебетовые карты и СБП' },
+    { key: 'pk_course_mod13', title: '15. Овердрафт и «Кубышка»' },
+    { key: 'pk_course_mod12', title: '16. Кредитные карты' },
+    { key: 'pk_course_mod14', title: '17. Вклады и накопительные счета' },
+    { key: 'pk_course_mod15', title: '18. Потребительские кредиты' },
+    { key: 'pk_course_mod17', title: '19. 115-ФЗ и финмониторинг (AML)' },
+    { key: 'pk_course_mod18', title: '20. ФССП и ФНС: аресты и блокировки' },
+    { key: 'pk_course_mod19', title: '21. Чарджбэк (Chargeback) и диспуты' },
+    { key: 'pk_course_mod16', title: '22. Банковский симулятор чата (18 кейсов)' },
+    { key: 'pk_course_mod23', title: '23. Банковский голосовой симулятор звонков' }
   ];
 
-  var currentIdx = 0;
-  var score = 0;
-  var logs = [];
-  var isRecording = false;
-  var recognition = null;
-  var subtitlesHidden = false;
-  var wipKey = "pk_wip_trenazher_bank_golos_simulyator_chast23";
+  function formatDuration(sec) {
+    if (!sec || sec < 1) return 'менее 1 мин';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    if (m === 0) return s + ' сек';
+    return m + ' мин ' + (s < 10 ? '0' : '') + s + ' сек';
+  }
 
-  // Check WIP on load
-  window.addEventListener("DOMContentLoaded", function() {
-    var raw = localStorage.getItem(wipKey);
-    if (raw) {
-      try {
-        var d = JSON.parse(raw);
-        if (d && d.idx > 0 && d.idx < CALLS.length) {
-          document.getElementById("wipInfo").textContent = "Вы остановились на звонке №" + (d.idx + 1) + " из " + CALLS.length + " (набрано баллов: " + d.score + ")";
-          document.getElementById("wipBanner").style.display = "flex";
-        }
-      } catch (e) {}
+  // Сохраняем накопленное время при уходе со страницы или в фоне
+  const saveTimerTick = setInterval(function() {
+    if (!document.hidden) {
+      const total = accumulatedSec + Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(total)); } catch (e) {}
     }
-    setupSpeechRecognition();
+  }, 5000);
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      accumulatedSec += Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(accumulatedSec)); } catch (e) {}
+    } else {
+      startTs = Date.now();
+    }
   });
 
-  function setupSpeechRecognition() {
-    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      document.getElementById("micStatus").textContent = "Браузер не поддерживает голосовой ввод — можно вписать ответ текстом.";
-      document.getElementById("micBtn").disabled = true;
-      return;
-    }
-    recognition = new SpeechRec();
-    recognition.lang = "ru-RU";
-    recognition.continuous = true;
-    recognition.interimResults = true;
+  // Перехватываем клики по неверным ответам
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .option, .answer-btn, .quiz-option');
+    if (!btn) return;
+    setTimeout(function() {
+      const isWrong = btn.classList.contains('wrong') || btn.classList.contains('incorrect') || btn.classList.contains('error') || (btn.style.backgroundColor && (btn.style.backgroundColor.includes('239, 68, 68') || btn.style.backgroundColor.includes('254, 226, 226')));
+      if (!isWrong) return;
 
-    recognition.onstart = function() {
-      isRecording = true;
-      document.getElementById("micBox").classList.add("recording");
-      document.getElementById("micBtn").textContent = "⏹️ Остановить запись";
-      document.getElementById("micStatus").textContent = "Идёт запись голоса... Говорите чётко в микрофон";
-    };
+      const qEl = document.querySelector('#questionText, #qText, .question-text, .q-title, h2, h3');
+      const qText = qEl ? qEl.textContent.trim().replace(/\s+/g, ' ') : 'Вопрос теста';
+      const chosenText = btn.textContent.trim().replace(/\s+/g, ' ');
+      const rightEl = document.querySelector('.correct, .right, [data-correct="true"]');
+      const correctText = rightEl ? rightEl.textContent.trim().replace(/\s+/g, ' ') : '';
 
-    recognition.onresult = function(event) {
-      var finalStr = "";
-      for (var i = 0; i < event.results.length; i++) {
-        finalStr += event.results[i][0].transcript + " ";
+      if (chosenText && !sessionErrors.some(function(item) { return item.question === qText; })) {
+        sessionErrors.push({ question: qText, chosen: chosenText, correct: correctText });
       }
-      document.getElementById("answerInput").value = finalStr.trim();
-    };
+    }, 65);
+  }, true);
 
-    recognition.onerror = function(event) {
-      stopMic();
-      document.getElementById("micStatus").textContent = "Ошибка микрофона (" + event.error + "). Проверьте разрешение или введите текст вручную.";
-    };
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let alreadySent = false;
 
-    recognition.onend = function() {
-      stopMic();
-    };
-  }
+  localStorage.setItem = function(k, v) {
+    const res = origSetItem(k, v);
 
-  function toggleMic() {
-    if (!recognition) return;
-    if (isRecording) {
-      recognition.stop();
-      stopMic();
-    } else {
-      stopSpeak();
+    if (k && k.startsWith('pk_course_') && !alreadySent) {
+      alreadySent = true;
+      clearInterval(saveTimerTick);
+
+      const totalSec = Math.max(1, accumulatedSec + Math.floor((Date.now() - startTs) / 1000));
+      const formattedTime = formatDuration(totalSec);
+      const timeKey = k.replace('pk_course_', 'pk_time_');
+      const errKey = k.replace('pk_course_', 'pk_errors_');
+
+      origSetItem(timeKey, formattedTime);
+      localStorage.removeItem(timeWipKey);
+
+      if (sessionErrors.length > 0) {
+        origSetItem(errKey, JSON.stringify(sessionErrors));
+      } else {
+        localStorage.removeItem(errKey);
+      }
+
+      // Собираем автоматическое письмо
+      const currentMod = MODULES_META.find(function(m) { return m.key === k; });
+      const modTitle = currentMod ? currentMod.title : (document.title || pageName);
+      const resultStr = (v && v !== 'done' && v !== 'true') ? v : 'Пройден';
+
+      let doneCount = 0;
+      const summaryLines = MODULES_META.map(function(m) {
+        const val = localStorage.getItem(m.key);
+        const tVal = localStorage.getItem(m.key.replace('pk_course_', 'pk_time_'));
+        if (val) {
+          doneCount++;
+          const info = (val !== 'done' && val !== 'true') ? ' — ' + val : '';
+          const tInfo = tVal ? ' (⏱ ' + tVal + ')' : '';
+          return '✅ ' + m.title + info + tInfo;
+        }
+        return '⬜ ' + m.title;
+      });
+
+      let errBlock = 'Ошибок не допущено — все вопросы решены чисто! 🎉';
+      if (sessionErrors.length > 0) {
+        errBlock = sessionErrors.map(function(err, idx) {
+          return (idx + 1) + '. Вопрос: ' + err.question +
+                 '\n   ❌ Выбрано: ' + err.chosen +
+                 (err.correct ? '\n   ✅ Верный ответ: ' + err.correct : '');
+        }).join('\n\n');
+      }
+
+      const fullReport =
+        'Завершён модуль: ' + modTitle + '\n' +
+        'Результат: ' + resultStr + '\n' +
+        'Затраченное время: ' + formattedTime + '\n' +
+        'Общий прогресс курса: ' + doneCount + ' из ' + MODULES_META.length + ' (' + Math.round((doneCount / MODULES_META.length) * 100) + '%)\n\n' +
+        '=== РАЗБОР ОШИБОК В ЭТОМ МОДУЛЕ ===\n' + errBlock + '\n\n' +
+        '=== ОБЩАЯ СВОДКА ПО ВСЕМУ КУРСУ ===\n' + summaryLines.join('\n');
+
       try {
-        recognition.start();
+        fetch('https://web3forms.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: 'Автоотчёт: ' + modTitle + ' (' + formattedTime + ')',
+            from_name: 'Обучающий портал ПК',
+            message: fullReport
+          })
+        }).catch(function() {});
       } catch (e) {}
     }
-  }
 
-  function stopMic() {
-    isRecording = false;
-    document.getElementById("micBox").classList.remove("recording");
-    document.getElementById("micBtn").textContent = "🎙️ Говорить в микрофон";
-    document.getElementById("micStatus").textContent = "Запись завершена. Проверьте текст и нажмите «Завершить ответ»";
-  }
-
-  function speakClient() {
-    if (!("speechSynthesis" in window)) {
-      alert("Ваш браузер не поддерживает озвучку текста.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    var utter = new SpeechSynthesisUtterance(CALLS[currentIdx].text);
-    utter.lang = "ru-RU";
-    utter.rate = 1.02;
-    window.speechSynthesis.speak(utter);
-  }
-
-  function stopSpeak() {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }
-
-  function toggleSubtitles() {
-    subtitlesHidden = !subtitlesHidden;
-    var el = document.getElementById("clientText");
-    var btn = document.getElementById("toggleSubBtn");
-    if (subtitlesHidden) {
-      el.classList.add("hidden-text");
-      btn.textContent = "👁️ Показать текст";
-    } else {
-      el.classList.remove("hidden-text");
-      btn.textContent = "🙈 Скрыть текст";
-    }
-  }
-
-  function startShift() {
-    currentIdx = 0;
-    score = 0;
-    logs = [];
-    document.getElementById("startScreen").classList.add("hidden");
-    document.getElementById("workScreen").classList.remove("hidden");
-    renderCall();
-  }
-
-  function resumeWip() {
-    try {
-      var d = JSON.parse(localStorage.getItem(wipKey));
-      if (d) {
-        currentIdx = d.idx || 0;
-        score = d.score || 0;
-        logs = d.logs || [];
-        if (d.name) document.getElementById("operatorName").value = d.name;
-      }
-    } catch (e) {}
-    document.getElementById("startScreen").classList.add("hidden");
-    document.getElementById("workScreen").classList.remove("hidden");
-    renderCall();
-  }
-
-  function clearWip() {
-    localStorage.removeItem(wipKey);
-    document.getElementById("wipBanner").style.display = "none";
-  }
-
-  function renderCall() {
-    var c = CALLS[currentIdx];
-    document.getElementById("callCounter").textContent = "Звонок " + (currentIdx + 1) + " из " + CALLS.length;
-    document.getElementById("scoreBadge").textContent = "Баллы: " + score + " / " + CALLS.length;
-    document.getElementById("callTopic").textContent = c.topic;
-    document.getElementById("clientText").textContent = "«" + c.text + "»";
-    document.getElementById("crmName").textContent = c.clientName;
-    document.getElementById("crmHint").textContent = c.hint;
-
-    var crmHtml = "";
-    for (var i = 0; i < c.crm.length; i++) {
-      crmHtml += '<div class="crm-row"><span class="crm-label">' + c.crm[i][0] + '</span><span class="crm-val">' + c.crm[i][1] + '</span></div>';
-    }
-    document.getElementById("crmDetails").innerHTML = crmHtml;
-
-    document.getElementById("answerInput").value = "";
-    document.getElementById("feedbackBox").style.display = "none";
-    document.getElementById("checkBtn").classList.remove("hidden");
-    document.getElementById("nextBtn").classList.add("hidden");
-
-    setTimeout(speakClient, 300);
-  }
-
-  function evaluateAnswer() {
-    if (isRecording && recognition) {
-      recognition.stop();
-      stopMic();
-    }
-    stopSpeak();
-
-    var ans = document.getElementById("answerInput").value.trim();
-    if (ans.length < 10) {
-      alert("Произнесите в микрофон или впишите развёрнутый ответ клиенту (минимум 10 символов).");
-      return;
-    }
-
-    var low = ans.toLowerCase();
-    var c = CALLS[currentIdx];
-    var hits = 0;
-    for (var i = 0; i < c.mustInclude.length; i++) {
-      if (low.indexOf(c.mustInclude[i]) !== -1) hits++;
-    }
-    var hasForbidden = false;
-    for (var j = 0; j < c.forbidden.length; j++) {
-      if (low.indexOf(c.forbidden[j]) !== -1) hasForbidden = true;
-    }
-
-    var passed = (hits >= 2 && !hasForbidden);
-    if (passed) score++;
-
-    logs.push({
-      topic: c.topic,
-      answer: ans,
-      passed: passed
-    });
-
-    var fb = document.getElementById("feedbackBox");
-    fb.style.display = "block";
-    if (passed) {
-      fb.className = "feedback-box feedback-ok";
-      fb.innerHTML = "<strong>✅ Отличный голосовой ответ! (+1 балл)</strong><br>Вы учли ключевые стандарты сервиса и суть решения.<br><br><strong>Эталонный вариант для сравнения:</strong><br><em>«" + c.ideal + "»</em>";
-    } else {
-      fb.className = "feedback-box feedback-warn";
-      var reason = hasForbidden ? "Использована нежелательная формулировка по стандартам банка." : "Не хватило ключевых деталей решения из карточки CRM.";
-      fb.innerHTML = "<strong>⚠️ Стоит усилить ответ (0 баллов)</strong><br>" + reason + "<br><br><strong>Эталонный вариант для сравнения:</strong><br><em>«" + c.ideal + "»</em>";
-    }
-
-    document.getElementById("scoreBadge").textContent = "Баллы: " + score + " / " + CALLS.length;
-    document.getElementById("checkBtn").classList.add("hidden");
-    document.getElementById("nextBtn").classList.remove("hidden");
-
-    // Save WIP
-    localStorage.setItem(wipKey, JSON.stringify({
-      idx: currentIdx + 1,
-      score: score,
-      logs: logs,
-      name: document.getElementById("operatorName").value
-    }));
-  }
-
-  function nextCall() {
-    currentIdx++;
-    if (currentIdx >= CALLS.length) {
-      finishShift();
-    } else {
-      renderCall();
-    }
-  }
-
-  function finishShift() {
-    localStorage.removeItem(wipKey);
-    var name = document.getElementById("operatorName").value.trim() || "Оператор";
-    var pct = Math.round((score / CALLS.length) * 100);
-
-    localStorage.setItem("pk_course_mod23", JSON.stringify({
-      score: score,
-      total: CALLS.length,
-      percent: pct,
-      date: new Date().toLocaleDateString("ru-RU")
-    }));
-
-    document.getElementById("workScreen").classList.add("hidden");
-    document.getElementById("finalScreen").classList.remove("hidden");
-    document.getElementById("finalTitle").textContent = name + ", смена на голосовой линии завершена!";
-    document.getElementById("finalSummary").textContent = "Результат: " + score + " из " + CALLS.length + " звонков (" + pct + "%). Отметка «✅ Пройдено» сохранена в главном меню.";
-
-    var logHtml = "";
-    for (var i = 0; i < logs.length; i++) {
-      logHtml += '<div style="padding:8px 0;border-bottom:1px solid var(--border);">' +
-        '<strong>' + (i + 1) + '. ' + logs[i].topic + '</strong> — ' + (logs[i].passed ? "✅ Зачтено" : "⚠️ На доработку") +
-        '<div style="color:var(--muted);margin-top:4px;">Ваш ответ: «' + logs[i].answer + '»</div></div>';
-    }
-    document.getElementById("finalLog").innerHTML = logHtml;
-  }
-
-  function downloadReport() {
-    var name = document.getElementById("operatorName").value.trim() || "Оператор";
-    var txt = "ОТЧЁТ ПО МОДУЛЮ 23: БАНКОВСКИЙ ГОЛОСОВОЙ СИМУЛЯТОР\n";
-    txt += "Оператор: " + name + "\n";
-    txt += "Дата: " + new Date().toLocaleString("ru-RU") + "\n";
-    txt += "Результат: " + score + " из " + CALLS.length + "\n\n";
-    for (var i = 0; i < logs.length; i++) {
-      txt += (i + 1) + ". " + logs[i].topic + " [" + (logs[i].passed ? "ЗАЧТЕНО" : "ДОРАБОТКА") + "]\n";
-      txt += "Ответ: " + logs[i].answer + "\n\n";
-    }
-    var blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "otchet_golosovaya_liniya_mod23.txt";
-    a.click();
-  }
+    return res;
+  };
+})();
 </script>
+<script src="app.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

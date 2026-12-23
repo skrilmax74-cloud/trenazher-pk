@@ -4,279 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Банковский симулятор чата поддержки (18 диалогов)</title>
+<link rel="stylesheet" href="theme-pro.css"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
-    color: #1e293b;
-    min-height: 100vh;
-    padding: 16px;
+  body, .container, .main-wrap, .topbar, .workspace { max-width: 1140px !important; }
+  .topbar {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin: 0 auto 14px !important;
   }
-  .container {
-    max-width: 1120px;
-    margin: 0 auto;
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-    overflow: hidden;
+  .topbar > *:last-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(37, 99, 235, 0.16) !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    color: #60a5fa !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
   }
-  .header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    color: #fff;
-    padding: 20px 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+  .workspace { grid-template-columns: 1.2fr 0.8fr !important; }
+  .tpl-btns button, .tpl-list button {
+    justify-content: flex-start !important;
+    text-align: left !important;
   }
-  .header h1 { font-size: 20px; font-weight: 700; }
-  .header p { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; }
-  .badge-counter {
-    background: rgba(255, 255, 255, 0.15);
-    padding: 8px 16px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 14px;
+  .workspace label, .workspace .hint, .workspace small, .workspace p {
+    font-size: 12px !important;
+    color: #94a3b8 !important;
+    line-height: 1.35 !important;
   }
-  .progress-bar-wrap {
-    height: 6px;
-    background: #e2e8f0;
-    width: 100%;
+</style>
+<style>
+  .workspace select {
+    font-size: 12.5px !important;
+    padding: 8px 10px !important;
+    max-width: 100% !important;
+    text-overflow: ellipsis !important;
   }
-  .progress-bar-fill {
-    height: 100%;
-    background: #10b981;
-    width: 0%;
-    transition: width 0.35s ease;
-  }
-  .start-screen, .end-screen {
-    padding: 36px 28px;
-    text-align: center;
-    max-width: 660px;
-    margin: 0 auto;
-  }
-  .start-screen h2 { font-size: 24px; margin-bottom: 12px; color: #0f172a; }
-  .start-screen p { color: #475569; line-height: 1.6; margin-bottom: 20px; font-size: 15.5px; }
-  .input-name {
-    width: 100%;
-    max-width: 340px;
-    padding: 13px 16px;
-    border: 2px solid #cbd5e1;
-    border-radius: 12px;
-    font-size: 15px;
-    margin-bottom: 18px;
-    outline: none;
-  }
-  .input-name:focus { border-color: #2563eb; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px 22px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-  .btn-primary { background: #2563eb; color: #fff; }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-success { background: #10b981; color: #fff; }
-  .btn-success:hover { background: #059669; }
-  .btn-secondary { background: #f1f5f9; color: #0f172a; }
-  .btn-secondary:hover { background: #e2e8f0; }
-
-  .workspace {
-    display: none;
-    grid-template-columns: 1.25fr 0.95fr;
-    gap: 20px;
-    padding: 22px;
-  }
-  @media (max-width: 860px) {
-    .workspace { grid-template-columns: 1fr; }
-  }
-  .panel {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-  }
-  .panel-title {
-    font-size: 14px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #64748b;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .topic-tag {
-    background: #dbeafe;
-    color: #1e40af;
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-  .chat-window {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 16px;
-    min-height: 155px;
-    margin-bottom: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .msg-client {
-    background: #f1f5f9;
-    color: #0f172a;
-    padding: 12px 15px;
-    border-radius: 14px 14px 14px 4px;
-    max-width: 90%;
-    font-size: 14.5px;
-    line-height: 1.5;
-    align-self: flex-start;
-  }
-  .msg-meta {
-    font-size: 11.5px;
-    color: #64748b;
-    margin-bottom: 4px;
-    font-weight: 600;
-  }
-  .msg-operator {
-    background: #dbeafe;
-    color: #1e3a8a;
-    padding: 12px 15px;
-    border-radius: 14px 14px 4px 14px;
-    max-width: 90%;
-    font-size: 14.5px;
-    line-height: 1.5;
-    align-self: flex-end;
-    white-space: pre-wrap;
-  }
-  .templates-box {
-    margin-bottom: 12px;
-  }
-  .templates-label {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #475569;
-    margin-bottom: 6px;
-  }
-  .tpl-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .tpl-btn {
-    text-align: left;
-    background: #fff;
-    border: 1px solid #cbd5e1;
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    color: #334155;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .tpl-btn:hover { border-color: #2563eb; background: #eff6ff; }
-  textarea.reply-area {
-    width: 100%;
-    min-height: 105px;
-    padding: 12px;
-    border: 2px solid #cbd5e1;
-    border-radius: 12px;
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.5;
-    resize: vertical;
-    outline: none;
-  }
-  textarea.reply-area:focus { border-color: #2563eb; }
-  .hint-note {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 6px;
-  }
-
-  .crm-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 14px;
-  }
-  .crm-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 7px 0;
-    border-bottom: 1px dashed #e2e8f0;
-    font-size: 13.5px;
-    gap: 10px;
-  }
-  .crm-row:last-child { border-bottom: none; }
-  .crm-key { color: #64748b; }
-  .crm-val { font-weight: 700; color: #0f172a; text-align: right; }
-  .form-group { margin-bottom: 12px; }
-  .form-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: #334155;
-    margin-bottom: 6px;
-  }
-  select.crm-select, input.crm-input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 2px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 14px;
-    background: #fff;
-    outline: none;
-  }
-  select.crm-select:focus, input.crm-input:focus { border-color: #2563eb; }
-
-  .feedback-box {
-    margin-top: 14px;
-    padding: 14px;
-    border-radius: 12px;
-    font-size: 14px;
-    line-height: 1.5;
-    display: none;
-  }
-  .feedback-err {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
-  }
-  .feedback-ok {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
-  }
-  .actions-bar {
-    margin-top: 14px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .score-big {
-    font-size: 42px;
-    font-weight: 800;
-    color: #10b981;
-    margin: 12px 0;
+  .workspace select option {
+    font-size: 12.5px !important;
+    padding: 4px 8px !important;
   }
 </style>
 </head>
@@ -288,7 +58,7 @@
       <h1>🏦 Банковский симулятор чата поддержки</h1>
       <p>Живая смена оператора: 18 клиентских обращений по всем банковским продуктам</p>
     </div>
-    <div class="badge-counter" id="headerCounter">Смена: 18 клиентов</div>
+    <div style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;">Смена: 18 клиентов</span></div>
   </div>
   <div class="progress-bar-wrap">
     <div class="progress-bar-fill" id="progressBar"></div>
@@ -331,7 +101,7 @@
       </div>
 
       <textarea id="replyInput" class="reply-area" placeholder="Выберите шаблон выше или напишите ответ вручную. Не забудьте заменить все [скобки] на данные клиента!"></textarea>
-      <div class="hint-note">Подсказка: проверьте, чтобы в тексте не осталось символов [ и ], а цифры совпадали с карточкой справа.</div>
+      <div style="font-size:12px;color:#94a3b8;margin:6px 0 10px;line-height:1.35;">Подсказка: проверьте, чтобы в тексте не осталось символов [ и ], а цифры совпадали с карточкой справа.</div>
 
       <div class="feedback-box" id="feedbackBox"></div>
 
@@ -1104,15 +874,181 @@ function downloadReport() {
   });
 })();
 </script>
-<script id="pk-dark-theme">
-if (localStorage.getItem("pk_theme") === "dark") {
-  const s = document.createElement("style");
-  s.textContent = "html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";
-  document.head.appendChild(s);
-}
+<script id="pk-error-tracker">
+(function(){
+  const WEB3FORMS_KEY = "f2b120c1-911b-4ae7-926f-308594c6d946";
+  const pageName = location.pathname.split('/').pop().replace('.html', '');
+  const timeWipKey = 'pk_time_wip_' + pageName;
+  let startTs = Date.now();
+  let accumulatedSec = parseInt(localStorage.getItem(timeWipKey) || '0', 10) || 0;
+  let sessionErrors = [];
+
+  const MODULES_META = [
+    { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
+    { key: 'pk_course_mod7', title: '2. Установка и удаление ПО' },
+    { key: 'pk_course_mod6', title: '3. Продвинутый пользователь' },
+    { key: 'pk_course_mod2', title: '4. Практика Office (Excel и Word)' },
+    { key: 'pk_course_mod20', title: '5. Онлайн-созвоны и Контур.Толк' },
+    { key: 'pk_course_mod21', title: '6. Облачные диски (Яндекс и Google)' },
+    { key: 'pk_course_mod22', title: '7. Рабочие мессенджеры' },
+    { key: 'pk_course_mod3', title: '8. Горячие клавиши' },
+    { key: 'pk_course_mod4', title: '9. Скорость печати' },
+    { key: 'pk_course_mod5', title: '10. Слепая печать' },
+    { key: 'pk_course_mod8', title: '11. Работа в CRM и чат-поддержке' },
+    { key: 'pk_course_mod9', title: '12. Голосовая линия и звонки' },
+    { key: 'pk_course_mod10', title: '13. Симулятор: Чат + CRM (15 кейсов)' },
+    { key: 'pk_course_mod11', title: '14. Дебетовые карты и СБП' },
+    { key: 'pk_course_mod13', title: '15. Овердрафт и «Кубышка»' },
+    { key: 'pk_course_mod12', title: '16. Кредитные карты' },
+    { key: 'pk_course_mod14', title: '17. Вклады и накопительные счета' },
+    { key: 'pk_course_mod15', title: '18. Потребительские кредиты' },
+    { key: 'pk_course_mod17', title: '19. 115-ФЗ и финмониторинг (AML)' },
+    { key: 'pk_course_mod18', title: '20. ФССП и ФНС: аресты и блокировки' },
+    { key: 'pk_course_mod19', title: '21. Чарджбэк (Chargeback) и диспуты' },
+    { key: 'pk_course_mod16', title: '22. Банковский симулятор чата (18 кейсов)' },
+    { key: 'pk_course_mod23', title: '23. Банковский голосовой симулятор звонков' }
+  ];
+
+  function formatDuration(sec) {
+    if (!sec || sec < 1) return 'менее 1 мин';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    if (m === 0) return s + ' сек';
+    return m + ' мин ' + (s < 10 ? '0' : '') + s + ' сек';
+  }
+
+  // Сохраняем накопленное время при уходе со страницы или в фоне
+  const saveTimerTick = setInterval(function() {
+    if (!document.hidden) {
+      const total = accumulatedSec + Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(total)); } catch (e) {}
+    }
+  }, 5000);
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      accumulatedSec += Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(accumulatedSec)); } catch (e) {}
+    } else {
+      startTs = Date.now();
+    }
+  });
+
+  // Перехватываем клики по неверным ответам
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .option, .answer-btn, .quiz-option');
+    if (!btn) return;
+    setTimeout(function() {
+      const isWrong = btn.classList.contains('wrong') || btn.classList.contains('incorrect') || btn.classList.contains('error') || (btn.style.backgroundColor && (btn.style.backgroundColor.includes('239, 68, 68') || btn.style.backgroundColor.includes('254, 226, 226')));
+      if (!isWrong) return;
+
+      const qEl = document.querySelector('#questionText, #qText, .question-text, .q-title, h2, h3');
+      const qText = qEl ? qEl.textContent.trim().replace(/\s+/g, ' ') : 'Вопрос теста';
+      const chosenText = btn.textContent.trim().replace(/\s+/g, ' ');
+      const rightEl = document.querySelector('.correct, .right, [data-correct="true"]');
+      const correctText = rightEl ? rightEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+      if (chosenText && !sessionErrors.some(function(item) { return item.question === qText; })) {
+        sessionErrors.push({ question: qText, chosen: chosenText, correct: correctText });
+      }
+    }, 65);
+  }, true);
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let alreadySent = false;
+
+  localStorage.setItem = function(k, v) {
+    const res = origSetItem(k, v);
+
+    if (k && k.startsWith('pk_course_') && !alreadySent) {
+      alreadySent = true;
+      clearInterval(saveTimerTick);
+
+      const totalSec = Math.max(1, accumulatedSec + Math.floor((Date.now() - startTs) / 1000));
+      const formattedTime = formatDuration(totalSec);
+      const timeKey = k.replace('pk_course_', 'pk_time_');
+      const errKey = k.replace('pk_course_', 'pk_errors_');
+
+      origSetItem(timeKey, formattedTime);
+      localStorage.removeItem(timeWipKey);
+
+      if (sessionErrors.length > 0) {
+        origSetItem(errKey, JSON.stringify(sessionErrors));
+      } else {
+        localStorage.removeItem(errKey);
+      }
+
+      // Собираем автоматическое письмо
+      const currentMod = MODULES_META.find(function(m) { return m.key === k; });
+      const modTitle = currentMod ? currentMod.title : (document.title || pageName);
+      const resultStr = (v && v !== 'done' && v !== 'true') ? v : 'Пройден';
+
+      let doneCount = 0;
+      const summaryLines = MODULES_META.map(function(m) {
+        const val = localStorage.getItem(m.key);
+        const tVal = localStorage.getItem(m.key.replace('pk_course_', 'pk_time_'));
+        if (val) {
+          doneCount++;
+          const info = (val !== 'done' && val !== 'true') ? ' — ' + val : '';
+          const tInfo = tVal ? ' (⏱ ' + tVal + ')' : '';
+          return '✅ ' + m.title + info + tInfo;
+        }
+        return '⬜ ' + m.title;
+      });
+
+      let errBlock = 'Ошибок не допущено — все вопросы решены чисто! 🎉';
+      if (sessionErrors.length > 0) {
+        errBlock = sessionErrors.map(function(err, idx) {
+          return (idx + 1) + '. Вопрос: ' + err.question +
+                 '\n   ❌ Выбрано: ' + err.chosen +
+                 (err.correct ? '\n   ✅ Верный ответ: ' + err.correct : '');
+        }).join('\n\n');
+      }
+
+      const fullReport =
+        'Завершён модуль: ' + modTitle + '\n' +
+        'Результат: ' + resultStr + '\n' +
+        'Затраченное время: ' + formattedTime + '\n' +
+        'Общий прогресс курса: ' + doneCount + ' из ' + MODULES_META.length + ' (' + Math.round((doneCount / MODULES_META.length) * 100) + '%)\n\n' +
+        '=== РАЗБОР ОШИБОК В ЭТОМ МОДУЛЕ ===\n' + errBlock + '\n\n' +
+        '=== ОБЩАЯ СВОДКА ПО ВСЕМУ КУРСУ ===\n' + summaryLines.join('\n');
+
+      try {
+        fetch('https://web3forms.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: 'Автоотчёт: ' + modTitle + ' (' + formattedTime + ')',
+            from_name: 'Обучающий портал ПК',
+            message: fullReport
+          })
+        }).catch(function() {});
+      } catch (e) {}
+    }
+
+    return res;
+  };
+})();
 </script>
+<script src="app.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

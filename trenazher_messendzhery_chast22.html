@@ -1,125 +1,21 @@
 ﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Курс 3 • Рабочие мессенджеры (Telegram, Яндекс Мессенджер, Пачка)</title>
-<style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --accent-bg: #eef2ff;
-    --accent-text: #3730a3;
-    --ok-bg: #ecfdf5;
-    --ok-border: #10b981;
-    --ok-text: #065f46;
-    --err-bg: #fef2f2;
-    --err-border: #ef4444;
-    --err-text: #991b1b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 20px 14px 50px; line-height: 1.55; }
-  .wrap { max-width: 820px; margin: 0 auto; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: 0 10px 25px -5px rgba(15,23,42,.06); margin-bottom: 18px; }
-  .badge { display: inline-block; background: var(--accent-bg); color: var(--accent-text); font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
-  h1 { font-size: 25px; line-height: 1.25; margin-bottom: 10px; }
-  .sub { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .tab-btn { border: 1px solid var(--border); background: #f8fafc; color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .lesson-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
-  .lesson-box h3 { font-size: 17px; margin-bottom: 10px; color: var(--primary); }
-  .lesson-box ul { padding-left: 20px; }
-  .lesson-box li { margin-bottom: 8px; font-size: 14.5px; }
-  .lesson-box code { background: #e2e8f0; padding: 2px 6px; border-radius: 6px; font-size: 13px; font-weight: 700; }
-  .input-row { margin-bottom: 16px; }
-  .input-row label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-  .input-row input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 15px; outline: none; }
-  .input-row input:focus { border-color: var(--primary); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 20px; border: none; border-radius: 14px; font-size: 15.5px; font-weight: 700; cursor: pointer; text-decoration: none; transition: .15s; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
-  .btn-secondary:hover { background: #e2e8f0; }
-  .btn-green { background: #059669; color: #fff; margin-top: 10px; }
-  .btn-green:hover { background: #047857; }
-  .hidden { display: none !important; }
-  .progress-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-  .bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
-  .bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width .25s; }
-  .q-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
-  .opts { display: flex; flex-direction: column; gap: 10px; }
-  .opt { text-align: left; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; font-size: 15px; cursor: pointer; transition: .15s; }
-  .opt:hover:not(:disabled) { border-color: var(--primary); background: #f8fafc; }
-  .opt.selected { border-color: var(--primary); background: var(--accent-bg); font-weight: 600; }
-  .opt.correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
-  .opt.wrong { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); }
-  .feedback { margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-size: 14.5px; }
-  .feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
-  .feedback.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
-  .score-box { text-align: center; padding: 20px; background: var(--accent-bg); border-radius: 16px; margin-bottom: 18px; }
-  .score-num { font-size: 36px; font-weight: 800; color: var(--primary); }
-  .review-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рабочие мессенджеры: Telegram, Яндекс Мессенджер и Пачка</title>
+  <link rel="stylesheet" href="theme-pro.css">
+  <script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
 </head>
 <body>
-<div class="wrap">
-  <div id="startScreen" class="card">
-    <span class="badge">Раздел 1 • Курс 3 • Мини-курс + 10 вопросов</span>
-    <h1>Рабочие мессенджеры: Telegram, Яндекс Мессенджер и Пачка</h1>
-    <p class="sub">Изучи 4 главных правила деловой переписки и организации чатов, а затем закрепи знания на 10 рабочих ситуациях.</p>
-
-    <div class="tabs" id="lessonTabs">
-      <button type="button" class="tab-btn active" onclick="showTab(0)">📁 1. Папки и порядок</button>
-      <button type="button" class="tab-btn" onclick="showTab(1)">🖼️ 2. Файлы и скриншоты</button>
-      <button type="button" class="tab-btn" onclick="showTab(2)">💬 3. Треды и ответы</button>
-      <button type="button" class="tab-btn" onclick="showTab(3)">🛡️ 4. Этикет и защита</button>
-    </div>
-
-    <div id="lessonContent" class="lesson-box"></div>
-
-    <div class="input-row">
-      <label for="userName">Твоё имя (для отчёта и сертификата):</label>
-      <input type="text" id="userName" placeholder="Например: Аня">
-    </div>
-
-    <button type="button" class="btn btn-primary" onclick="startQuiz()">Начать проверку знаний (10 вопросов) →</button>
-    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
-  </div>
-
-  <div id="quizScreen" class="card hidden">
-    <div class="progress-head">
-      <span id="qCounter">Вопрос 1 из 10</span>
-      <span id="scoreCounter">Верно: 0</span>
-    </div>
-    <div class="bar"><div id="barFill" class="bar-fill"></div></div>
-    <div id="qText" class="q-title"></div>
-    <div id="optsBox" class="opts"></div>
-    <div id="fbBox" class="feedback hidden"></div>
-    <button type="button" id="actionBtn" class="btn btn-primary" style="margin-top:16px;" onclick="handleAction()">Ответить</button>
-  </div>
-
-  <div id="endScreen" class="card hidden">
-    <span class="badge">Модуль завершён</span>
-    <h1>Отличный результат!</h1>
-    <div class="score-box">
-      <div class="score-num" id="finalScore">0 / 10</div>
-      <div id="finalComment" style="font-weight:600;margin-top:6px;"></div>
-    </div>
-    <div id="reviewList" style="margin-bottom:18px;"></div>
-    <button type="button" class="btn btn-green" onclick="restartQuiz()">🔄 Пройти этот тест ещё раз</button>
-    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="downloadReport()">💾 Сохранить отчёт (файл .txt)</button>
-    <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
-  </div>
-</div>
-
-<script>
-const LESSONS = [
+  <div id="app"></div>
+  <script>
+    window.MODULE_CONFIG = {
+      modKey: "pk_course_mod22",
+      badge: "Мини-курс • Тест",
+      title: "Рабочие мессенджеры: Telegram, Яндекс Мессенджер и Пачка",
+      subtitle: "Изучи 4 главных правила деловой переписки и организации чатов, а затем закрепи знания на 10 рабочих ситуациях.",
+      notes: [
   {
     title: "1. Порядок в чатах: папки, закрепление и архив",
     items: [
@@ -156,9 +52,8 @@ const LESSONS = [
       "<b>Закреплённые сообщения в чате:</b> прежде чем задать вопрос в рабочем чате, проверь «Закреп» сверху — там обычно уже лежат ссылки на все регламенты и графики."
     ]
   }
-];
-
-const QUESTIONS = [
+],
+      questions: [
   {
     q: "Тебе нужно отправить руководителю скриншот экрана с мелким текстом ошибки в программе. Как сделать это правильно?",
     opts: [
@@ -269,223 +164,10 @@ const QUESTIONS = [
     ans: 0,
     hint: "Это классическая фишинговая рассылка со взломанных аккаунтов для кражи доступа к мессенджеру."
   }
-];
-
-let cur = 0, score = 0, selected = null, answered = false, mistakes = [];
-
-function showTab(idx) {
-  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
-  const l = LESSONS[idx];
-  document.getElementById('lessonContent').innerHTML = `<h3>${l.title}</h3><ul>${l.items.map(x => `<li>${x}</li>`).join('')}</ul>`;
-}
-showTab(0);
-
-function startQuiz() {
-  cur = 0; score = 0; mistakes = [];
-  document.getElementById('startScreen').classList.add('hidden');
-  document.getElementById('endScreen').classList.add('hidden');
-  document.getElementById('quizScreen').classList.remove('hidden');
-  renderQ();
-}
-
-function renderQ() {
-  answered = false; selected = null;
-  const item = QUESTIONS[cur];
-  document.getElementById('qCounter').textContent = `Вопрос ${cur + 1} из ${QUESTIONS.length}`;
-  document.getElementById('scoreCounter').textContent = `Верно: ${score}`;
-  document.getElementById('barFill').style.width = `${(cur / QUESTIONS.length) * 100}%`;
-  document.getElementById('qText').textContent = item.q;
-  const fb = document.getElementById('fbBox');
-  fb.className = 'feedback hidden';
-  fb.textContent = '';
-  const btn = document.getElementById('actionBtn');
-  btn.textContent = 'Ответить';
-
-  const mapped = item.opts.map((text, idx) => ({ text, isOk: idx === item.ans }));
-  for (let i = mapped.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
-  }
-  item._shuffled = mapped;
-
-  const box = document.getElementById('optsBox');
-  box.innerHTML = '';
-  mapped.forEach((o, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opt';
-    b.textContent = o.text;
-    b.onclick = () => {
-      if (answered) return;
-      selected = i;
-      document.querySelectorAll('.opt').forEach((el, k) => el.classList.toggle('selected', k === i));
+]
     };
-    box.appendChild(b);
-  });
-}
-
-function handleAction() {
-  const item = QUESTIONS[cur];
-  if (!answered) {
-    if (selected === null) { alert('Сначала выбери один из вариантов ответа.'); return; }
-    answered = true;
-    const chosen = item._shuffled[selected];
-    const btns = document.querySelectorAll('.opt');
-    btns.forEach(b => b.disabled = true);
-    const fb = document.getElementById('fbBox');
-    if (chosen.isOk) {
-      score++;
-      btns[selected].classList.add('correct');
-      fb.className = 'feedback ok';
-      fb.innerHTML = '✅ <b>Верно!</b> Отличное знание правил рабочей переписки.';
-    } else {
-      btns[selected].classList.add('wrong');
-      fb.className = 'feedback err';
-      fb.innerHTML = `❌ <b>Не совсем так.</b> Подсказка: ${item.hint}`;
-      mistakes.push(item.q);
-    }
-    document.getElementById('scoreCounter').textContent = `Верно: ${score}`;
-    document.getElementById('actionBtn').textContent = cur < QUESTIONS.length - 1 ? 'Следующий вопрос →' : 'Завершить тест';
-  } else {
-    cur++;
-    if (cur < QUESTIONS.length) renderQ();
-    else finishQuiz();
-  }
-}
-
-function finishQuiz() {
-  document.getElementById('quizScreen').classList.add('hidden');
-  document.getElementById('endScreen').classList.remove('hidden');
-  document.getElementById('finalScore').textContent = `${score} / ${QUESTIONS.length}`;
-  const pct = Math.round((score / QUESTIONS.length) * 100);
-  document.getElementById('finalComment').textContent = pct >= 80
-    ? 'Превосходно! Ты полностью готова к быстрой и аккуратной работе в корпоративных мессенджерах.'
-    : 'Хороший старт! Пробегись ещё раз по вкладкам конспекта и закрепи результат.';
-
-  localStorage.setItem('pk_course_mod22', JSON.stringify({ label: `${score}/${QUESTIONS.length}` }));
-
-  const rev = document.getElementById('reviewList');
-  if (mistakes.length === 0) {
-    rev.innerHTML = '<div class="review-item" style="background:#ecfdf5;border-color:#10b981;color:#065f46;"><b>Ни одной ошибки!</b> Все 10 рабочих ситуаций решены безупречно.</div>';
-  } else {
-    rev.innerHTML = '<div style="font-weight:700;margin-bottom:8px;">Темы, которые стоит повторить:</div>' +
-      mistakes.map(m => `<div class="review-item">• ${m}</div>`).join('');
-  }
-}
-
-function restartQuiz() { startQuiz(); }
-
-function downloadReport() {
-  const name = document.getElementById('userName').value.trim() || 'Ученик';
-  const text = `Отчёт по модулю: Рабочие мессенджеры (Telegram, Яндекс Мессенджер, Пачка)
-Имя: ${name}
-Результат: ${score} из ${QUESTIONS.length}
-Дата: ${new Date().toLocaleDateString('ru-RU')}
-`;
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'otchet_messendzhery.txt';
-  a.click();
-}
-</script>
-
-<script id="pk-wip-script">
-(function(){
-  const pageKey = 'pk_wip_' + location.pathname.split('/').pop().replace('.html', '');
-  const origSetItem = localStorage.setItem.bind(localStorage);
-
-  // Удаляем черновик, когда тест полностью завершён
-  localStorage.setItem = function(k, v) {
-    if (k && k.startsWith('pk_course_')) {
-      localStorage.removeItem(pageKey);
-    }
-    return origSetItem(k, v);
-  };
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const startScreen = document.querySelector('#startScreen, #start-screen, .start-screen, .intro-card');
-    if (!startScreen) return;
-
-    // Отслеживаем клики по кнопкам перехода дальше и сохраняем прогресс
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn || btn.dataset.wipAction) return;
-      setTimeout(() => {
-        try {
-          const idx = typeof currentIdx !== 'undefined' ? currentIdx : (typeof currentIndex !== 'undefined' ? currentIndex : (typeof idx !== 'undefined' ? idx : null));
-          const sc = typeof score !== 'undefined' ? score : (typeof correctCount !== 'undefined' ? correctCount : 0);
-          const nameInput = document.querySelector('input[type="text"]');
-          const uName = nameInput ? nameInput.value : '';
-          if (idx !== null && idx > 0) {
-            origSetItem(pageKey, JSON.stringify({ idx: idx, score: sc, name: uName }));
-          }
-        } catch (err) {}
-      }, 80);
-    });
-
-    // Проверяем, есть ли сохранённый черновик
-    const raw = localStorage.getItem(pageKey);
-    if (!raw) return;
-    let data;
-    try { data = JSON.parse(raw); } catch (e) { return; }
-    if (!data || !data.idx || data.idx <= 0) return;
-
-    const banner = document.createElement('div');
-    banner.id = 'pk-wip-banner';
-    banner.style.cssText = 'background:rgba(37,99,235,0.12);border:1.5px solid #3b82f6;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;';
-    banner.innerHTML = `
-      <div style="font-size:14px;line-height:1.4;">
-        <strong>⏸️ Есть незавершённое прохождение</strong><br>
-        <span style="opacity:0.85;">Вы остановились на шаге №${data.idx + 1} (набрано баллов: ${data.score})</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" data-wip-action="resume" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;">▶️ Продолжить</button>
-        <button type="button" data-wip-action="reset" style="background:transparent;color:inherit;border:1px solid currentColor;opacity:0.75;border-radius:8px;padding:8px 12px;cursor:pointer;">🔄 Начать заново</button>
-      </div>
-    `;
-    startScreen.insertBefore(banner, startScreen.firstChild);
-
-    banner.querySelector('[data-wip-action="reset"]').onclick = () => {
-      localStorage.removeItem(pageKey);
-      banner.remove();
-    };
-
-    banner.querySelector('[data-wip-action="resume"]').onclick = () => {
-      const nameInput = document.querySelector('input[type="text"]');
-      if (nameInput && data.name) nameInput.value = data.name;
-
-      const startBtn = startScreen.querySelector('button:not([data-wip-action])');
-      if (startBtn) startBtn.click();
-
-      setTimeout(() => {
-        try {
-          if (typeof currentIdx !== 'undefined') currentIdx = data.idx;
-          if (typeof currentIndex !== 'undefined') currentIndex = data.idx;
-          if (typeof score !== 'undefined') score = data.score;
-          if (typeof correctCount !== 'undefined') correctCount = data.score;
-
-          if (typeof renderQuestion === 'function') renderQuestion();
-          else if (typeof loadQuestion === 'function') loadQuestion();
-          else if (typeof showQuestion === 'function') showQuestion();
-          else if (typeof renderCase === 'function') renderCase();
-          else if (typeof loadCase === 'function') loadCase();
-          else if (typeof renderDialog === 'function') renderDialog();
-        } catch (err) {}
-      }, 60);
-    };
-  });
-})();
-</script>
-<script id="pk-dark-theme">
-if (localStorage.getItem("pk_theme") === "dark") {
-  const s = document.createElement("style");
-  s.textContent = "html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";
-  document.head.appendChild(s);
-}
-</script>
+  </script>
+  <script src="engine.js"></script>
 </body>
 </html>
-
-
 

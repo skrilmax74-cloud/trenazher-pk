@@ -4,67 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Часть 6 • Проверка скорости и точности печати</title>
-<style>
-  :root {
-    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
-    --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef2ff;
-    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
-    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .container { width: 100%; max-width: 740px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 32px; }
-  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
-  h1 { font-size: 26px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
-  p.desc { color: var(--muted); font-size: 15.5px; line-height: 1.55; margin-bottom: 20px; }
-
-  .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
-  @media (max-width: 600px) { .level-grid { grid-template-columns: 1fr; } }
-  .level-card { padding: 14px; border: 2px solid var(--border); border-radius: 16px; background: #fff; cursor: pointer; text-align: left; transition: 0.15s; }
-  .level-card:hover { border-color: #a5b4fc; background: #fafaff; }
-  .level-card.active { border-color: var(--primary); background: var(--primary-soft); }
-  .level-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
-  .level-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-  .level-count { font-size: 12px; color: var(--muted); font-weight: 600; }
-
-  .input-group { margin-bottom: 22px; }
-  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
-  .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; transition: 0.2s; }
-  .input-group input:focus { border-color: var(--primary); }
-
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 22px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
-  .btn-secondary:hover { background: #e2e8f0; }
-  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
-  .btn-success:hover { background: #059669; }
-
-  .top-variant-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
-  .variant-badge { font-size: 13px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 5px 12px; border-radius: 999px; }
-  .shuffle-btn { padding: 6px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s; }
-  .shuffle-btn:hover { border-color: var(--primary); color: var(--primary); background: #fafaff; }
-
-  .metrics-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-  .metric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 14px; text-align: center; }
-  .metric-val { font-size: 24px; font-weight: 800; color: var(--primary); }
-  .metric-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-
-  .text-display { background: #f8fafc; border: 2px solid var(--border); border-radius: 18px; padding: 22px; font-size: 19px; line-height: 1.65; margin-bottom: 16px; user-select: none; word-wrap: break-word; overflow-wrap: break-word; }
-  .char { border-radius: 3px; }
-  .char.ok { color: var(--success-text); background: var(--success-soft); }
-  .char.err { color: var(--danger-text); background: var(--danger-soft); text-decoration: underline; }
-  .char.cur { background: var(--primary); color: #fff; }
-
-  .typing-area { width: 100%; padding: 16px; border: 2px solid var(--primary); border-radius: 16px; font-size: 18px; line-height: 1.5; outline: none; resize: none; height: 110px; margin-bottom: 14px; }
-  .hint-line { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 14px; }
-
-  .score-box { text-align: center; padding: 24px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 20px; }
-  .score-num { font-size: 40px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 6px; }
-  .score-label { font-size: 15px; color: #4338ca; font-weight: 600; }
-  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
-  .hidden { display: none !important; }
-</style>
+<link rel="stylesheet" href="theme-pro.css"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
 </head>
 <body>
 
@@ -73,7 +13,7 @@
   <div id="start-screen">
     <span class="badge">Часть 6 • 12 разнообразных текстов</span>
     <h1>Проверка скорости печати</h1>
-    <p class="desc">Спокойный замер без обратного отсчёта: таймер запустится сам, когда ты нажмёшь первую букву. В каждом уровне подготовлено по 4 разных текста — они меняются автоматически!</p>
+    <p class="desc">Спокойный замер без обратного отсчёта: таймер запустится сам, когда ты нажмёшь первую букву. В каждом уровне подготовлено по 4 разных текста - они меняются автоматически!</p>
 
     <div class="level-grid" id="level-grid"></div>
 
@@ -110,7 +50,7 @@
 
     <div class="text-display" id="text-display"></div>
     <textarea class="typing-area" id="typing-input" placeholder="Начни перепечатывать текст выше прямо здесь..." spellcheck="false" autocomplete="off"></textarea>
-    <div class="hint-line">Если допустила опечатку — просто сотри её клавишей Backspace и набери верную букву.</div>
+    <div class="hint-line">Если допустила опечатку - просто сотри её клавишей Backspace и набери верную букву.</div>
     <button class="btn btn-secondary" onclick="resetCurrentText()">🔄 Сбросить и начать этот текст заново</button>
   </div>
 
@@ -150,7 +90,7 @@
 </div>
 
 <script>
-const LEVELS = [{"level": "Уровень 1 • Лёгкий старт", "title": "Простые слова без цифр", "texts": ["Работа на компьютере становится намного проще и приятнее, когда знаешь базовые правила и полезные сочетания клавиш. Не нужно торопиться: главное в печати на клавиатуре — это спокойный ритм и внимательность к каждой букве.", "Утро начинается с чашки ароматного кофе и проверки электронной почты. Когда на рабочем столе порядок, а все нужные папки лежат на своих местах, любая задача решается спокойно, легко и без лишней суеты.", "Быстрая печать приходит не сразу, а постепенно с каждой неделей практики. Старайся держать спину ровно, не смотреть лишний раз на клавиши и плавно нажимать каждую букву подушечками пальцев.", "Хорошая привычка при работе с документами — периодически сохранять изменения и давать файлам понятные названия. Тогда нужный договор или таблицу всегда можно найти за пару секунд."]}, {"level": "Уровень 2 • Рабочий", "title": "Деловая переписка и чат", "texts": ["Добрый день! Направляю во вложении обновлённую таблицу с отчётом за прошлую неделю. Пожалуйста, проверьте итоговые цифры во втором столбце и напишите, если потребуются правки. Хорошего рабочего дня!", "Здравствуйте, коллеги! Напоминаю, что наш созвон по итогам месяца переносится на завтра на половину одиннадцатого. Ссылку на встречу и краткий план обсуждения я уже прикрепила в общем чате.", "Привет! Подскажи, пожалуйста, получилось ли открыть доступ к общей папке на Google Диске? Я загрузила туда свежие макеты и список клиентов, чтобы мы могли сверять статусы в реальном времени.", "Добрый вечер! Спасибо за оперативный ответ и присланные документы. Мы внимательно изучили все условия договора, замечаний по тексту нет — завтра утром передадим файл на подпись руководителю."]}, {"level": "Уровень 3 • Продвинутый", "title": "Цифры, даты, знаки и почта", "texts": ["Заказ №485-19 от 21.12.2026 успешно оформлен! Сумма к оплате составляет 14 500 рублей (включая скидку 15%). По всем вопросам обращайтесь к менеджеру Анне по телефону +7 (999) 123-45-67 или на почту info@company.ru.", "Счёт на оплату №108/24 от 15.03.2026 выставлен на сумму 28 750,50 руб. Просим указать в назначении платежа: «Оплата по договору №77-К без НДС» и прислать платёжное поручение на buh@service-pro.ru.", "Артикул товара: KB-2049 (цвет: графит, вес: 0,85 кг). На складе №3 доступно 42 шт. по цене 3 190 руб./шт. Для оформления доставки курьером позвоните по номеру 8 (800) 555-35-35 с 09:00 до 18:00.", "Внимание! Пароль от архива «Otchet_Q4_2026.zip» отправлен в SMS на номер +7 (916) 840-22-10. Код подтверждения: 739-412. Срок действия ссылки для скачивания истекает 30.12.2026 в 23:59 (МСК)."]}];
+const LEVELS = [{"level": "Уровень 1 • Лёгкий старт", "title": "Простые слова без цифр", "texts": ["Работа на компьютере становится намного проще и приятнее, когда знаешь базовые правила и полезные сочетания клавиш. Не нужно торопиться: главное в печати на клавиатуре - это спокойный ритм и внимательность к каждой букве.", "Утро начинается с чашки ароматного кофе и проверки электронной почты. Когда на рабочем столе порядок, а все нужные папки лежат на своих местах, любая задача решается спокойно, легко и без лишней суеты.", "Быстрая печать приходит не сразу, а постепенно с каждой неделей практики. Старайся держать спину ровно, не смотреть лишний раз на клавиши и плавно нажимать каждую букву подушечками пальцев.", "Хорошая привычка при работе с документами - периодически сохранять изменения и давать файлам понятные названия. Тогда нужный договор или таблицу всегда можно найти за пару секунд."]}, {"level": "Уровень 2 • Рабочий", "title": "Деловая переписка и чат", "texts": ["Добрый день! Направляю во вложении обновлённую таблицу с отчётом за прошлую неделю. Пожалуйста, проверьте итоговые цифры во втором столбце и напишите, если потребуются правки. Хорошего рабочего дня!", "Здравствуйте, коллеги! Напоминаю, что наш созвон по итогам месяца переносится на завтра на половину одиннадцатого. Ссылку на встречу и краткий план обсуждения я уже прикрепила в общем чате.", "Привет! Подскажи, пожалуйста, получилось ли открыть доступ к общей папке на Google Диске? Я загрузила туда свежие макеты и список клиентов, чтобы мы могли сверять статусы в реальном времени.", "Добрый вечер! Спасибо за оперативный ответ и присланные документы. Мы внимательно изучили все условия договора, замечаний по тексту нет - завтра утром передадим файл на подпись руководителю."]}, {"level": "Уровень 3 • Продвинутый", "title": "Цифры, даты, знаки и почта", "texts": ["Заказ №485-19 от 21.12.2026 успешно оформлен! Сумма к оплате составляет 14 500 рублей (включая скидку 15%). По всем вопросам обращайтесь к менеджеру Анне по телефону +7 (999) 123-45-67 или на почту info@company.ru.", "Счёт на оплату №108/24 от 15.03.2026 выставлен на сумму 28 750,50 руб. Просим указать в назначении платежа: «Оплата по договору №77-К без НДС» и прислать платёжное поручение на buh@service-pro.ru.", "Артикул товара: KB-2049 (цвет: графит, вес: 0,85 кг). На складе №3 доступно 42 шт. по цене 3 190 руб./шт. Для оформления доставки курьером позвоните по номеру 8 (800) 555-35-35 с 09:00 до 18:00.", "Внимание! Пароль от архива «Otchet_Q4_2026.zip» отправлен в SMS на номер +7 (916) 840-22-10. Код подтверждения: 739-412. Срок действия ссылки для скачивания истекает 30.12.2026 в 23:59 (МСК)."]}];
 let selectedLevel = 0;
 let selectedTextIdx = 0;
 let userName = "Участница";
@@ -328,9 +268,9 @@ function finishTest() {
   document.getElementById('res-time').textContent = `${elapsedSec} сек`;
   document.getElementById('res-err').textContent = `${totalMistakes}`;
 
-  let msg = "Хороший, уверенный темп! Для большинства офисных задач комфортной считается скорость от 150–200 знаков в минуту.";
+  let msg = "Хороший, уверенный темп! Для большинства офисных задач комфортной считается скорость от 150-200 знаков в минуту.";
   if (cpm >= 220) msg = "Отличная скорость! Такой темп позволяет легко справляться с любой перепиской и документами.";
-  else if (cpm < 120) msg = "Главное — высокая точность без спешки. С практикой скорость сама вырастет в два раза!";
+  else if (cpm < 120) msg = "Главное - высокая точность без спешки. С практикой скорость сама вырастет в два раза!";
   document.getElementById('end-feedback').textContent = msg;
 }
 
@@ -372,15 +312,175 @@ function copyReport() {
 
 renderLevels();
 </script>
-<script id="pk-dark-theme">
-if (localStorage.getItem("pk_theme") === "dark") {
-  const s = document.createElement("style");
-  s.textContent = "html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";
-  document.head.appendChild(s);
-}
+<script id="pk-error-tracker">
+(function(){
+  const WEB3FORMS_KEY = "f2b120c1-911b-4ae7-926f-308594c6d946";
+  const pageName = location.pathname.split('/').pop().replace('.html', '');
+  const timeWipKey = 'pk_time_wip_' + pageName;
+  let startTs = Date.now();
+  let accumulatedSec = parseInt(localStorage.getItem(timeWipKey) || '0', 10) || 0;
+  let sessionErrors = [];
+
+  const MODULES_META = [
+    { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
+    { key: 'pk_course_mod7', title: '2. Установка и удаление ПО' },
+    { key: 'pk_course_mod6', title: '3. Продвинутый пользователь' },
+    { key: 'pk_course_mod2', title: '4. Практика Office (Excel и Word)' },
+    { key: 'pk_course_mod20', title: '5. Онлайн-созвоны и Контур.Толк' },
+    { key: 'pk_course_mod21', title: '6. Облачные диски (Яндекс и Google)' },
+    { key: 'pk_course_mod22', title: '7. Рабочие мессенджеры' },
+    { key: 'pk_course_mod3', title: '8. Горячие клавиши' },
+    { key: 'pk_course_mod4', title: '9. Скорость печати' },
+    { key: 'pk_course_mod5', title: '10. Слепая печать' },
+    { key: 'pk_course_mod8', title: '11. Работа в CRM и чат-поддержке' },
+    { key: 'pk_course_mod9', title: '12. Голосовая линия и звонки' },
+    { key: 'pk_course_mod10', title: '13. Симулятор: Чат + CRM (15 кейсов)' },
+    { key: 'pk_course_mod11', title: '14. Дебетовые карты и СБП' },
+    { key: 'pk_course_mod13', title: '15. Овердрафт и «Кубышка»' },
+    { key: 'pk_course_mod12', title: '16. Кредитные карты' },
+    { key: 'pk_course_mod14', title: '17. Вклады и накопительные счета' },
+    { key: 'pk_course_mod15', title: '18. Потребительские кредиты' },
+    { key: 'pk_course_mod17', title: '19. 115-ФЗ и финмониторинг (AML)' },
+    { key: 'pk_course_mod18', title: '20. ФССП и ФНС: аресты и блокировки' },
+    { key: 'pk_course_mod19', title: '21. Чарджбэк (Chargeback) и диспуты' },
+    { key: 'pk_course_mod16', title: '22. Банковский симулятор чата (18 кейсов)' },
+    { key: 'pk_course_mod23', title: '23. Банковский голосовой симулятор звонков' }
+  ];
+
+  function formatDuration(sec) {
+    if (!sec || sec < 1) return 'менее 1 мин';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    if (m === 0) return s + ' сек';
+    return m + ' мин ' + (s < 10 ? '0' : '') + s + ' сек';
+  }
+
+  // Сохраняем накопленное время при уходе со страницы или в фоне
+  const saveTimerTick = setInterval(function() {
+    if (!document.hidden) {
+      const total = accumulatedSec + Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(total)); } catch (e) {}
+    }
+  }, 5000);
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      accumulatedSec += Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(accumulatedSec)); } catch (e) {}
+    } else {
+      startTs = Date.now();
+    }
+  });
+
+  // Перехватываем клики по неверным ответам
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .option, .answer-btn, .quiz-option');
+    if (!btn) return;
+    setTimeout(function() {
+      const isWrong = btn.classList.contains('wrong') || btn.classList.contains('incorrect') || btn.classList.contains('error') || (btn.style.backgroundColor && (btn.style.backgroundColor.includes('239, 68, 68') || btn.style.backgroundColor.includes('254, 226, 226')));
+      if (!isWrong) return;
+
+      const qEl = document.querySelector('#questionText, #qText, .question-text, .q-title, h2, h3');
+      const qText = qEl ? qEl.textContent.trim().replace(/\s+/g, ' ') : 'Вопрос теста';
+      const chosenText = btn.textContent.trim().replace(/\s+/g, ' ');
+      const rightEl = document.querySelector('.correct, .right, [data-correct="true"]');
+      const correctText = rightEl ? rightEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+      if (chosenText && !sessionErrors.some(function(item) { return item.question === qText; })) {
+        sessionErrors.push({ question: qText, chosen: chosenText, correct: correctText });
+      }
+    }, 65);
+  }, true);
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let alreadySent = false;
+
+  localStorage.setItem = function(k, v) {
+    const res = origSetItem(k, v);
+
+    if (k && k.startsWith('pk_course_') && !alreadySent) {
+      alreadySent = true;
+      clearInterval(saveTimerTick);
+
+      const totalSec = Math.max(1, accumulatedSec + Math.floor((Date.now() - startTs) / 1000));
+      const formattedTime = formatDuration(totalSec);
+      const timeKey = k.replace('pk_course_', 'pk_time_');
+      const errKey = k.replace('pk_course_', 'pk_errors_');
+
+      origSetItem(timeKey, formattedTime);
+      localStorage.removeItem(timeWipKey);
+
+      if (sessionErrors.length > 0) {
+        origSetItem(errKey, JSON.stringify(sessionErrors));
+      } else {
+        localStorage.removeItem(errKey);
+      }
+
+      // Собираем автоматическое письмо
+      const currentMod = MODULES_META.find(function(m) { return m.key === k; });
+      const modTitle = currentMod ? currentMod.title : (document.title || pageName);
+      const resultStr = (v && v !== 'done' && v !== 'true') ? v : 'Пройден';
+
+      let doneCount = 0;
+      const summaryLines = MODULES_META.map(function(m) {
+        const val = localStorage.getItem(m.key);
+        const tVal = localStorage.getItem(m.key.replace('pk_course_', 'pk_time_'));
+        if (val) {
+          doneCount++;
+          const info = (val !== 'done' && val !== 'true') ? ' - ' + val : '';
+          const tInfo = tVal ? ' (⏱ ' + tVal + ')' : '';
+          return '✅ ' + m.title + info + tInfo;
+        }
+        return '⬜ ' + m.title;
+      });
+
+      let errBlock = 'Ошибок не допущено - все вопросы решены чисто! 🎉';
+      if (sessionErrors.length > 0) {
+        errBlock = sessionErrors.map(function(err, idx) {
+          return (idx + 1) + '. Вопрос: ' + err.question +
+                 '\n   ❌ Выбрано: ' + err.chosen +
+                 (err.correct ? '\n   ✅ Верный ответ: ' + err.correct : '');
+        }).join('\n\n');
+      }
+
+      const fullReport =
+        'Завершён модуль: ' + modTitle + '\n' +
+        'Результат: ' + resultStr + '\n' +
+        'Затраченное время: ' + formattedTime + '\n' +
+        'Общий прогресс курса: ' + doneCount + ' из ' + MODULES_META.length + ' (' + Math.round((doneCount / MODULES_META.length) * 100) + '%)\n\n' +
+        '=== РАЗБОР ОШИБОК В ЭТОМ МОДУЛЕ ===\n' + errBlock + '\n\n' +
+        '=== ОБЩАЯ СВОДКА ПО ВСЕМУ КУРСУ ===\n' + summaryLines.join('\n');
+
+      try {
+        fetch('https://web3forms.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: 'Автоотчёт: ' + modTitle + ' (' + formattedTime + ')',
+            from_name: 'Обучающий портал ПК',
+            message: fullReport
+          })
+        }).catch(function() {});
+      } catch (e) {}
+    }
+
+    return res;
+  };
+})();
 </script>
+<script src="app.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
 
 
 

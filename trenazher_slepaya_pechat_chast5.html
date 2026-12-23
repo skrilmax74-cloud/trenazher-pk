@@ -4,94 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Часть 7 • Тренажёр слепой печати (5 уроков)</title>
-<style>
-  :root {
-    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
-    --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef2ff;
-    --success: #10b981; --success-soft: #ecfdf5; --success-text: #065f46;
-    --danger: #ef4444; --danger-soft: #fef2f2; --danger-text: #991b1b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
-  .container { width: 100%; max-width: 820px; background: var(--card); border-radius: 24px; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); padding: 28px; }
-  .badge { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; margin-bottom: 12px; }
-  h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
-  p.desc { color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 18px; }
-
-  .posture-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; font-size: 14px; line-height: 1.5; color: #334155; }
-  .posture-box strong { color: var(--text); }
-
-  .lessons-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-  .lesson-btn { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border: 2px solid var(--border); border-radius: 15px; background: #fff; cursor: pointer; text-align: left; transition: 0.15s; }
-  .lesson-btn:hover { border-color: #a5b4fc; background: #fafaff; }
-  .lesson-btn.active { border-color: var(--primary); background: var(--primary-soft); }
-  .lesson-title { font-size: 15px; font-weight: 700; color: var(--text); }
-  .lesson-status { font-size: 13px; font-weight: 700; color: var(--muted); }
-  .lesson-status.done { color: var(--success-text); background: var(--success-soft); padding: 4px 10px; border-radius: 999px; }
-
-  .input-group { margin-bottom: 20px; }
-  .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
-  .input-group input { width: 100%; padding: 13px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 16px; outline: none; }
-  .input-group input:focus { border-color: var(--primary); }
-
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 20px; border: none; border-radius: 14px; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-secondary { background: #f1f5f9; color: var(--text); margin-top: 10px; }
-  .btn-secondary:hover { background: #e2e8f0; }
-  .btn-success { background: var(--success); color: #fff; margin-top: 10px; }
-  .btn-success:hover { background: #059669; }
-
-  /* Training screen */
-  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
-  .finger-banner { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 15px; margin-bottom: 14px; border: 1px solid #c7d2fe; }
-  .finger-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.15); }
-
-  .target-line { background: #f8fafc; border: 2px solid var(--border); border-radius: 16px; padding: 18px 20px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 21px; line-height: 1.6; letter-spacing: 0.5px; margin-bottom: 16px; word-wrap: break-word; overflow-wrap: break-word; user-select: none; }
-  .ch.ok { color: var(--success-text); background: var(--success-soft); border-radius: 3px; }
-  .ch.cur { background: var(--primary); color: #fff; border-radius: 4px; padding: 0 2px; }
-  .ch.err { background: var(--danger-soft); color: var(--danger-text); border-radius: 4px; }
-
-  /* Visual Keyboard */
-  .keyboard { background: #f1f5f9; border: 1px solid var(--border); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; user-select: none; }
-  .kbd-row { display: flex; justify-content: center; gap: 6px; }
-  .key { position: relative; min-width: 44px; height: 44px; border-radius: 9px; border: 1px solid rgba(15,23,42,0.12); border-bottom-width: 3px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #1e293b; transition: 0.1s; }
-  .key.space { width: 280px; font-size: 13px; color: #475569; }
-  .key.bump::after { content: ""; position: absolute; bottom: 5px; width: 12px; height: 2.5px; background: #334155; border-radius: 2px; }
-
-  /* Finger zone colors */
-  .z-pinky-l { background: #fce7f3; }
-  .z-ring-l  { background: #ffedd5; }
-  .z-mid-l   { background: #fef9c3; }
-  .z-idx-l   { background: #dcfce7; }
-  .z-idx-r   { background: #d1fae5; }
-  .z-mid-r   { background: #e0f2fe; }
-  .z-ring-r  { background: #ede9fe; }
-  .z-pinky-r { background: #fae8ff; }
-  .z-thumb   { background: #ffffff; }
-
-  .key.target-key { background: var(--primary) !important; color: #fff !important; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(79,70,229,0.4); border-color: #312e81; }
-  .key.target-key.bump::after { background: #fff; }
-  .key.wrong-flash { background: var(--danger) !important; color: #fff !important; }
-
-  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-  .leg-item { display: flex; align-items: center; gap: 5px; }
-  .leg-box { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.15); }
-
-  .score-box { text-align: center; padding: 22px; background: var(--primary-soft); border-radius: 20px; margin-bottom: 18px; }
-  .score-num { font-size: 36px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
-  .score-label { font-size: 14.5px; color: #4338ca; font-weight: 600; }
-  .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-  .m-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
-  .m-val { font-size: 22px; font-weight: 800; color: var(--text); }
-  .m-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
-
-  .hidden { display: none !important; }
-  @media (max-width: 680px) {
-    .key { min-width: 24px; height: 34px; font-size: 12px; }
-    .key.space { width: 150px; }
-  }
-</style>
+<link rel="stylesheet" href="theme-pro.css"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
 </head>
 <body>
 
@@ -103,7 +16,7 @@
     <p class="desc">Учимся печатать, глядя только в экран. На экранной клавиатуре подсвечивается нужная буква, а цвет клавиши подсказывает, каким пальцем её нажать.</p>
 
     <div class="posture-box">
-      <strong>💡 Главное правило постановки рук:</strong> найди на клавиатуре рельефные засечки на буквах <b>А</b> и <b>О</b> — на них всегда лежат указательные пальцы. Остальные пальцы располагаются рядом: левая рука на <b>Ф Ы В А</b>, правая — на <b>О Л Д Ж</b>, большие пальцы — на клавише <b>Пробел</b>.
+      <strong>💡 Главное правило постановки рук:</strong> найди на клавиатуре рельефные засечки на буквах <b>А</b> и <b>О</b> - на них всегда лежат указательные пальцы. Остальные пальцы располагаются рядом: левая рука на <b>Ф Ы В А</b>, правая - на <b>О Л Д Ж</b>, большие пальцы - на клавише <b>Пробел</b>.
     </div>
 
     <div class="lessons-list" id="lessons-list"></div>
@@ -182,7 +95,7 @@
 </div>
 
 <script>
-const LESSONS = [{"id": 1, "title": "Урок 1 • Домашний ряд (ФЫВА — ОЛДЖ)", "desc": "Положи указательные пальцы на клавиши с засечками («А» и «О»), а остальные пальцы — на соседние клавиши в этом же ряду.", "text": "фыва олдж фыва олдж ваол аова олаф дыва жалф вода лава фала жало"}, {"id": 2, "title": "Урок 2 • Указательные пальцы и центр (П, Р, К, Е, Н, Г)", "desc": "Указательные пальцы тянутся к центру клавиатуры и сразу возвращаются обратно на буквы «А» и «О».", "text": "апра огол акеа онео пара гора рука нога река поле окно кино урок"}, {"id": 3, "title": "Урок 3 • Верхний ряд (ЙЦУКЕН — ГШЩЗХЪ)", "desc": "Тянемся пальцами вверх от домашней позиции, стараясь не отрывать запястья от стола.", "text": "йцук енгш щзхъ путь свет экран книга время утро день вечер файл"}, {"id": 4, "title": "Урок 4 • Нижний ряд и знаки препинания (ЯЧСМИТЬБЮ)", "desc": "Опускаем пальцы на нижний ряд. Точка и запятая находятся в правом нижнем углу (запятая нажимается с Shift).", "text": "ячсм итьб юю. ячсм, итьб. семья, земля, работа, письмо, таблица."}, {"id": 5, "title": "Урок 5 • Закрепление на рабочих фразах", "desc": "Печатаем целые предложения в спокойном темпе, глядя только на экран, а не на клавиатуру.", "text": "добрый день, отправляю готовый отчёт за неделю. спасибо за помощь и хорошего дня."}];
+const LESSONS = [{"id": 1, "title": "Урок 1 • Домашний ряд (ФЫВА - ОЛДЖ)", "desc": "Положи указательные пальцы на клавиши с засечками («А» и «О»), а остальные пальцы - на соседние клавиши в этом же ряду.", "text": "фыва олдж фыва олдж ваол аова олаф дыва жалф вода лава фала жало"}, {"id": 2, "title": "Урок 2 • Указательные пальцы и центр (П, Р, К, Е, Н, Г)", "desc": "Указательные пальцы тянутся к центру клавиатуры и сразу возвращаются обратно на буквы «А» и «О».", "text": "апра огол акеа онео пара гора рука нога река поле окно кино урок"}, {"id": 3, "title": "Урок 3 • Верхний ряд (ЙЦУКЕН - ГШЩЗХЪ)", "desc": "Тянемся пальцами вверх от домашней позиции, стараясь не отрывать запястья от стола.", "text": "йцук енгш щзхъ путь свет экран книга время утро день вечер файл"}, {"id": 4, "title": "Урок 4 • Нижний ряд и знаки препинания (ЯЧСМИТЬБЮ)", "desc": "Опускаем пальцы на нижний ряд. Точка и запятая находятся в правом нижнем углу (запятая нажимается с Shift).", "text": "ячсм итьб юю. ячсм, итьб. семья, земля, работа, письмо, таблица."}, {"id": 5, "title": "Урок 5 • Закрепление на рабочих фразах", "desc": "Печатаем целые предложения в спокойном темпе, глядя только на экран, а не на клавиатуру.", "text": "добрый день, отправляю готовый отчёт за неделю. спасибо за помощь и хорошего дня."}];
 
 const KEY_ROWS = [
   [
@@ -222,7 +135,7 @@ const KEY_ROWS = [
     { ch: 'ь', zone: 'z-idx-r',   finger: 'Указательный палец правой руки', color: '#d1fae5' },
     { ch: 'б', zone: 'z-mid-r',   finger: 'Средний палец правой руки', color: '#e0f2fe' },
     { ch: 'ю', zone: 'z-ring-r',  finger: 'Безымянный палец правой руки', color: '#ede9fe' },
-    { ch: '.', zone: 'z-pinky-r', finger: 'Мизинец правой руки (для запятой — с Shift)', color: '#fae8ff', label: '.,' }
+    { ch: '.', zone: 'z-pinky-r', finger: 'Мизинец правой руки (для запятой - с Shift)', color: '#fae8ff', label: '.,' }
   ]
 ];
 
@@ -354,7 +267,7 @@ function updatePracticeUI() {
   if (charIdx < text.length) {
     const nextChar = text[charIdx].toLowerCase();
     const info = KEY_INFO[nextChar] || KEY_INFO[' '];
-    document.getElementById('finger-text').textContent = `Буква «${nextChar === ' ' ? 'Пробел' : nextChar.toUpperCase()}» — ${info.finger}`;
+    document.getElementById('finger-text').textContent = `Буква «${nextChar === ' ' ? 'Пробел' : nextChar.toUpperCase()}» - ${info.finger}`;
     document.getElementById('finger-dot').style.background = info.color;
 
     const targetEl = document.querySelector(`.key[data-key="${info.ch}"]`);
@@ -461,15 +374,201 @@ function downloadProgress() {
 buildKeyboard();
 renderLessonsList();
 </script>
-<script id="pk-dark-theme">
-if (localStorage.getItem("pk_theme") === "dark") {
-  const s = document.createElement("style");
-  s.textContent = "html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";
-  document.head.appendChild(s);
-}
+<script id="pk-error-tracker">
+(function(){
+  const WEB3FORMS_KEY = "f2b120c1-911b-4ae7-926f-308594c6d946";
+  const pageName = location.pathname.split('/').pop().replace('.html', '');
+  const timeWipKey = 'pk_time_wip_' + pageName;
+  let startTs = Date.now();
+  let accumulatedSec = parseInt(localStorage.getItem(timeWipKey) || '0', 10) || 0;
+  let sessionErrors = [];
+
+  const MODULES_META = [
+    { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
+    { key: 'pk_course_mod7', title: '2. Установка и удаление ПО' },
+    { key: 'pk_course_mod6', title: '3. Продвинутый пользователь' },
+    { key: 'pk_course_mod2', title: '4. Практика Office (Excel и Word)' },
+    { key: 'pk_course_mod20', title: '5. Онлайн-созвоны и Контур.Толк' },
+    { key: 'pk_course_mod21', title: '6. Облачные диски (Яндекс и Google)' },
+    { key: 'pk_course_mod22', title: '7. Рабочие мессенджеры' },
+    { key: 'pk_course_mod3', title: '8. Горячие клавиши' },
+    { key: 'pk_course_mod4', title: '9. Скорость печати' },
+    { key: 'pk_course_mod5', title: '10. Слепая печать' },
+    { key: 'pk_course_mod8', title: '11. Работа в CRM и чат-поддержке' },
+    { key: 'pk_course_mod9', title: '12. Голосовая линия и звонки' },
+    { key: 'pk_course_mod10', title: '13. Симулятор: Чат + CRM (15 кейсов)' },
+    { key: 'pk_course_mod11', title: '14. Дебетовые карты и СБП' },
+    { key: 'pk_course_mod13', title: '15. Овердрафт и «Кубышка»' },
+    { key: 'pk_course_mod12', title: '16. Кредитные карты' },
+    { key: 'pk_course_mod14', title: '17. Вклады и накопительные счета' },
+    { key: 'pk_course_mod15', title: '18. Потребительские кредиты' },
+    { key: 'pk_course_mod17', title: '19. 115-ФЗ и финмониторинг (AML)' },
+    { key: 'pk_course_mod18', title: '20. ФССП и ФНС: аресты и блокировки' },
+    { key: 'pk_course_mod19', title: '21. Чарджбэк (Chargeback) и диспуты' },
+    { key: 'pk_course_mod16', title: '22. Банковский симулятор чата (18 кейсов)' },
+    { key: 'pk_course_mod23', title: '23. Банковский голосовой симулятор звонков' }
+  ];
+
+  function formatDuration(sec) {
+    if (!sec || sec < 1) return 'менее 1 мин';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    if (m === 0) return s + ' сек';
+    return m + ' мин ' + (s < 10 ? '0' : '') + s + ' сек';
+  }
+
+  // Сохраняем накопленное время при уходе со страницы или в фоне
+  const saveTimerTick = setInterval(function() {
+    if (!document.hidden) {
+      const total = accumulatedSec + Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(total)); } catch (e) {}
+    }
+  }, 5000);
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      accumulatedSec += Math.floor((Date.now() - startTs) / 1000);
+      try { origSetItem(timeWipKey, String(accumulatedSec)); } catch (e) {}
+    } else {
+      startTs = Date.now();
+    }
+  });
+
+  // Перехватываем клики по неверным ответам
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .option, .answer-btn, .quiz-option');
+    if (!btn) return;
+    setTimeout(function() {
+      const isWrong = btn.classList.contains('wrong') || btn.classList.contains('incorrect') || btn.classList.contains('error') || (btn.style.backgroundColor && (btn.style.backgroundColor.includes('239, 68, 68') || btn.style.backgroundColor.includes('254, 226, 226')));
+      if (!isWrong) return;
+
+      const qEl = document.querySelector('#questionText, #qText, .question-text, .q-title, h2, h3');
+      const qText = qEl ? qEl.textContent.trim().replace(/\s+/g, ' ') : 'Вопрос теста';
+      const chosenText = btn.textContent.trim().replace(/\s+/g, ' ');
+      const rightEl = document.querySelector('.correct, .right, [data-correct="true"]');
+      const correctText = rightEl ? rightEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+      if (chosenText && !sessionErrors.some(function(item) { return item.question === qText; })) {
+        sessionErrors.push({ question: qText, chosen: chosenText, correct: correctText });
+      }
+    }, 65);
+  }, true);
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let alreadySent = false;
+
+  localStorage.setItem = function(k, v) {
+    const res = origSetItem(k, v);
+
+    if (k && k.startsWith('pk_course_') && !alreadySent) {
+      alreadySent = true;
+      clearInterval(saveTimerTick);
+
+      const totalSec = Math.max(1, accumulatedSec + Math.floor((Date.now() - startTs) / 1000));
+      const formattedTime = formatDuration(totalSec);
+      const timeKey = k.replace('pk_course_', 'pk_time_');
+      const errKey = k.replace('pk_course_', 'pk_errors_');
+
+      origSetItem(timeKey, formattedTime);
+      localStorage.removeItem(timeWipKey);
+
+      if (sessionErrors.length > 0) {
+        origSetItem(errKey, JSON.stringify(sessionErrors));
+      } else {
+        localStorage.removeItem(errKey);
+      }
+
+      // Собираем автоматическое письмо
+      const currentMod = MODULES_META.find(function(m) { return m.key === k; });
+      const modTitle = currentMod ? currentMod.title : (document.title || pageName);
+      const resultStr = (v && v !== 'done' && v !== 'true') ? v : 'Пройден';
+
+      let doneCount = 0;
+      const summaryLines = MODULES_META.map(function(m) {
+        const val = localStorage.getItem(m.key);
+        const tVal = localStorage.getItem(m.key.replace('pk_course_', 'pk_time_'));
+        if (val) {
+          doneCount++;
+          const info = (val !== 'done' && val !== 'true') ? ' - ' + val : '';
+          const tInfo = tVal ? ' (⏱ ' + tVal + ')' : '';
+          return '✅ ' + m.title + info + tInfo;
+        }
+        return '⬜ ' + m.title;
+      });
+
+      let errBlock = 'Ошибок не допущено - все вопросы решены чисто! 🎉';
+      if (sessionErrors.length > 0) {
+        errBlock = sessionErrors.map(function(err, idx) {
+          return (idx + 1) + '. Вопрос: ' + err.question +
+                 '\n   ❌ Выбрано: ' + err.chosen +
+                 (err.correct ? '\n   ✅ Верный ответ: ' + err.correct : '');
+        }).join('\n\n');
+      }
+
+      const fullReport =
+        'Завершён модуль: ' + modTitle + '\n' +
+        'Результат: ' + resultStr + '\n' +
+        'Затраченное время: ' + formattedTime + '\n' +
+        'Общий прогресс курса: ' + doneCount + ' из ' + MODULES_META.length + ' (' + Math.round((doneCount / MODULES_META.length) * 100) + '%)\n\n' +
+        '=== РАЗБОР ОШИБОК В ЭТОМ МОДУЛЕ ===\n' + errBlock + '\n\n' +
+        '=== ОБЩАЯ СВОДКА ПО ВСЕМУ КУРСУ ===\n' + summaryLines.join('\n');
+
+      try {
+        fetch('https://web3forms.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: 'Автоотчёт: ' + modTitle + ' (' + formattedTime + ')',
+            from_name: 'Обучающий портал ПК',
+            message: fullReport
+          })
+        }).catch(function() {});
+      } catch (e) {}
+    }
+
+    return res;
+  };
+})();
 </script>
+<script>
+document.addEventListener("keydown", function(e) {
+  var screen = document.getElementById("practice-screen");
+  if (!screen || screen.style.display === "none") return;
+  if (e.key.length > 1 && e.key !== " ") return;
+  var pressed = e.key.toLowerCase();
+  var ch = e.key === " " ? "пробел" : pressed;
+  setTimeout(function() {
+    var oks = document.querySelectorAll(".target-line span.ok, .target-line span.correct");
+    var lastOk = oks.length ? oks[oks.length - 1].textContent.toLowerCase() : "";
+    var isOk = (lastOk === pressed) || (pressed === " " && (lastOk === " " || lastOk === "\u00a0"));
+    document.querySelectorAll(".keyboard .key").forEach(function(k) {
+      var txt = k.textContent.trim().toLowerCase();
+      if (txt === ch || ((ch === "." || ch === ",") && txt === ".,")) {
+        var cls = isOk ? "pressed-ok" : "pressed-err";
+        k.classList.remove("pressed-ok", "pressed-err");
+        k.classList.add(cls);
+        setTimeout(function() { k.classList.remove(cls); }, 180);
+      }
+    });
+  }, 15);
+});
+</script>
+<script src="app.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

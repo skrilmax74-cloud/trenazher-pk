@@ -4,70 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Часть 10: Симулятор рабочего места (Чат + CRM)</title>
+<link rel="stylesheet" href="theme-pro.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { background: #f1f5f9; color: #0f172a; min-height: 100vh; padding: 20px; }
-  .container { max-width: 1120px; margin: 0 auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; background: #fff; padding: 16px 22px; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
-  .header h1 { font-size: 19px; font-weight: 800; color: #0f172a; }
-  .badge { background: #e0e7ff; color: #3730a3; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-  .progress-wrap { background: #e2e8f0; height: 8px; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
-  .progress-bar { background: linear-gradient(90deg, #4f46e5, #06b6d4); height: 100%; width: 0%; transition: width 0.35s ease; }
-
-  .card-intro, .card-end { background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 4px 20px rgba(15,23,42,0.06); max-width: 680px; margin: 30px auto; text-align: center; }
-  .card-intro h2, .card-end h2 { font-size: 24px; margin-bottom: 12px; }
-  .card-intro p, .card-end p { color: #475569; line-height: 1.6; margin-bottom: 20px; font-size: 15.5px; }
-  .input-name { width: 100%; max-width: 340px; padding: 13px 16px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 15px; margin-bottom: 18px; outline: none; transition: 0.2s; }
-  .input-name:focus { border-color: #4f46e5; }
-
-  .workspace { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 18px; align-items: start; }
-  @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
-
-  .panel { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); }
-  .panel-title { font-size: 15px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
-
-  .chat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 14px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 11px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; max-width: 88%; }
-  .msg-client { background: #fff; border: 1px solid #cbd5e1; align-self: flex-start; border-bottom-left-radius: 4px; }
-  .msg-client .sender { font-size: 12px; font-weight: 700; color: #4f46e5; margin-bottom: 4px; }
-  .msg-agent { background: #4f46e5; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-
-  .tpl-label { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; }
-  .tpl-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
-  .tpl-btn { text-align: left; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 11px; padding: 9px 12px; font-size: 13.5px; color: #1e293b; cursor: pointer; transition: 0.15s; line-height: 1.4; }
-  .tpl-btn:hover { border-color: #4f46e5; background: #eef2ff; }
-  .tpl-btn.active { border-color: #4f46e5; background: #e0e7ff; font-weight: 600; }
-
-  textarea { width: 100%; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 14.5px; line-height: 1.5; resize: vertical; outline: none; transition: 0.2s; }
-  textarea:focus { border-color: #4f46e5; }
-
-  .crm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .crm-field { background: #f8fafc; padding: 10px 12px; border-radius: 11px; border: 1px solid #e2e8f0; }
-  .crm-field span { display: block; font-size: 11.5px; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
-  .crm-field strong { font-size: 14px; color: #0f172a; word-break: break-word; }
-
-  .form-group { margin-bottom: 14px; }
-  .form-group label { display: block; font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 6px; }
-  select { width: 100%; padding: 11px 12px; border: 2px solid #cbd5e1; border-radius: 11px; font-size: 14px; background: #fff; outline: none; }
-  select:focus { border-color: #4f46e5; }
-
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 13px; font-size: 15px; font-weight: 700; border: none; cursor: pointer; transition: 0.2s; text-decoration: none; }
-  .btn-primary { background: #4f46e5; color: #fff; width: 100%; }
-  .btn-primary:hover { background: #4338ca; }
-  .btn-success { background: #10b981; color: #fff; width: 100%; margin-top: 10px; }
-  .btn-success:hover { background: #059669; }
-  .btn-secondary { background: #f1f5f9; color: #0f172a; width: 100%; margin-top: 10px; }
-  .btn-secondary:hover { background: #e2e8f0; }
-
-  .feedback { margin-top: 14px; padding: 14px 16px; border-radius: 13px; font-size: 14px; line-height: 1.55; display: none; }
-  .feedback.ok { background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; display: block; }
-  .feedback.err { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; display: block; }
-
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
-  .stat-box { background: #f8fafc; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
-  .stat-box .num { font-size: 22px; font-weight: 800; color: #4f46e5; }
-  .stat-box .lbl { font-size: 12.5px; color: #64748b; margin-top: 3px; }
-  .hidden { display: none !important; }
+  body, .container, .main-wrap, .header, .workspace { max-width: 1140px !important; }
+  .workspace { grid-template-columns: 1.2fr 0.8fr !important; }
 </style>
 </head>
 <body>
@@ -97,10 +37,10 @@
       </div>
       <div class="chat-box" id="chatHistory"></div>
 
-      <div class="tpl-label">1. Выберите подходящий шаблон и отредактируйте переменные:</div>
+      <div style="font-size:12px;font-weight:600;color:#94a3b8;margin:6px 0 4px;line-height:1.35;">1. Выберите подходящий шаблон и отредактируйте переменные:</div>
       <div class="tpl-list" id="tplContainer"></div>
 
-      <div class="tpl-label">2. Сообщение клиенту (проверьте, чтобы не осталось скобок [ ]):</div>
+      <div style="font-size:12px;font-weight:600;color:#94a3b8;margin:6px 0 4px;line-height:1.35;">2. Сообщение клиенту (<span style="white-space:nowrap;">проверьте, чтобы не осталось скобок [ ]</span>):</div>
       <textarea id="agentReply" rows="4" placeholder="Выберите шаблон выше или напишите вежливый ответ с данными клиента..."></textarea>
 
       <div id="feedbackBox" class="feedback"></div>
@@ -645,102 +585,16 @@ function restartSim() {
   loadCase(0);
 }
 </script>
-<script id="pk-wip-script">
-(function(){
-  const pageKey = 'pk_wip_' + location.pathname.split('/').pop().replace('.html', '');
-  const origSetItem = localStorage.setItem.bind(localStorage);
-
-  // Удаляем черновик, когда тест полностью завершён
-  localStorage.setItem = function(k, v) {
-    if (k && k.startsWith('pk_course_')) {
-      localStorage.removeItem(pageKey);
-    }
-    return origSetItem(k, v);
-  };
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const startScreen = document.querySelector('#startScreen, #start-screen, .start-screen, .intro-card');
-    if (!startScreen) return;
-
-    // Отслеживаем клики по кнопкам перехода дальше и сохраняем прогресс
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn || btn.dataset.wipAction) return;
-      setTimeout(() => {
-        try {
-          const idx = typeof currentIdx !== 'undefined' ? currentIdx : (typeof currentIndex !== 'undefined' ? currentIndex : (typeof idx !== 'undefined' ? idx : null));
-          const sc = typeof score !== 'undefined' ? score : (typeof correctCount !== 'undefined' ? correctCount : 0);
-          const nameInput = document.querySelector('input[type="text"]');
-          const uName = nameInput ? nameInput.value : '';
-          if (idx !== null && idx > 0) {
-            origSetItem(pageKey, JSON.stringify({ idx: idx, score: sc, name: uName }));
-          }
-        } catch (err) {}
-      }, 80);
-    });
-
-    // Проверяем, есть ли сохранённый черновик
-    const raw = localStorage.getItem(pageKey);
-    if (!raw) return;
-    let data;
-    try { data = JSON.parse(raw); } catch (e) { return; }
-    if (!data || !data.idx || data.idx <= 0) return;
-
-    const banner = document.createElement('div');
-    banner.id = 'pk-wip-banner';
-    banner.style.cssText = 'background:rgba(37,99,235,0.12);border:1.5px solid #3b82f6;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;';
-    banner.innerHTML = `
-      <div style="font-size:14px;line-height:1.4;">
-        <strong>⏸️ Есть незавершённое прохождение</strong><br>
-        <span style="opacity:0.85;">Вы остановились на шаге №${data.idx + 1} (набрано баллов: ${data.score})</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" data-wip-action="resume" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;">▶️ Продолжить</button>
-        <button type="button" data-wip-action="reset" style="background:transparent;color:inherit;border:1px solid currentColor;opacity:0.75;border-radius:8px;padding:8px 12px;cursor:pointer;">🔄 Начать заново</button>
-      </div>
-    `;
-    startScreen.insertBefore(banner, startScreen.firstChild);
-
-    banner.querySelector('[data-wip-action="reset"]').onclick = () => {
-      localStorage.removeItem(pageKey);
-      banner.remove();
-    };
-
-    banner.querySelector('[data-wip-action="resume"]').onclick = () => {
-      const nameInput = document.querySelector('input[type="text"]');
-      if (nameInput && data.name) nameInput.value = data.name;
-
-      const startBtn = startScreen.querySelector('button:not([data-wip-action])');
-      if (startBtn) startBtn.click();
-
-      setTimeout(() => {
-        try {
-          if (typeof currentIdx !== 'undefined') currentIdx = data.idx;
-          if (typeof currentIndex !== 'undefined') currentIndex = data.idx;
-          if (typeof score !== 'undefined') score = data.score;
-          if (typeof correctCount !== 'undefined') correctCount = data.score;
-
-          if (typeof renderQuestion === 'function') renderQuestion();
-          else if (typeof loadQuestion === 'function') loadQuestion();
-          else if (typeof showQuestion === 'function') showQuestion();
-          else if (typeof renderCase === 'function') renderCase();
-          else if (typeof loadCase === 'function') loadCase();
-          else if (typeof renderDialog === 'function') renderDialog();
-        } catch (err) {}
-      }, 60);
-    };
-  });
+<script src="app.js"></script>
+<script>
+(function() {
+  var saved = localStorage.getItem("pk_theme_v1") || localStorage.getItem("theme");
+  if (saved !== "light") document.documentElement.classList.add("pk-dark-mode");
 })();
-</script>
-<script id="pk-dark-theme">
-if (localStorage.getItem("pk_theme") === "dark") {
-  const s = document.createElement("style");
-  s.textContent = "html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";
-  document.head.appendChild(s);
-}
 </script>
 </body>
 </html>
+
 
 
 

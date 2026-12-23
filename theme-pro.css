@@ -1,0 +1,2156 @@
+/* ==========================================================================
+   THEME-PRO.CSS — Единая дизайн-система обучающего портала (Светлая + Тёмная)
+   ========================================================================== */
+
+:root {
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-soft: #f8fafc;
+  --bg-input: #ffffff;
+  --border: #e2e8f0;
+  --border-hover: #94a3b8;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #64748b;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: rgba(37, 99, 235, 0.1);
+
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --success-border: #86efac;
+  --success-text: #166534;
+
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --danger-border: #fca5a5;
+  --danger-text: #991b1b;
+
+  --warn-bg: #fef3c7;
+  --warn-border: #fcd34d;
+  --warn-text: #92400e;
+
+  --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --shadow-btn: 0 6px 16px rgba(37, 99, 235, 0.25);
+  --radius-card: 20px;
+  --radius-elem: 12px;
+}
+
+html.pk-dark-mode {
+  --bg-page: #0b1120;
+  --bg-card: #111827;
+  --bg-card-soft: #1e293b;
+  --bg-input: #0f172a;
+  --border: #1f2937;
+  --border-hover: #334155;
+  --text-main: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-soft: #94a3b8;
+
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.14);
+  --success-border: rgba(34, 197, 94, 0.4);
+  --success-text: #86efac;
+
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.4);
+  --danger-text: #fca5a5;
+
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(245, 158, 11, 0.4);
+  --warn-text: #fcd34d;
+
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --shadow-btn: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+/* === Базовый сброс и центрирование === */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+/* === Утилиты скрытия === */
+.hidden, [hidden], .d-none, .hide {
+  display: none !important;
+}
+
+/* === Главный контейнер и карточка === */
+#app, .pk-container, .container {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.pk-card, .card, #startScreen, #quizScreen, #resultScreen {
+  width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 32px;
+  animation: pkFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Если карточка вложена внутрь обёртки, убираем двойную рамку */
+#app > .pk-card,
+#app > .card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+@keyframes pkFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pkShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.pk-shake {
+  animation: pkShake 0.3s ease;
+}
+
+/* === Типографика и бейджи === */
+.pk-badge, .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 14px;
+}
+
+h1 {
+  margin: 0 0 10px 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-main);
+}
+
+h2 {
+  margin: 0 0 14px 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-main);
+}
+
+p, .pk-subtitle {
+  margin: 0 0 18px 0;
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+code, kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  color: var(--primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* === Поля ввода и метки === */
+label, .pk-label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+input[type="text"],
+textarea,
+.pk-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: var(--radius-elem);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hover);
+  color: var(--text-main);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  margin-bottom: 18px;
+}
+
+input[type="text"]:focus,
+textarea:focus,
+.pk-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* === Плашка черновика (незавершённое прохождение) === */
+.pk-wip-banner, #pk-wip-banner {
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-elem);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.pk-wip-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.pk-wip-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* === Вкладки конспектов (мини-курсы) === */
+.pk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pk-tab-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.pk-tab-btn:hover {
+  border-color: var(--primary);
+  color: var(--text-main);
+}
+
+.pk-tab-btn.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.pk-tab-panel {
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-elem);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.pk-tab-panel ul {
+  margin: 8px 0 0 0;
+  padding-left: 20px;
+}
+
+.pk-tab-panel li {
+  margin-bottom: 6px;
+}
+
+/* === Кнопки действий и навигации === */
+.pk-btn, button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: var(--radius-elem);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-hover);
+  background-color: var(--bg-card-soft);
+  color: var(--text-main);
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pk-btn:hover:not(:disabled),
+button:hover:not(:disabled) {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.pk-btn:active:not(:disabled),
+button:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.pk-btn:disabled,
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pk-btn-full {
+  width: 100%;
+}
+
+/* Главная акцентная кнопка */
+.pk-btn-primary,
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border: none;
+  color: #ffffff;
+  box-shadow: var(--shadow-btn);
+}
+
+.pk-btn-primary:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
+}
+
+/* Вторичная кнопка и ссылка возврата в главное меню */
+.pk-btn-secondary,
+a[href*="index.html"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 20px;
+  border-radius: var(--radius-elem);
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  color: var(--text-main);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.pk-btn-secondary:hover,
+a[href*="index.html"]:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+/* === Шапка вопроса и прогресс-бар === */
+.pk-quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 10px;
+}
+
+.pk-progress-track {
+  width: 100%;
+  height: 8px;
+  background-color: var(--bg-card-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.pk-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  border-radius: 999px;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* === Варианты ответа (А, Б, В, Г) === */
+.pk-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pk-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-elem);
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pk-option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.pk-option:hover:not(:disabled) {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+/* Выбранный вариант до проверки */
+.pk-option.selected {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.pk-option.selected .pk-option-letter {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Правильный вариант после проверки */
+.pk-option.correct {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.pk-option.correct .pk-option-letter {
+  background-color: var(--success);
+  color: #ffffff;
+}
+
+/* Неправильный вариант после проверки */
+.pk-option.wrong {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.pk-option.wrong .pk-option-letter {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+/* === Блок обратной связи / подсказки === */
+.pk-feedback {
+  padding: 14px 16px;
+  border-radius: var(--radius-elem);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+  animation: pkFadeUp 0.25s ease both;
+}
+
+.pk-feedback:empty {
+  display: none;
+}
+
+.pk-feedback.ok {
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+}
+
+.pk-feedback.err {
+  background-color: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+}
+
+/* === Экран результатов === */
+.pk-result-hero {
+  text-align: center;
+  padding: 10px 0 20px 0;
+}
+
+.pk-score-pill {
+  display: inline-block;
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 8px 0;
+}
+
+.pk-result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 18px 0 22px 0;
+}
+
+.pk-stat-box {
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-elem);
+  padding: 14px;
+  text-align: center;
+}
+
+.pk-stat-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.pk-stat-lbl {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 2px;
+}
+
+/* === Стили для клавиатурных тренажёров и симуляторов === */
+.stats-grid, .metrics-grid, .speed-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stat-card, .metric-card {
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-elem);
+  padding: 12px;
+  text-align: center;
+}
+
+.keyboard, .kb-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background-color: var(--bg-card-soft);
+  border: 1px solid var(--border-hover);
+  border-radius: 14px;
+  margin: 16px 0;
+}
+
+.kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.key, .kb-key {
+  min-width: 38px;
+  height: 40px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 13px;
+  transition: all 0.12s ease;
+}
+
+.key.active, .kb-key.active, .key.target {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.5);
+}
+
+@media (max-width: 600px) {
+  .pk-card, .card {
+    padding: 22px 18px;
+  }
+  .stats-grid, .metrics-grid, .speed-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === 1. Ровная плашка черновика (кнопки "Продолжить" и "Заново" в ряд) === */
+.pk-wip-banner, .wip-banner {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px 18px !important;
+  margin-bottom: 22px !important;
+  border-radius: 14px !important;
+  background: rgba(37, 99, 235, 0.12) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}
+
+.pk-wip-actions, .wip-actions {
+  display: flex !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.pk-wip-actions button, .wip-actions button {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+}
+
+/* === 2. Яркая подсветка выбранного варианта ответа (А, Б, В, Г) === */
+.pk-option.selected,
+.pk-option.is-selected,
+.pk-option.active,
+.pk-option[aria-selected="true"] {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35) !important;
+  transform: translateX(4px);
+}
+
+.pk-option.selected .pk-option-letter,
+.pk-option.is-selected .pk-option-letter,
+.pk-option.active .pk-option-letter {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+/* === Убираем прыжок карточки при выборе ответа === */
+#app.is-playing .card,
+#app .question-card,
+#app .quiz-screen {
+  animation: none !important;
+  transform: none !important;
+}
+
+.pk-wip-banner > div {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  gap: 10px !important;
+}
+
+/* === Полная фиксация карточки и вариантов ответа без скачков при клике === */
+#app, #app *, #app .card, #app .pk-card {
+  animation: none !important;
+}
+
+#app .pk-option {
+  transform: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+/* === Зелёная и красная обводка/подсветка ответов после проверки === */
+#app .pk-option.correct,
+#app .pk-option.is-correct,
+#app .pk-option.right {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 2px solid #10b981 !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22) !important;
+}
+
+#app .pk-option.correct .pk-option-letter,
+#app .pk-option.is-correct .pk-option-letter,
+#app .pk-option.right .pk-option-letter {
+  background: #10b981 !important;
+  color: #ffffff !important;
+}
+
+#app .pk-option.wrong,
+#app .pk-option.is-wrong,
+#app .pk-option.incorrect {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 2px solid #ef4444 !important;
+  color: #fef2f2 !important;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.22) !important;
+}
+
+#app .pk-option.wrong .pk-option-letter,
+#app .pk-option.is-wrong .pk-option-letter,
+#app .pk-option.incorrect .pk-option-letter {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+/* === Комфортная приглушённая светлая тема (не бьёт в глаза) === */
+html:not(.pk-dark-mode),
+html:not(.pk-dark-mode) body {
+  background: #dfe5ec !important;
+  color: #0f172a !important;
+}
+
+html:not(.pk-dark-mode) #app .card {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+}
+
+html:not(.pk-dark-mode) #app .pk-option {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html:not(.pk-dark-mode) #app .pk-option:hover:not(:disabled) {
+  background: #d8e1eb !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Чёткий тёмный текст на зелёном и красном ответах в светлой теме */
+html:not(.pk-dark-mode) #app .pk-option.correct,
+html:not(.pk-dark-mode) #app .pk-option.is-correct,
+html:not(.pk-dark-mode) #app .pk-option.right {
+  background: #d1fae5 !important;
+  border: 2px solid #059669 !important;
+  color: #064e3b !important;
+}
+
+html:not(.pk-dark-mode) #app .pk-option.wrong,
+html:not(.pk-dark-mode) #app .pk-option.is-wrong,
+html:not(.pk-dark-mode) #app .pk-option.incorrect {
+  background: #fee2e2 !important;
+  border: 2px solid #dc2626 !important;
+  color: #7f1d1d !important;
+}
+
+/* === Яркий синий цвет выбранного варианта в светлой теме === */
+html:not(.pk-dark-mode) #app .pk-option.selected,
+html:not(.pk-dark-mode) #app .pk-option.is-selected,
+html:not(.pk-dark-mode) #app .pk-option.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25) !important;
+}
+
+/* === Фиксация синего цвета выбранного ответа при наведении мыши === */
+#app .pk-option.selected:hover,
+#app .pk-option.is-selected:hover,
+#app .pk-option.active:hover,
+html:not(.pk-dark-mode) #app .pk-option.selected:hover,
+html:not(.pk-dark-mode) #app .pk-option.is-selected:hover,
+html:not(.pk-dark-mode) #app .pk-option.active:hover {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* === ФИНАЛЬНЫЙ БЛОК 1: Стили для 3 клавиатурных тренажёров === */
+/* 1. Горячие клавиши: подсветка выбранного и проверенного варианта */
+.combo-btn, .shortcut-btn, .key-option {
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  border-radius: 12px !important;
+  padding: 14px 18px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: all 0.18s ease !important;
+}
+.combo-btn.selected, .shortcut-btn.selected, .key-option.selected,
+.combo-btn.active, .shortcut-btn.active, .key-option.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+.combo-btn.correct, .shortcut-btn.correct, .key-option.correct {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: #10b981 !important;
+  color: #10b981 !important;
+}
+.combo-btn.wrong, .shortcut-btn.wrong, .key-option.wrong {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: #ef4444 !important;
+  color: #ef4444 !important;
+}
+
+/* 2. Скорость печати: 3 карточки счётчиков в ряд */
+.stats-row, .stats-grid, .metrics, .speed-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px !important;
+  margin: 16px 0 !important;
+}
+.stat-box, .stat-card, .metric-box, .stats-row > div, .stats-grid > div {
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  border-radius: 14px !important;
+  padding: 14px 10px !important;
+  text-align: center !important;
+}
+
+/* 3. Слепая печать: клавиатура, активная клавиша и зоны пальцев */
+.keyboard, .virtual-keyboard, #keyboard {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 18px auto !important;
+  padding: 14px !important;
+  background: rgba(15, 23, 42, 0.5) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--border, #334155) !important;
+}
+.kb-row, .key-row {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+.key, .kb-key {
+  min-width: 38px !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+}
+.key.space, .kb-key.space {
+  min-width: 220px !important;
+}
+.key.active, .kb-key.active, .key.target, .kb-key.target, .key.highlight {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #93c5fd !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.65) !important;
+  transform: scale(1.06);
+}
+.finger-legend, .fingers-legend, .legend {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+  font-size: 12px !important;
+}
+
+/* =========================================================
+   ЕДИНЫЕ СТИЛИ ДЛЯ 3 КЛАВИАТУРНЫХ ТРЕНАЖЁРОВ И 3 СИМУЛЯТОРОВ
+   ========================================================= */
+
+/* Общие карточки экранов для спецмодулей */
+#start-screen, #quiz-screen, #typing-screen, #practice-screen, #end-screen,
+.card-intro, .start-screen {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 30px 34px !important;
+  border-radius: 20px !important;
+  background: var(--bg-card, #111827) !important;
+  border: 1px solid var(--border, #1f2937) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* --- 1. Горячие клавиши (chast3) --- */
+.kbd-zone {
+  margin: 18px 0 !important;
+  padding: 20px !important;
+  border-radius: 14px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px dashed #3b82f6 !important;
+  text-align: center !important;
+}
+.keys-display {
+  margin-top: 10px !important;
+  display: flex !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.keys-display kbd, .key-badge {
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  background: #2563eb !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+}
+.chips-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+  gap: 10px !important;
+  margin: 12px 0 18px !important;
+}
+.chips-grid button {
+  padding: 12px 14px !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.chips-grid button:hover:not(:disabled) {
+  border-color: #3b82f6 !important;
+}
+.chips-grid button.correct {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: #10b981 !important;
+  color: #10b981 !important;
+}
+.chips-grid button.wrong {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: #ef4444 !important;
+  color: #ef4444 !important;
+}
+
+/* --- 2. Скорость печати (chast4) --- */
+.level-grid, .lessons-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+  gap: 10px !important;
+  margin: 16px 0 !important;
+}
+.level-card, .lesson-item, .level-grid > div, .lessons-list > div {
+  padding: 14px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  cursor: pointer;
+}
+.level-card.active, .lesson-item.active, .level-grid > div.active, .lessons-list > div.active {
+  border-color: #3b82f6 !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+}
+.top-variant-bar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+.shuffle-btn {
+  width: auto !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+}
+.metrics-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px !important;
+  margin-bottom: 16px !important;
+}
+.metric-box {
+  padding: 14px 10px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  text-align: center !important;
+}
+.metric-val { font-size: 22px !important; font-weight: 800 !important; color: #3b82f6 !important; }
+.metric-lbl { font-size: 12px !important; color: var(--text-muted, #94a3b8) !important; margin-top: 4px !important; }
+.text-display, .target-line {
+  padding: 16px 18px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  font-size: 17px !important;
+  line-height: 1.6 !important;
+  margin-bottom: 14px !important;
+  letter-spacing: 0.4px;
+}
+.typing-area {
+  width: 100% !important;
+  min-height: 100px !important;
+  padding: 14px !important;
+  border-radius: 12px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-size: 16px !important;
+}
+
+/* --- 3. Слепая печать (chast5) --- */
+.posture-box, .finger-banner {
+  padding: 12px 16px !important;
+  border-radius: 12px !important;
+  background: rgba(37, 99, 235, 0.12) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  margin: 14px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.keyboard {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 14px !important;
+  border-radius: 14px !important;
+  background: rgba(15, 23, 42, 0.5) !important;
+  border: 1px solid var(--border, #334155) !important;
+  margin: 14px 0 !important;
+}
+.kb-row { display: flex !important; gap: 5px !important; justify-content: center !important; }
+.key {
+  min-width: 36px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+  color: #ffffff !important;
+}
+.key.space { min-width: 210px !important; background: #334155 !important; }
+.z-pinky-l, .z-pinky-r { background: #7c3aed !important; }
+.z-ring-l, .z-ring-r { background: #2563eb !important; }
+.z-mid-l, .z-mid-r { background: #059669 !important; }
+.z-idx-l, .z-idx-r { background: #d97706 !important; }
+.key.active, .key.target {
+  outline: 3px solid #ffffff !important;
+  box-shadow: 0 0 16px #60a5fa !important;
+  transform: scale(1.1);
+}
+.legend {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  margin: 12px 0 !important;
+  font-size: 12px !important;
+}
+.leg-item { display: inline-flex !important; align-items: center !important; gap: 5px !important; }
+.leg-box { width: 12px !important; height: 12px !important; border-radius: 3px !important; display: inline-block !important; }
+
+/* --- 4. Все 3 симулятора (chast10, chast16, chast23) --- */
+.header, .topbar {
+  max-width: 1120px !important;
+  margin: 0 auto 16px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+.workspace {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.85fr !important;
+  gap: 20px !important;
+  align-items: start !important;
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr !important; }
+}
+.workspace .panel, .workspace .card {
+  max-width: 100% !important;
+  padding: 22px 24px !important;
+  border-radius: 18px !important;
+  background: var(--bg-card, #111827) !important;
+  border: 1px solid var(--border, #1f2937) !important;
+}
+.panel-title {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  font-weight: 700 !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 14px !important;
+  border-bottom: 1px solid var(--border, #1f2937) !important;
+}
+.chat-box, .chat-window {
+  padding: 14px !important;
+  border-radius: 12px !important;
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid var(--border, #334155) !important;
+  margin-bottom: 14px !important;
+  max-height: 240px !important;
+  overflow-y: auto !important;
+}
+.msg-client {
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  margin-top: 6px !important;
+}
+.tpl-list, .tpl-btns {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 10px 0 14px !important;
+}
+.tpl-list button, .tpl-btns button {
+  text-align: left !important;
+  padding: 10px 14px !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-size: 13px !important;
+  cursor: pointer;
+}
+.tpl-list button:hover, .tpl-btns button:hover {
+  border-color: #3b82f6 !important;
+}
+.crm-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+.crm-field, .crm-grid > div {
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  font-size: 13px !important;
+}
+.crm-field span, .crm-grid > div span {
+  display: block !important;
+  margin-top: 4px !important;
+  font-weight: 700 !important;
+}
+.grid-3 {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+  gap: 12px !important;
+  margin: 16px 0 !important;
+}
+.info-box {
+  padding: 14px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+}
+
+/* =========================================================
+   ФИНАЛЬНАЯ ПОЛИРОВКА 6 МОДУЛЕЙ (по скриншотам)
+   ========================================================= */
+
+/* 1. Горячие клавиши: чёткие кнопки комбинаций и подсветка */
+.chips-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+}
+.chips-grid > * {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 13px 16px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  cursor: pointer;
+}
+.chips-grid > *.active, .chips-grid > *.selected {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+.chips-grid > *.correct {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-color: #10b981 !important;
+  color: #10b981 !important;
+}
+.chips-grid > *.wrong {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: #ef4444 !important;
+  color: #ef4444 !important;
+}
+
+/* 2. Слепая печать: выравнивание длинных клавиш и яркая подсветка текущей буквы */
+.keyboard {
+  width: 100% !important;
+  overflow-x: auto !important;
+}
+.key {
+  min-width: 34px !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+.key.wide, .key.backspace, .key.tab, .key.caps, .key.enter, .key.shift {
+  min-width: 64px !important;
+  background: #334155 !important;
+}
+.key.space {
+  min-width: 220px !important;
+}
+.key.active, .key.target, .key.current, .key[data-active="true"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  outline: 3px solid #3b82f6 !important;
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.9) !important;
+  transform: scale(1.12) !important;
+  z-index: 2;
+}
+.target-line .curr, .target-line .current, .target-line span.active {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  padding: 2px 5px !important;
+  border-radius: 5px !important;
+}
+
+/* 3. Стартовые экраны симуляторов: ровные полноширинные кнопки и чистый верх */
+#startScreen .btn, .start-screen .btn, .card-intro .btn {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+.start-screen > div[style*="display:flex"] {
+  flex-direction: column !important;
+  width: 100% !important;
+}
+.topbar .back-link {
+  width: auto !important;
+  margin-top: 0 !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+}
+
+/* 4. Поле ввода ответа и поля карточки CRM в симуляторах чата */
+.reply-area, #replyInput, #agentReply, #crmNote, select, #crmStatus {
+  width: 100% !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-size: 14px !important;
+}
+html:not(.pk-dark-mode) .reply-area,
+html:not(.pk-dark-mode) #replyInput,
+html:not(.pk-dark-mode) #agentReply,
+html:not(.pk-dark-mode) #crmNote,
+html:not(.pk-dark-mode) select {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+.crm-grid > div, .profile-grid > div, .client-info > div {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+}
+
+/* === Финальный штрих для тренажёра горячих клавиш === */
+#quiz-screen .btn-secondary,
+#quiz-screen button:last-of-type {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: 10px !important;
+}
+.keys-display span, .keys-display kbd {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  background: rgba(59, 130, 246, 0.22) !important;
+  border: 1.5px solid #3b82f6 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* === Яркий контрастный текст на зелёных и красных кнопках в тёмной теме === */
+.chips-grid > *.correct,
+html.pk-dark-mode .correct {
+  background: rgba(16, 185, 129, 0.25) !important;
+  border-color: #10b981 !important;
+  color: #6ee7b7 !important;
+}
+
+.chips-grid > *.wrong,
+html.pk-dark-mode .wrong {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+
+/* === Аккуратная плашка обратной связи и яркий текст кнопок в chast3 === */
+#feedback-box:not(:empty) {
+  display: block !important;
+  margin: 14px 0 !important;
+  padding: 12px 16px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  color: var(--text-muted, #cbd5e1) !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}
+
+#feedback-box strong, #feedback-box b {
+  color: var(--text-main, #f1f5f9) !important;
+}
+
+.chips-grid button.correct {
+  background: rgba(16, 185, 129, 0.25) !important;
+  border-color: #10b981 !important;
+  color: #6ee7b7 !important;
+}
+
+.chips-grid button.wrong {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+
+/* === Аккуратные карточки уровней в Скорости печати (chast4) === */
+.level-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px !important;
+  margin: 18px 0 !important;
+}
+.level-grid > div, .level-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+  padding: 16px 12px !important;
+  border-radius: 14px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+.level-grid > div.active, .level-card.active {
+  background: rgba(37, 99, 235, 0.18) !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.25) !important;
+}
+
+/* === Компактные карточки уровней в Скорости печати (chast4) === */
+.level-grid {
+  gap: 8px !important;
+  margin: 14px 0 !important;
+}
+.level-grid > div, .level-card {
+  padding: 10px 8px !important;
+  gap: 3px !important;
+  border-radius: 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+}
+
+/* === Подсветка символов при наборе и выравнивание в Скорости печати (chast4) === */
+.text-display span.ok,
+.text-display span.correct,
+.target-line span.ok,
+.target-line span.correct {
+  color: #10b981 !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-radius: 3px;
+}
+
+.text-display span.err,
+.text-display span.wrong,
+.target-line span.err,
+.target-line span.wrong {
+  color: #ffffff !important;
+  background: #ef4444 !important;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.text-display span.curr,
+.text-display span.current,
+.text-display span.active,
+.target-line span.curr,
+.target-line span.current {
+  border-bottom: 2.5px solid #3b82f6 !important;
+  color: #60a5fa !important;
+}
+
+.hint-line {
+  margin: 12px 0 16px !important;
+  font-size: 13px !important;
+  color: var(--text-muted, #94a3b8) !important;
+}
+
+#typing-screen .btn-secondary {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: 10px !important;
+}
+
+/* === Чистый стиль набранного текста без "маркерного" фона (chast4 и chast5) === */
+.text-display span.ok,
+.text-display span.correct,
+.target-line span.ok,
+.target-line span.correct {
+  color: #34d399 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.text-display span.curr,
+.text-display span.current,
+.text-display span.active,
+.target-line span.curr,
+.target-line span.current {
+  background: rgba(59, 130, 246, 0.22) !important;
+  border-bottom: 2px solid #60a5fa !important;
+  color: #ffffff !important;
+  border-radius: 3px !important;
+}
+
+/* === Финальный экран результатов (#end-screen) для клавиатурных тренажёров === */
+#end-screen .score-box,
+#end-screen .result-hero {
+  margin: 16px 0 !important;
+  padding: 18px !important;
+  border-radius: 14px !important;
+  background: rgba(37, 99, 235, 0.14) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  text-align: center !important;
+}
+#end-screen .score-num {
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  color: #60a5fa !important;
+}
+#end-screen .end-stats,
+#end-screen .result-grid,
+#end-screen .stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  margin: 14px 0 18px !important;
+}
+#end-screen .end-stats > div,
+#end-screen .result-grid > div,
+#end-screen .stat-item {
+  padding: 14px 10px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  text-align: center !important;
+}
+#end-screen .btn-secondary {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: 8px !important;
+}
+
+/* === Компактный финальный экран (3 карточки в ряд и ровные кнопки) === */
+#end-screen .stats-row,
+#end-screen .metrics-grid,
+#end-screen .res-grid,
+#end-screen div:has(> .stat-box),
+#end-screen div:has(> .metric-box) {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  margin: 14px 0 !important;
+}
+#end-screen button,
+#end-screen .btn,
+#end-screen a.btn {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: 8px !important;
+}
+
+/* === Стартовый экран Слепой печати (chast5) === */
+.posture-box {
+  display: block !important;
+  padding: 14px 18px !important;
+  border-radius: 12px !important;
+  background: rgba(37, 99, 235, 0.12) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  margin: 14px 0 18px !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  text-align: left !important;
+}
+.posture-box kbd, .posture-box strong {
+  display: inline !important;
+  padding: 1px 6px !important;
+  border-radius: 5px !important;
+  background: rgba(59, 130, 246, 0.22) !important;
+  color: #93c5fd !important;
+}
+
+.lessons-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+  margin: 14px 0 18px !important;
+}
+.lessons-list > div, .lesson-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  text-align: left !important;
+  gap: 6px !important;
+  padding: 13px 15px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1.5px solid var(--border, #334155) !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+.lessons-list > div.active, .lesson-item.active {
+  border-color: #3b82f6 !important;
+  background: rgba(37, 99, 235, 0.18) !important;
+}
+
+/* === Компактные карточки 5 уроков в Слепой печати === */
+.lessons-list > div, .lesson-item {
+  display: block !important;
+  text-align: left !important;
+  padding: 11px 14px !important;
+}
+.lessons-list > div span, .lesson-item span {
+  display: block !important;
+  margin-top: 4px !important;
+  font-size: 11.5px !important;
+  color: var(--text-muted, #94a3b8) !important;
+}
+
+/* === 5 уроков Слепой печати в один аккуратный ряд === */
+.lessons-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.lessons-list > div, .lesson-item {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 12px 16px !important;
+}
+.lessons-list > div span, .lesson-item span {
+  margin-top: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+/* === Яркая подсветка выбранного урока в Слепой печати (chast5) === */
+.lessons-list > *.selected,
+.lessons-list > *.active,
+.lessons-list > *[aria-selected="true"],
+.lesson-item.selected,
+.lesson-item.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35) !important;
+}
+
+/* === Финальный экран Слепой печати (3 карточки в ряд и ровная шапка) === */
+#end-screen .stats-box,
+#end-screen .stat-row,
+#end-screen .end-metrics,
+#end-screen div:has(> .stat-item) {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  margin: 14px 0 18px !important;
+}
+#end-screen .stat-item {
+  padding: 14px 10px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  text-align: center !important;
+}
+#practice-screen .top-bar,
+#practice-screen .lesson-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 12px !important;
+}
+#practice-screen .btn-secondary {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: 12px !important;
+}
+
+/* === Анимация нажатия клавиш на экранной клавиатуре (chast5) === */
+.key {
+  transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+}
+.key.pressed-ok {
+  transform: translateY(3px) scale(0.94) !important;
+  background: #10b981 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.85) !important;
+}
+.key.pressed-err {
+  transform: translateY(3px) scale(0.94) !important;
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.85) !important;
+}
+
+/* === Реалистичное 3D-продавливание механических клавиш (chast5) === */
+.keyboard .key {
+  border-bottom: 4px solid rgba(0, 0, 0, 0.48) !important;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.06s ease, border-bottom-width 0.06s ease, box-shadow 0.08s ease !important;
+}
+
+.keyboard .key.pressed-ok {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+  box-shadow: 0 0 0 2px #10b981, 0 1px 4px rgba(16, 185, 129, 0.5) !important;
+}
+
+.keyboard .key.pressed-err {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+  box-shadow: 0 0 0 2px #ef4444, 0 1px 4px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* === 3 счётчика в ряд на финальном экране Слепой печати (chast5) === */
+#end-screen .score-box + div,
+#end-screen .result-hero + div,
+#end-screen > div:nth-of-type(3) {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  margin: 14px 0 18px !important;
+}
+
+#end-screen .score-box + div > div,
+#end-screen .result-hero + div > div,
+#end-screen > div:nth-of-type(3) > div {
+  padding: 14px 10px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+/* Скрываем неактивные экраны симуляторов до начала смены */
+[style*='display: none'], [style*='display:none'], .hidden { display: none !important; }
+
+/* === Компактный, сбалансированный макет симуляторов (всё в один экран) === */
+.header, .topbar {
+  max-width: 980px !important;
+  margin: 0 auto 10px !important;
+  padding: 0 !important;
+}
+.header h1, .topbar h1 {
+  font-size: 20px !important;
+  margin-bottom: 4px !important;
+}
+.workspace {
+  max-width: 980px !important;
+  grid-template-columns: 1.12fr 0.88fr !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+.workspace .panel, .workspace .card {
+  padding: 16px 18px !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.panel-title {
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+  font-size: 14px !important;
+}
+.chat-box, .chat-window {
+  padding: 10px 12px !important;
+  margin-bottom: 10px !important;
+  max-height: 135px !important;
+  font-size: 13px !important;
+}
+.msg-client {
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+.tpl-list, .tpl-btns {
+  gap: 6px !important;
+  margin: 6px 0 10px !important;
+}
+.tpl-list button, .tpl-btns button {
+  padding: 8px 11px !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  border-radius: 9px !important;
+}
+.reply-area, #replyInput, #agentReply {
+  min-height: 68px !important;
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+}
+.crm-grid {
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+.crm-grid > div, .crm-field {
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+}
+#crmNote {
+  min-height: 64px !important;
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+}
+.workspace .panel .btn-primary {
+  margin-top: auto !important;
+  padding: 11px 14px !important;
+  font-size: 13.5px !important;
+}
+.workspace .panel .btn-secondary {
+  margin-top: 8px !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+}
+
+/* === Тонкая подгонка шрифтов и высоты симуляторов в один экран === */
+.workspace label,
+.workspace .step-title,
+.workspace .field-label,
+.workspace p:has(+ .tpl-list),
+.workspace p:has(+ .tpl-btns),
+.workspace p:has(+ textarea),
+.workspace p:has(+ select),
+.workspace div:has(> .tpl-list) > p,
+.workspace div:has(> textarea) > p {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--text-muted, #94a3b8) !important;
+  margin: 8px 0 5px !important;
+  line-height: 1.35 !important;
+}
+
+.workspace .panel, .workspace .card {
+  padding: 14px 16px !important;
+}
+
+.chat-box, .chat-window {
+  padding: 8px 10px !important;
+  margin-bottom: 6px !important;
+  max-height: 110px !important;
+}
+
+.tpl-list, .tpl-btns {
+  gap: 5px !important;
+  margin: 4px 0 6px !important;
+}
+
+.tpl-list button, .tpl-btns button {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+.reply-area, #replyInput, #agentReply, #crmNote {
+  min-height: 54px !important;
+  max-height: 72px !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+}
+
+.crm-grid {
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.crm-grid > div, .crm-field {
+  padding: 6px 10px !important;
+  font-size: 11.5px !important;
+}
+
+.workspace .panel .btn-primary {
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+}
+
+.workspace .panel .btn-secondary {
+  margin-top: 6px !important;
+  padding: 7px 12px !important;
+  font-size: 12.5px !important;
+}
+
+/* === Компактная плашка проверки и синяя кнопка "Следующий клиент" === */
+.workspace .step-lbl,
+.workspace .lbl,
+.workspace div[style*="font-weight"] {
+  font-size: 12px !important;
+  color: var(--text-muted, #94a3b8) !important;
+  margin: 6px 0 4px !important;
+}
+
+#feedback:not(:empty),
+.feedback:not(:empty),
+.feedback-msg:not(:empty) {
+  margin-top: 8px !important;
+  padding: 8px 12px !important;
+  border-radius: 10px !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+}
+
+#nextBtn {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35) !important;
+}
+
+/* === Скрытие рабочей зоны до нажатия "Начать смену" в chast16 и chast23 === */
+.start-screen:not([style*="display: none"]):not([style*="display:none"]) ~ .workspace,
+#startScreen:not([style*="display: none"]):not([style*="display:none"]) ~ .workspace {
+  display: none !important;
+}
+
+/* Выравнивание шапки банковского и голосового симуляторов по ширине карточки */
+.topbar {
+  max-width: 760px !important;
+  margin: 0 auto 14px !important;
+}
+body:has(.workspace[style*="grid"]) .topbar,
+body:has(.workspace:not([style*="none"])) .topbar {
+  max-width: 980px !important;
+}
+
+/* === Аккуратный бейдж "Смена: 18 клиентов" в шапке chast16 и chast23 === */
+.topbar > div:last-child,
+.topbar .shift-badge,
+.topbar span:last-child {
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+/* === Бейдж "Смена: 18 клиентов" в chast16 и chast23 === */
+.counter-pill, .pill-counter, #shiftCounter, #callCounter {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+/* === Бейдж "Смена: 18 клиентов" справа в шапке chast16 и chast23 === */
+.topbar-right > span,
+.topbar-right > div,
+.topbar .pill,
+.topbar .badge,
+#counter {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+/* =========================================================
+   ЕДИНОЕ ОФОРМЛЕНИЕ ДЛЯ БАНКОВСКОГО ЧАТА (chast16) И ГОЛОСА (chast23)
+   ========================================================= */
+
+/* 1. Бейдж "Смена: 18 клиентов" в Банковском чате */
+.topbar div:last-child,
+#shiftBadge,
+#statusPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+/* 2. Голосовой симулятор (chast23): кнопки управления звонком и микрофоном */
+.audio-controls, .voice-controls, .call-controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 10px 0 14px !important;
+}
+.audio-controls button, .voice-controls button, .call-controls button {
+  width: auto !important;
+  padding: 9px 14px !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  color: var(--text-main, #f1f5f9) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+.audio-controls button:hover, .voice-controls button:hover {
+  border-color: #3b82f6 !important;
+}
+
+/* Кнопка микрофона */
+#micBtn, .mic-btn {
+  width: 100% !important;
+  padding: 12px 16px !important;
+  border-radius: 12px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1.5px solid #3b82f6 !important;
+  color: #93c5fd !important;
+  font-weight: 700 !important;
+  margin: 8px 0 12px !important;
+  cursor: pointer;
+}
+#micBtn.recording, .mic-btn.recording {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+
+/* Подсказка оператору в карточке CRM */
+.tip-box, .hint-box, .operator-tip {
+  margin-top: 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* === Досье клиента и подсказка в Банковском симуляторе чата (chast16) === */
+.profile-list, .crm-profile, .client-card, #clientProfile {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+.profile-list > div, .crm-profile > div, .client-card > div, #clientProfile > div,
+.profile-row, .crm-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 7px 11px !important;
+  border-radius: 9px !important;
+  background: var(--bg-card-soft, #1e293b) !important;
+  border: 1px solid var(--border, #334155) !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+}
+
+.profile-row span:first-child, .crm-row span:first-child {
+  color: var(--text-muted, #94a3b8) !important;
+}
+
+.profile-row span:last-child, .crm-row span:last-child, .crm-row strong {
+  font-weight: 700 !important;
+  text-align: right !important;
+}
+
+.workspace .hint, .workspace .note-hint, .workspace small,
+.workspace p:has(strong) {
+  font-size: 12px !important;
+  color: var(--text-muted, #94a3b8) !important;
+  margin: 6px 0 10px !important;
+  line-height: 1.35 !important;
+}
+
+#counterText, .topbar-counter {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+/* === Бейдж справа в шапке .topbar (chast16 и chast23) === */
+.topbar > *:last-child:not(:first-child) {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+/* === Единый эталон шапки и меток шагов для всех 3 симуляторов === */
+
+/* 1. Метки шагов "1." и "2." слева — такого же размера и цвета, как "3." и "4." справа */
+.workspace .panel > div:not([class]),
+.workspace .card > div:not([class]) {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--text-muted, #94a3b8) !important;
+  margin: 6px 0 4px !important;
+  line-height: 1.35 !important;
+}
+
+/* 2. Шапка в chast16 и chast23: заголовок слева, синяя пилюля-счётчик справа на одной линии */
+.topbar {
+  max-width: 980px !important;
+  margin: 0 auto 12px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.topbar > *:last-child {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #60a5fa !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* === Единый размер всех меток шагов (1, 2, 3, 4) внутри симуляторов === */
+.workspace .panel label,
+.workspace .card label,
+.workspace .panel h3,
+.workspace .panel h4,
+.workspace .card h3,
+.workspace .card h4 {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--text-muted, #94a3b8) !important;
+  margin: 6px 0 4px !important;
+  line-height: 1.35 !important;
+  display: block !important;
+}
+
+/* === Светлая тема для внутренних элементов симуляторов === */
+html:not(.pk-dark-mode) .chat-box,
+html:not(.pk-dark-mode) .chat-window,
+html:not(.pk-dark-mode) .msg-client,
+html:not(.pk-dark-mode) .tpl-list button,
+html:not(.pk-dark-mode) .tpl-btns button,
+html:not(.pk-dark-mode) .crm-field,
+html:not(.pk-dark-mode) .crm-grid > div,
+html:not(.pk-dark-mode) .info-box,
+html:not(.pk-dark-mode) select {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Чуть шире рабочая зона симуляторов, чтобы подпись 2 не переносилась */
+.header, .topbar, .workspace { max-width: 1060px !important; }
+
+/* Гарантированное расширение рабочей зоны симуляторов до 1120px */
+body .header, body .topbar, body .workspace { max-width: 1120px !important; width: 100% !important; }
+
+/* Расширение body для страниц симуляторов */
+body:has(.workspace) { max-width: 1160px !important; margin: 0 auto !important; }
+
+/* Выравнивание всех шаблонов строго по левому краю */
+.tpl-list button, .tpl-btns button { justify-content: flex-start !important; text-align: left !important; }
