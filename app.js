@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+﻿document.addEventListener('DOMContentLoaded', function() {
   var MODULES = [
     { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
     { key: 'pk_course_mod7', title: '2. Установка и удаление ПО' },
@@ -282,3 +282,64 @@ document.addEventListener('DOMContentLoaded', function() {
 
   setInterval(checkFinish, 800);
 })();
+
+/* === Универсальный трекер "Пройдено" (pk_course_*) + автоотправка отчёта для 6 спецтренажёров === */
+(function() {
+  var file = location.pathname.split("/").pop();
+  var keyMap = {
+    "trenazher_goryachie_klavishi_chast3.html": "pk_course_hotkeys",
+    "trenazher_skorost_pechati_chast4.html": "pk_course_speed",
+    "trenazher_slepaya_pechat_chast5.html": "pk_course_blind",
+    "trenazher_simulyator_crm_chast10.html": "pk_course_sim_crm",
+    "trenazher_bank_simulyator_chast16.html": "pk_course_bank_sim",
+    "trenazher_bank_golos_simulyator_chast23.html": "pk_course_bank_voice"
+  };
+  var modKey = keyMap[file];
+  if (!modKey) return;
+
+  var startTs = Date.now();
+  var sent = false;
+
+  function checkFinish() {
+    if (sent) return;
+    var endEl = document.querySelector("#endScreen, #end-screen, .end-screen");
+    if (!endEl) return;
+    var style = window.getComputedStyle(endEl);
+    if (style.display === "none" || style.visibility === "hidden" || endEl.offsetParent === null) return;
+
+    sent = true;
+    var sec = Math.max(10, Math.round((Date.now() - startTs) / 1000));
+    var mins = Math.floor(sec / 60);
+    var remSec = sec % 60;
+    var timeStr = (mins > 0 ? mins + " мин " : "") + remSec + " сек";
+
+    var text = endEl.innerText || "";
+    var pctMatch = text.match(/(\d+)\s*%/);
+    var fracMatch = text.match(/(\d+)\s*(?:из|\/)\s*(\d+)/);
+    var resStr = fracMatch ? (fracMatch[1] + "/" + fracMatch[2]) : (pctMatch ? (pctMatch[1] + "%") : "100%");
+    var nameInput = document.querySelector("#studentName, #userName, input[placeholder*='имя' i]");
+    var student = (nameInput && nameInput.value.trim()) || localStorage.getItem("pk_user_name") || "Ученик";
+
+    try {
+      localStorage.setItem(modKey, resStr);
+      localStorage.setItem(modKey.replace("pk_course_", "pk_time_"), timeStr);
+    } catch (e) {}
+
+    try {
+      fetch("https://web3forms.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: "f2b120c1-911b-4ae7-926f-308594c6d946",
+          subject: "Автоотчёт: " + (document.title || file) + " (" + resStr + ")",
+          from_name: "Обучающий портал ПК",
+          message: "Ученик: " + student + "\nЗавершён модуль: " + (document.title || file) + "\nРезультат: " + resStr + "\nЗатраченное время: " + timeStr
+        })
+      });
+    } catch (e) {}
+  }
+
+  setInterval(checkFinish, 800);
+})();
+
+
