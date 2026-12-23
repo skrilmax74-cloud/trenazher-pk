@@ -283,7 +283,95 @@ function copyReport() {
   });
 }
 </script>
-<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script></body>
+<script>if(localStorage.getItem("pk_theme")==="dark"){const s=document.createElement("style");s.textContent="html{filter:invert(0.92) hue-rotate(180deg);background:#0f172a;min-height:100vh}img,svg,.emoji,.key-cap{filter:invert(1) hue-rotate(180deg)}";document.head.appendChild(s);}</script><script id="pk-wip-script">
+(function(){
+  const pageKey = 'pk_wip_' + location.pathname.split('/').pop().replace('.html', '');
+  const origSetItem = localStorage.setItem.bind(localStorage);
+
+  // Удаляем черновик, когда тест полностью завершён
+  localStorage.setItem = function(k, v) {
+    if (k && k.startsWith('pk_course_')) {
+      localStorage.removeItem(pageKey);
+    }
+    return origSetItem(k, v);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const startScreen = document.querySelector('#startScreen, #start-screen, .start-screen, .intro-card');
+    if (!startScreen) return;
+
+    // Отслеживаем клики по кнопкам перехода дальше и сохраняем прогресс
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || btn.dataset.wipAction) return;
+      setTimeout(() => {
+        try {
+          const idx = typeof currentIdx !== 'undefined' ? currentIdx : (typeof currentIndex !== 'undefined' ? currentIndex : (typeof idx !== 'undefined' ? idx : null));
+          const sc = typeof score !== 'undefined' ? score : (typeof correctCount !== 'undefined' ? correctCount : 0);
+          const nameInput = document.querySelector('input[type="text"]');
+          const uName = nameInput ? nameInput.value : '';
+          if (idx !== null && idx > 0) {
+            origSetItem(pageKey, JSON.stringify({ idx: idx, score: sc, name: uName }));
+          }
+        } catch (err) {}
+      }, 80);
+    });
+
+    // Проверяем, есть ли сохранённый черновик
+    const raw = localStorage.getItem(pageKey);
+    if (!raw) return;
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { return; }
+    if (!data || !data.idx || data.idx <= 0) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'pk-wip-banner';
+    banner.style.cssText = 'background:rgba(37,99,235,0.12);border:1.5px solid #3b82f6;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;';
+    banner.innerHTML = `
+      <div style="font-size:14px;line-height:1.4;">
+        <strong>⏸️ Есть незавершённое прохождение</strong><br>
+        <span style="opacity:0.85;">Вы остановились на шаге №${data.idx + 1} (набрано баллов: ${data.score})</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" data-wip-action="resume" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;">▶️ Продолжить</button>
+        <button type="button" data-wip-action="reset" style="background:transparent;color:inherit;border:1px solid currentColor;opacity:0.75;border-radius:8px;padding:8px 12px;cursor:pointer;">🔄 Начать заново</button>
+      </div>
+    `;
+    startScreen.insertBefore(banner, startScreen.firstChild);
+
+    banner.querySelector('[data-wip-action="reset"]').onclick = () => {
+      localStorage.removeItem(pageKey);
+      banner.remove();
+    };
+
+    banner.querySelector('[data-wip-action="resume"]').onclick = () => {
+      const nameInput = document.querySelector('input[type="text"]');
+      if (nameInput && data.name) nameInput.value = data.name;
+
+      const startBtn = startScreen.querySelector('button:not([data-wip-action])');
+      if (startBtn) startBtn.click();
+
+      setTimeout(() => {
+        try {
+          if (typeof currentIdx !== 'undefined') currentIdx = data.idx;
+          if (typeof currentIndex !== 'undefined') currentIndex = data.idx;
+          if (typeof score !== 'undefined') score = data.score;
+          if (typeof correctCount !== 'undefined') correctCount = data.score;
+
+          if (typeof renderQuestion === 'function') renderQuestion();
+          else if (typeof loadQuestion === 'function') loadQuestion();
+          else if (typeof showQuestion === 'function') showQuestion();
+          else if (typeof renderCase === 'function') renderCase();
+          else if (typeof loadCase === 'function') loadCase();
+          else if (typeof renderDialog === 'function') renderDialog();
+        } catch (err) {}
+      }, 60);
+    };
+  });
+})();
+</script>
+</body>
 </html>
+
 
 
