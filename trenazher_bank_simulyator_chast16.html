@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Банковский симулятор чата поддержки (18 диалогов)</title>
-<link rel="stylesheet" href="theme-pro.css?v=2"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
+<link rel="stylesheet" href="theme-pro.css?v=3"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
 <style>
   body, .container, .main-wrap, .topbar, .workspace { max-width: 1140px !important; }
   .topbar {
@@ -27,27 +27,17 @@
     white-space: nowrap !important;
   }
   .workspace { grid-template-columns: 1.2fr 0.8fr !important; }
-  .tpl-btns button, .tpl-list button {
-    justify-content: flex-start !important;
-    text-align: left !important;
-  }
-  .workspace label, .workspace .hint, .workspace small, .workspace p {
-    font-size: 12px !important;
-    color: #94a3b8 !important;
-    line-height: 1.35 !important;
-  }
+  .tpl-btns button, .tpl-list button { justify-content: flex-start !important; text-align: left !important; }
 </style>
+<style>#startScreen, .start-screen { display: block !important; } #bankStartCard.hidden, .start-screen.hidden, #startScreen[style*='none'], .start-screen[style*='none'] { display: none !important; }</style>
+
 <style>
-  .workspace select {
-    font-size: 12.5px !important;
-    padding: 8px 10px !important;
-    max-width: 100% !important;
-    text-overflow: ellipsis !important;
-  }
-  .workspace select option {
-    font-size: 12.5px !important;
-    padding: 4px 8px !important;
-  }
+  #bankStartCard { display: block !important; max-width: 760px !important; margin: 0 auto !important; }
+  #bankStartCard.is-started { display: none !important; }
+  body:has(#bankStartCard:not(.is-started)) .workspace,
+  body:has(#bankStartCard:not(.is-started)) #endScreen { display: none !important; }
+  body:has(#bankStartCard.is-started) .workspace { display: grid !important; }
+  body:has(#bankStartCard.is-started) .workspace[style*="none"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -58,14 +48,14 @@
       <h1>🏦 Банковский симулятор чата поддержки</h1>
       <p>Живая смена оператора: 18 клиентских обращений по всем банковским продуктам</p>
     </div>
-    <div style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;">Смена: 18 клиентов</span></div>
+    <div style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;"><span id="headerCounter">Смена: 18 клиентов</span></span></div>
   </div>
   <div class="progress-bar-wrap">
     <div class="progress-bar-fill" id="progressBar"></div>
   </div>
 
   <!-- СТАРТОВЫЙ ЭКРАН -->
-  <div class="start-screen" id="startScreen">
+  <div id="bankStartCard" class="card-intro">
     <h2>Готовы выйти на линию банковского чата?</h2>
     <p>
       В этой смене вам напишут <strong>18 реальных клиентов</strong> с вопросами по дебетовым и кредитным картам, «Кубышке», вкладам, кредитам, страховкам, СБП, 115-ФЗ, арестам ФССП, блокировкам ФНС и оспариванию операций (Чарджбэк).<br><br>
@@ -73,7 +63,7 @@
     </p>
     <input type="text" id="operatorName" class="input-name" placeholder="Введите ваше имя (необязательно)"><br>
     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="startShift()">🚀 Начать смену (18 диалогов)</button>
+      <button class="btn btn-primary" onclick="document.getElementById('bankStartCard').classList.add('is-started'); startShift(); if(typeof renderCase==='function') renderCase();">🚀 Начать смену (18 диалогов)</button>
       <a href="index.html" class="btn btn-secondary">← Вернуться в главное меню</a>
     </div>
   </div>
@@ -160,7 +150,7 @@
     <p id="finalText">Вы успешно отработали все 18 клиентских диалогов, включая сложные кейсы по 115-ФЗ, ФССП, ФНС и процедуре чарджбэка.</p>
     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
       <button class="btn btn-primary" onclick="downloadReport()">💾 Сохранить отчёт (.txt)</button>
-      <button class="btn btn-success" onclick="restartShift()">🔄 Пройти смену ещё раз</button>
+      <button class="btn btn-success" onclick="document.getElementById('bankStartCard').classList.add('is-started'); startShift(); if(typeof renderCase==='function') renderCase();">🔄 Пройти смену ещё раз</button>
       <a href="index.html" class="btn btn-secondary">← В главное меню курса</a>
     </div>
   </div>
@@ -632,7 +622,7 @@ function startShift() {
   currentIdx = 0;
   score = 0;
   shiftLog = [];
-  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('bankStartCard').style.display = 'none';
   document.getElementById('endScreen').style.display = 'none';
   document.getElementById('workspace').style.display = 'grid';
   renderCase();
@@ -641,7 +631,7 @@ function startShift() {
 function renderCase() {
   caseSolved = false;
   const c = CASES[currentIdx];
-  document.getElementById('headerCounter').textContent = `Обращение ${currentIdx + 1} из ${CASES.length}`;
+  if(document.getElementById('headerCounter')) document.getElementById('headerCounter').textContent = `Обращение ${currentIdx + 1} из ${CASES.length}`;
   document.getElementById('stepIndicator').textContent = `${currentIdx + 1} / ${CASES.length}`;
   document.getElementById('progressBar').style.width = `${(currentIdx / CASES.length) * 100}%`;
 
@@ -756,7 +746,7 @@ function finishShift() {
   document.getElementById('workspace').style.display = 'none';
   document.getElementById('endScreen').style.display = 'block';
   document.getElementById('progressBar').style.width = '100%';
-  document.getElementById('headerCounter').textContent = 'Смена завершена';
+  if(document.getElementById('headerCounter')) document.getElementById('headerCounter').textContent = 'Смена завершена';
   document.getElementById('finalScore').textContent = `${score} / ${CASES.length}`;
 
   try {
@@ -1031,12 +1021,9 @@ function downloadReport() {
   };
 })();
 </script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
-
-
-
 
 
 

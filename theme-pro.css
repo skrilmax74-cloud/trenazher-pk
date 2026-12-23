@@ -1090,7 +1090,7 @@ html:not(.pk-dark-mode) #app .pk-option.active:hover {
 .workspace {
   max-width: 1120px !important;
   margin: 0 auto !important;
-  display: grid !important;
+  display: grid;
   grid-template-columns: 1.15fr 0.85fr !important;
   gap: 20px !important;
   align-items: start !important;
@@ -2154,3 +2154,10 @@ body:has(.workspace) { max-width: 1160px !important; margin: 0 auto !important; 
 
 /* Выравнивание всех шаблонов строго по левому краю */
 .tpl-list button, .tpl-btns button { justify-content: flex-start !important; text-align: left !important; }
+
+/* Гарантированный показ зелёной плашки Пройдено */
+body .card.done .status-badge, body .card.completed .status-badge { display: inline-flex !important; align-items: center !important; padding: 3px 10px !important; border-radius: 999px !important; background: rgba(16, 185, 129, 0.16) !important; border: 1px solid rgba(16, 185, 129, 0.4) !important; color: #34d399 !important; font-size: 11.5px !important; font-weight: 700 !important; }
+/* Гарантируем скрытие рабочей зоны до нажатия Начать смену */
+.workspace[style*="display: none"], .workspace[style*="display:none"] { display: none !important; }
+/* Гарантированное скрытие рабочей зоны симулятора, пока открыт стартовый экран */
+.workspace.hidden, #workspace.hidden, #startScreen:not(.hidden) ~ #workspace, .start-screen:not(.hidden) ~ .workspace { display: none !important; }

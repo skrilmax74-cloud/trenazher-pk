@@ -97,16 +97,41 @@ document.addEventListener('DOMContentLoaded', function() {
 
       if (val) {
         doneCount++;
-        card.classList.add('done', 'completed');
+        card.classList.add('done', 'completed'); var mb = card.querySelector('.mod-badge'); if (mb) mb.style.whiteSpace = 'nowrap';
         if (!badge) {
           badge = document.createElement('div');
           badge.className = 'status-badge';
-          badge.style.cssText = 'margin-top:8px;font-size:12px;font-weight:600;color:#16a34a;';
+          badge.style.setProperty('display', 'inline-flex', 'important');
+        badge.style.setProperty('visibility', 'visible', 'important');
+        badge.style.setProperty('opacity', '1', 'important');
+        badge.style.setProperty('align-items', 'center', 'important');
+        badge.style.setProperty('padding', '3px 10px', 'important');
+        badge.style.setProperty('border-radius', '999px', 'important');
+        badge.style.setProperty('background', 'rgba(16, 185, 129, 0.16)', 'important');
+        badge.style.setProperty('border', '1px solid rgba(16, 185, 129, 0.4)', 'important');
+        badge.style.setProperty('color', '#34d399', 'important');
+        badge.style.setProperty('font-size', '11.5px', 'important');
+        badge.style.setProperty('font-weight', '700', 'important');
           card.appendChild(badge);
         }
-        var extra = (val !== 'done' && val !== 'true') ? ' (' + val + ')' : '';
+        badge.style.setProperty('display', 'inline-flex', 'important');
+        badge.style.setProperty('visibility', 'visible', 'important');
+        badge.style.setProperty('opacity', '1', 'important');
+        badge.style.setProperty('align-items', 'center', 'important');
+        badge.style.setProperty('padding', '3px 10px', 'important');
+        badge.style.setProperty('border-radius', '999px', 'important');
+        badge.style.setProperty('background', 'rgba(16, 185, 129, 0.16)', 'important');
+        badge.style.setProperty('border', '1px solid rgba(16, 185, 129, 0.4)', 'important');
+        badge.style.setProperty('color', '#34d399', 'important');
+        badge.style.setProperty('font-size', '11.5px', 'important');
+        badge.style.setProperty('font-weight', '700', 'important');
+        var parsedVal = val;
+if (val && val.trim().startsWith('{')) {
+  try { var obj = JSON.parse(val); parsedVal = obj.label || obj.score || 'done'; } catch(e) {}
+}
+var shortVal = String(parsedVal).replace(/\s*\(\d+%\)/, '').replace(' из ', '/'); var extra = (shortVal !== 'done' && shortVal !== 'true') ? ' • ' + shortVal : '';
         var timeStr = timeVal ? ' • ⏱ ' + timeVal : '';
-        badge.textContent = '✅ Пройдено' + extra + timeStr;
+        badge.textContent = '✅ Пройдено' + extra;
       } else {
         card.classList.remove('done', 'completed');
         if (badge) badge.remove();
@@ -139,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (val) {
           doneCount++;
-          var info = (val !== 'done' && val !== 'true') ? ' — ' + val : '';
+          var info = (shortVal !== 'done' && shortVal !== 'true') ? ' — ' + val : '';
           var tInfo = tVal ? ' (⏱ ' + tVal + ')' : '';
           lines.push('✅ ' + m.title + info + tInfo);
         } else {
