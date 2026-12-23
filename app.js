@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
   var MODULES = [
     { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
     { key: 'pk_course_mod7', title: '2. Установка и удаление ПО' },
@@ -80,7 +80,7 @@
   // 3. Обновление прогресса и карточек
   function updateProgress() {
     var doneCount = 0;
-    var cards = document.querySelectorAll('.card, .module-card');
+    var cards = document.querySelectorAll('.card, .module-card, a[href*="chast"]');
 
     cards.forEach(function(card) {
       var modKey = card.getAttribute('data-key') || card.getAttribute('data-mod');
@@ -216,83 +216,17 @@
   });
 });
 
-/* === Универсальный трекер "Пройдено" + автоотправка отчёта для 6 спецтренажёров === */
-(function() {
-  var file = location.pathname.split("/").pop();
-  var specialFiles = [
-    "trenazher_goryachie_klavishi_chast3.html",
-    "trenazher_skorost_pechati_chast4.html",
-    "trenazher_slepaya_pechat_chast5.html",
-    "trenazher_simulyator_crm_chast10.html",
-    "trenazher_bank_simulyator_chast16.html",
-    "trenazher_bank_golos_simulyator_chast23.html"
-  ];
-  if (specialFiles.indexOf(file) === -1) return;
-
-  var startTs = Date.now();
-  var sent = false;
-
-  function checkFinish() {
-    if (sent) return;
-    var endEl = document.querySelector("#endScreen, #end-screen, .end-screen");
-    if (!endEl) return;
-    var style = window.getComputedStyle(endEl);
-    if (style.display === "none" || style.visibility === "hidden" || endEl.offsetParent === null) return;
-
-    sent = true;
-    var sec = Math.max(10, Math.round((Date.now() - startTs) / 1000));
-    var text = endEl.innerText || "";
-    var pctMatch = text.match(/(\d+)\s*%/);
-    var fracMatch = text.match(/(\d+)\s*(?:из|\/)\s*(\d+)/);
-    var pct = pctMatch ? parseInt(pctMatch[1], 10) : (fracMatch ? Math.round((+fracMatch[1] / +fracMatch[2]) * 100) : 100);
-    var nameInput = document.querySelector("#studentName, #userName, input[placeholder*='имя' i]");
-    var student = (nameInput && nameInput.value.trim()) || localStorage.getItem("pk_student_name") || "Ученик";
-
-    try {
-      var st = JSON.parse(localStorage.getItem("pk_theme") || "{}");
-      st[file] = {
-        title: document.title || file,
-        pct: pct,
-        score: fracMatch ? +fracMatch[1] : pct,
-        total: fracMatch ? +fracMatch[2] : 100,
-        timeSec: sec,
-        passed: true,
-        date: new Date().toLocaleDateString("ru-RU")
-      };
-      localStorage.setItem("pk_theme", JSON.stringify(st));
-    } catch (e) {}
-
-    if ("") {
-      try {
-        fetch("", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            _subject: "Отчёт: " + (document.title || file) + " (" + pct + "%)",
-            Ученик: student,
-            Модуль: document.title || file,
-            Результат: pct + "%",
-            Время_сек: sec,
-            Детали: text.replace(/\s+/g, " ").trim().slice(0, 500)
-          })
-        });
-      } catch (e) {}
-    }
-  }
-
-  setInterval(checkFinish, 800);
-})();
 
 /* === Универсальный трекер "Пройдено" (pk_course_*) + автоотправка отчёта для 6 спецтренажёров === */
 (function() {
   var file = location.pathname.split("/").pop();
   var keyMap = {
-    "trenazher_goryachie_klavishi_chast3.html": "pk_course_hotkeys",
-    "trenazher_skorost_pechati_chast4.html": "pk_course_speed",
-    "trenazher_slepaya_pechat_chast5.html": "pk_course_blind",
-    "trenazher_simulyator_crm_chast10.html": "pk_course_sim_crm",
-    "trenazher_bank_simulyator_chast16.html": "pk_course_bank_sim",
-    "trenazher_bank_golos_simulyator_chast23.html": "pk_course_bank_voice"
+    "trenazher_goryachie_klavishi_chast3.html": "pk_course_mod3",
+    "trenazher_skorost_pechati_chast4.html": "pk_course_mod4",
+    "trenazher_slepaya_pechat_chast5.html": "pk_course_mod5",
+    "trenazher_simulyator_crm_chast10.html": "pk_course_mod10",
+    "trenazher_bank_simulyator_chast16.html": "pk_course_mod16",
+    "trenazher_bank_golos_simulyator_chast23.html": "pk_course_mod23"
   };
   var modKey = keyMap[file];
   if (!modKey) return;
@@ -341,5 +275,3 @@
 
   setInterval(checkFinish, 800);
 })();
-
-
