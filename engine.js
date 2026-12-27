@@ -1,8 +1,8 @@
-﻿(function(){
+(function(){
   if (window.MODULE_CONFIG && Array.isArray(window.MODULE_CONFIG.questions)) {
     window.MODULE_CONFIG.questions = window.MODULE_CONFIG.questions.map(function(q) {
       var list = q.options || q.opts || q.answers || q.variants || q.choices || [];
-      var corr = (q.correct !== undefined) ? q.correct : ((q.answer !== undefined) ? q.answer : ((q.right !== undefined) ? q.right : (q.correctIndex !== undefined ? q.correctIndex : 0)));
+      var corr = ((q.correct !== undefined ? q.correct : q.ans) !== undefined) ? (q.correct !== undefined ? q.correct : q.ans) : ((q.answer !== undefined) ? q.answer : ((q.right !== undefined) ? q.right : (q.correctIndex !== undefined ? q.correctIndex : 0)));
       if (typeof corr === 'string' && list.indexOf(corr) !== -1) corr = list.indexOf(corr);
       return Object.assign({}, q, {
         question: q.question || q.q || q.text || q.title || '',
@@ -101,7 +101,7 @@
   function prepareQuestions() {
     return rawQuestions.map(function (q) {
       const opts = Array.isArray(q.options) ? q.options : (Array.isArray(q.answers) ? q.answers : []);
-      const correctIdx = typeof q.correct === "number" ? q.correct : (typeof q.answer === "number" ? q.answer : 0);
+      const correctIdx = typeof (q.correct !== undefined ? q.correct : q.ans) === "number" ? (q.correct !== undefined ? q.correct : q.ans) : (typeof q.answer === "number" ? q.answer : 0);
       const mapped = opts.map(function (text, idx) {
         return { text: text, isCorrect: idx === correctIdx };
       });
@@ -515,5 +515,3 @@
 
   renderStart();
 })();
-
-
