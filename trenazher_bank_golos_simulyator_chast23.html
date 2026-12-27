@@ -597,11 +597,13 @@
       recognition.start();
     }
 
-    function evaluateCall() {
+    async function evaluateCall() {
       if (solved) return;
       stopSpeech();
       const raw = document.getElementById("operatorReply").value.trim();
       const fb = document.getElementById("feedbackBox");
+      const checkBtn = document.getElementById("checkBtn");
+
       if (raw.length < 10) {
         fb.style.display = "block";
         fb.style.background = "rgba(239,68,68,0.16)";
@@ -611,35 +613,75 @@
         return;
       }
 
-      const low = raw.toLowerCase();
       const c = CALLS[idx];
-      const polite = /(здравствуй|добрый|приветств|извин|простите|пожалуйста|рад помочь)/.test(low);
-      const hasForbidden = c.forbidden.some(f => low.includes(f));
-      const matchedKeys = c.keywords.filter(k => low.includes(k));
+      checkBtn.disabled = true;
+      checkBtn.textContent = "🤖 ИИ-наставник проверяет ответ...";
+
+      let passed = false;
+      let feedbackText = "";
+      let usedBackend = false;
+
+      try {
+        const apiBase = window.location.port === "8000" ? "" : "http://localhost:8000";
+        const crmStr = c.crm.map(r => r[0] + ": " + r[1]).join("; ");
+        const resp = await fetch(apiBase + "/api/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic: c.topic,
+            client_speech: c.speech,
+            crm_info: crmStr,
+            expected_tip: c.tip,
+            operator_reply: raw
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          passed = Boolean(data.passed);
+          feedbackText = data.feedback || "";
+          usedBackend = true;
+        }
+      } catch (e) {}
+
+      if (!usedBackend) {
+        const low = raw.toLowerCase();
+        const polite = /(здравствуй|добрый|приветств|извин|простите|пожалуйста|рад помочь)/.test(low);
+        const hasForbidden = c.forbidden.some(f => low.includes(f));
+        const matchedKeys = c.keywords.filter(k => low.includes(k));
+        passed = !hasForbidden && matchedKeys.length >= 1;
+        if (passed) {
+          feedbackText = polite
+            ? "✅ Отлично! Звонок отработан вежливо и точно по регламенту банка."
+            : "✅ Суть решения верная! На реальной линии не забывайте добавлять приветствие в начале разговора.";
+        } else {
+          feedbackText = hasForbidden
+            ? "⚠️ Обнаружена нежелательная фраза! Старайтесь отвечать конструктивно по регламенту."
+            : `⚠️ Не хватило ключевых деталей из карточки CRM. Ориентир: ${c.tip}`;
+        }
+      }
 
       solved = true;
-      if (!hasForbidden && matchedKeys.length >= 1) {
+      checkBtn.disabled = false;
+      checkBtn.textContent = "📤 Оценить ответ и завершить звонок";
+
+      if (passed) {
         score++;
         fb.style.display = "block";
         fb.style.background = "rgba(16,185,129,0.16)";
         fb.style.border = "1px solid rgba(16,185,129,0.4)";
         fb.style.color = "#6ee7b7";
-        fb.textContent = polite
-          ? "✅ Отлично! Звонок отработан вежливо и точно по регламенту банка."
-          : "✅ Суть решения верная! На реальной линии не забывайте добавлять приветствие в начале разговора.";
+        fb.textContent = feedbackText;
         logList.push(`✅ Звонок ${idx + 1} (${c.topic}) — зачтено`);
       } else {
         fb.style.display = "block";
         fb.style.background = "rgba(245,158,11,0.16)";
         fb.style.border = "1px solid rgba(245,158,11,0.4)";
         fb.style.color = "#fcd34d";
-        fb.textContent = hasForbidden
-          ? "⚠️ Обнаружена нежелательная фраза! Старайтесь отвечать конструктивно по регламенту."
-          : `⚠️ Не хватило ключевых деталей из карточки CRM. Ориентир: ${c.tip}`;
+        fb.textContent = feedbackText;
         logList.push(`⚠️ Звонок ${idx + 1} (${c.topic}) — неполный ответ`);
       }
 
-      document.getElementById("checkBtn").style.display = "none";
+      checkBtn.style.display = "none";
       const nextBtn = document.getElementById("nextCallBtn");
       nextBtn.style.display = "inline-flex";
       nextBtn.textContent = idx + 1 < CALLS.length ? "Следующий звонок →" : "Завершить голосовую смену ✓";
@@ -674,6 +716,7 @@
       try {
         localStorage.setItem("pk_course_mod23", resStr);
         localStorage.setItem("pk_time_mod23", timeStr);
+        localStorage.setItem("pk_details_mod23", logList.join("\n"));
       } catch (e) {}
     }
 
@@ -683,6 +726,6 @@
 
     checkSavedWip();
   </script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

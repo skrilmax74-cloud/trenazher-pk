@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru" class="pk-dark-mode">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Модуль 26 • Практикум расчётов: кэшбэк, вклады и грейс</title>
+  <script>
+    if (localStorage.getItem("pk_theme") === "dark" || localStorage.getItem("pk_dark_mode") === "1" || !localStorage.getItem("pk_theme")) {
+      document.documentElement.classList.add("pk-dark-mode");
+    }
+  </script>
+  <link rel="stylesheet" href="theme-pro.css?v=3">
+  <style>
+    .f-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin:14px 0 18px; }
+    .f-item { background:var(--surface-2, rgba(15,23,42,0.55)); border:1px solid var(--border, #263349); border-radius:12px; padding:12px; font-size:13px; line-height:1.45; }
+    .f-item b { color:#60a5fa; display:block; margin-bottom:4px; }
+    .task-panel { background:var(--surface-2, rgba(15,23,42,0.55)); border:1px solid var(--border, #2a3954); border-radius:14px; padding:18px; }
+    .mini-calc { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border, #2a3954); }
+    .fb-ok { background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.4); color:#34d399; padding:12px 14px; border-radius:10px; margin-top:12px; font-size:13.5px; line-height:1.5; }
+    .fb-err { background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#f87171; padding:12px 14px; border-radius:10px; margin-top:12px; font-size:13.5px; line-height:1.5; }
+    #ansInput { width:230px; height:42px; margin:0; padding:0 14px; border-radius:12px; background:var(--surface, #0f172a); color:var(--text, #f8fafc); border:1px solid var(--border, #334155); font-size:14.5px; outline:none; -moz-appearance:textfield; }
+    #ansInput:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.2); }
+    #ansInput::-webkit-outer-spin-button, #ansInput::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="pk-card pk-animate-in">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="pk-badge">Банковский блок • Практикум расчётов</span>
+        
+      </div>
+
+      <h1 class="pk-title">Практикум расчётов: кэшбэк, вклады и комиссии</h1>
+      <p class="pk-subtitle">Изучите шпаргалку с формулами и решите 12 клиентских расчётных задач. Можно нажимать <b>Enter</b> для быстрой проверки.</p>
+
+      <div class="f-grid">
+        <div class="f-item"><b>1. Кэшбэк с месячным лимитом</b>Сумма × (% кэшбэка / 100). Если вышло больше лимита (обычно 3 000 ₽) — начисляется ровно лимит.</div>
+        <div class="f-item"><b>2. Проценты по вкладу (за 30 дн)</b>Сумма × (Годовая ставка / 100) × (30 / 365). При досрочном закрытии срочного вклада — пересчёт под 0,01%.</div>
+        <div class="f-item"><b>3. Переводы по СБП</b>Самому себе между своими счетами — до 30 млн ₽/мес (0 ₽). Другим людям — до 100 000 ₽/мес бесплатно, свыше — 0,5% с превышения.</div>
+        <div class="f-item"><b>4. Кредитка и страховка</b>Для сохранения грейса погашается вся сумма трат за расчётный период. Возврат страховки в период охлаждения (30 дн) — 100% суммы.</div>
+      </div>
+
+      <div class="pk-field" style="margin-bottom:14px;">
+        <label for="studentName26">Твоё имя (для отчёта в журнал):</label>
+        <input type="text" id="studentName26" placeholder="Введите имя...">
+      </div>
+
+      <div id="quizArea" class="task-panel">
+        <div style="display:flex;justify-content:space-between;font-size:13px;opacity:0.8;margin-bottom:10px;">
+          <span id="stepLabel">Задача 1 из 12</span>
+          <span id="scoreLabel">Верно: 0</span>
+        </div>
+        <div id="taskText" style="font-size:15.5px;line-height:1.55;font-weight:500;"></div>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;">
+          <input type="number" id="ansInput" placeholder="Введите ответ (в ₽)..." >
+          <button type="button" id="checkBtn" class="pk-btn pk-btn-primary" style="width:auto;margin:0;padding:10px 20px;">Проверить (Enter)</button>
+          <button type="button" id="nextBtn" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:10px 20px;display:none;">Дальше (Enter) →</button>
+        </div>
+
+        <div id="fbBox" style="display:none;"></div>
+
+        <div class="mini-calc">
+          <span style="font-size:12.5px;opacity:0.8;">🖩 Калькулятор:</span>
+          <input type="text" id="calcExpr" placeholder="Например: 120000 * 0.05" style="width:200px;height:36px;margin:0;padding:0 10px;font-size:13px;">
+          <button type="button" id="calcRun" class="pk-btn pk-btn-secondary" style="width:auto;height:36px;margin:0;padding:0 14px;font-size:13px;">=</button>
+          <span id="calcRes" style="font-size:14px;color:#34d399;font-weight:700;"></span>
+        </div>
+      </div>
+
+      <div id="endArea" style="display:none;text-align:center;padding:16px 0;">
+        <h2 id="endTitle" style="margin:0 0 8px;"></h2>
+        <p id="endSub" style="opacity:0.8;margin:0 0 16px;"></p>
+        <div id="endMistakes" style="text-align:left;margin-bottom:16px;"></div>
+        <a href="index.html" class="pk-btn pk-btn-primary pk-btn-block" style="text-decoration:none;">← Вернуться в главное меню</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    const TASKS = [
+      { q: "Покупка в категории «Супермаркеты» на 40 000 ₽ с кэшбэком 5%. Месячный лимит кэшбэка — 3 000 ₽. Сколько рублей кэшбэка получит клиент?", ans: 2000, tol: 1, explain: "40 000 × 5% = 2 000 ₽ (меньше лимита 3 000 ₽)." },
+      { q: "Повышенный кэшбэк 10% на «Путешествия», месячный лимит — 3 000 ₽. Клиент купил авиабилеты за 45 000 ₽. Сколько рублей кэшбэка он получит?", ans: 3000, tol: 1, explain: "10% от 45 000 ₽ = 4 500 ₽, но срабатывает лимит — начислится ровно 3 000 ₽." },
+      { q: "Базовый кэшбэк 1% на все покупки, а в категории «Аптеки» — 7%. Клиент потратил 15 000 ₽ на обычные покупки и 10 000 ₽ в аптеках (лимит 3 000 ₽). Сколько рублей составит общий кэшбэк?", ans: 850, tol: 1, explain: "15 000 × 1% (150 ₽) + 10 000 × 7% (700 ₽) = 850 ₽." },
+      { q: "Бесплатный лимит СБП 100 000 ₽/мес уже исчерпан. Клиент переводит другу ещё 60 000 ₽ по СБП. Какая комиссия (в рублях) спишется по тарифу 0,5%?", ans: 300, tol: 1, explain: "60 000 × 0,005 = 300 ₽." },
+      { q: "Клиент переводит 250 000 ₽ другому человеку по СБП (впервые за месяц, лимит 100 000 ₽ свободен). Сколько рублей составит комиссия 0,5% с суммы превышения?", ans: 750, tol: 1, explain: "(250 000 − 100 000) × 0,005 = 750 ₽." },
+      { q: "Клиент переводит 1 500 000 ₽ со своего счёта в другом банке на свою карту у нас по СБП. Сколько рублей составит комиссия?", ans: 0, tol: 0, explain: "Переводы самому себе между своими счетами по СБП бесплатны до 30 млн ₽/мес — комиссия 0 ₽." },
+      { q: "Клиент переводит другому человеку 600 000 ₽ по СБП (бесплатный лимит 100 000 ₽ исчерпан). По тарифу комиссия 0,5%, но максимум 1 500 ₽ за перевод. Сколько рублей спишется?", ans: 1500, tol: 1, explain: "0,5% от 600 000 ₽ = 3 000 ₽, но срабатывает потолок комиссии СБП по закону — максимум 1 500 ₽." },
+      { q: "По кредитке потрачено 38 000 ₽ за расчётный период. Клиент внёс 20 000 ₽. Сколько рублей осталось доплатить до конца грейс-периода, чтобы не платить проценты?", ans: 18000, tol: 1, explain: "38 000 − 20 000 = 18 000 ₽." },
+      { q: "Клиент снял с кредитки 10 000 ₽ в банкомате. Комиссия по тарифу: 3,9% + 390 ₽. Сколько рублей комиссии спишется сразу за эту операцию?", ans: 780, tol: 1, explain: "10 000 × 3,9% (390 ₽) + 390 ₽ = 780 ₽." },
+      { q: "Вклад 365 000 ₽ под 18% годовых без капитализации. Сколько рублей процентов начислится за 30 дней? (Сумма × 0,18 × 30 / 365)", ans: 5400, tol: 5, explain: "365 000 × 0,18 × 30 / 365 = 5 400 ₽." },
+      { q: "На накопительном счёте весь месяц лежало 730 000 ₽ под 15% годовых. Сколько рублей процентов начислится за 30 дней? (730 000 × 0,15 × 30 / 365)", ans: 9000, tol: 5, explain: "730 000 × 0,15 × 30 / 365 = 300 × 30 = 9 000 ₽." },
+      { q: "Клиент отказался от добровольной страховки за 24 000 ₽ на 10-й день (внутри 30-дневного периода охлаждения). Сколько рублей ему вернут?", ans: 24000, tol: 1, explain: "В период охлаждения (30 дней) возвращается 100% премии — 24 000 ₽." }
+    ];
+    let idx = 0, score = 0, mistakes = [], answered = false;
+    const startTs = Date.now();
+    const nameInp = document.getElementById("studentName26");
+    nameInp.value = localStorage.getItem("pk_user_name") || "";
+    nameInp.addEventListener("input", () => localStorage.setItem("pk_user_name", nameInp.value.trim()));
+
+    function renderTask() {
+      answered = false;
+      const t = TASKS[idx];
+      document.getElementById("stepLabel").textContent = "Задача " + (idx + 1) + " из " + TASKS.length;
+      document.getElementById("scoreLabel").textContent = "Верно: " + score;
+      document.getElementById("taskText").textContent = t.q;
+      const inp = document.getElementById("ansInput");
+      inp.value = "";
+      inp.disabled = false;
+      inp.focus();
+      document.getElementById("checkBtn").style.display = "inline-flex";
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("fbBox").style.display = "none";
+    }
+
+    function runCalc() {
+      try {
+        const expr = document.getElementById("calcExpr").value.replace(/[^0-9+\-*/().\s]/g, "");
+        if (!expr) return;
+        const val = Function('"use strict";return (' + expr + ')')();
+        document.getElementById("calcRes").textContent = Number.isFinite(val) ? ("= " + Math.round(val * 100) / 100) : "Ошибка";
+      } catch (e) { document.getElementById("calcRes").textContent = "Ошибка"; }
+    }
+    document.getElementById("calcRun").onclick = runCalc;
+    document.getElementById("calcExpr").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runCalc(); } });
+
+    function checkAnswer() {
+      if (answered) return;
+      const raw = document.getElementById("ansInput").value.trim().replace(",", ".");
+      if (raw === "") return;
+      answered = true;
+      const userVal = Number(raw);
+      const t = TASKS[idx];
+      const ok = Math.abs(userVal - t.ans) <= t.tol;
+      const fb = document.getElementById("fbBox");
+      fb.style.display = "block";
+      if (ok) {
+        score++;
+        fb.className = "fb-ok";
+        fb.innerHTML = "✅ <b>Верно!</b> " + t.explain;
+      } else {
+        fb.className = "fb-err";
+        fb.innerHTML = "❌ <b>Неверно (ваш ответ: " + userVal + " ₽, правильный: " + t.ans + " ₽).</b><br>" + t.explain;
+        mistakes.push((mistakes.length + 1) + ". Задача: " + t.q + "\n   ❌ Введено: " + userVal + " ₽\n   ✅ Верно: " + t.ans + " ₽ (" + t.explain + ")");
+      }
+      document.getElementById("scoreLabel").textContent = "Верно: " + score;
+      document.getElementById("ansInput").disabled = true;
+      document.getElementById("checkBtn").style.display = "none";
+      const nb = document.getElementById("nextBtn");
+      nb.style.display = "inline-flex";
+      nb.textContent = (idx + 1 < TASKS.length) ? "Дальше (Enter) →" : "Завершить практикум";
+      nb.focus();
+    }
+
+    function goNext() {
+      idx++;
+      if (idx < TASKS.length) renderTask();
+      else finishPractice();
+    }
+
+    document.getElementById("checkBtn").onclick = checkAnswer;
+    document.getElementById("nextBtn").onclick = goNext;
+    document.getElementById("ansInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); checkAnswer(); } });
+
+    function finishPractice() {
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("endArea").style.display = "block";
+      const pct = Math.round((score / TASKS.length) * 100);
+      const sec = Math.max(1, Math.round((Date.now() - startTs) / 1000));
+      const timeStr = sec >= 60 ? (Math.floor(sec/60) + " мин " + (sec%60) + " сек") : (sec + " сек");
+      const resText = score + " из " + TASKS.length + " (" + pct + "%)";
+      const detText = mistakes.join("\n\n");
+
+      document.getElementById("endTitle").textContent = "Практикум завершён: " + resText;
+      document.getElementById("endSub").textContent = "Затраченное время: " + timeStr + ". Результат сохранён в журнал.";
+      if (mistakes.length > 0) {
+        document.getElementById("endMistakes").innerHTML = '<div class="fb-err"><b>Разбор ошибок:</b><br><br>' + detText.replace(/\n/g, "<br>") + '</div>';
+      }
+
+      localStorage.setItem("pk_course_mod26", resText);
+      localStorage.setItem("pk_time_mod26", timeStr);
+      localStorage.setItem("pk_details_mod26", detText);
+
+      fetch("https://web3forms.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: "",
+          subject: "Отчёт по курсу: Модуль 26 (Практикум расчётов)",
+          from_name: nameInp.value.trim() || localStorage.getItem("pk_user_name") || "Ученик",
+          message: "Ученик: " + (nameInp.value.trim() || localStorage.getItem("pk_user_name") || "Ученик") + "\nМодуль: 26. Практикум расчётов: кэшбэк, вклады и комиссии\nРезультат: " + resText + "\nВремя: " + timeStr + (detText ? ("\n\nРазбор ошибок:\n" + detText) : "\n\nВсе задачи решены без ошибок!")
+        })
+      }).catch(function() {});
+
+      fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          student_name: nameInp.value.trim() || localStorage.getItem("pk_user_name") || "Ученик",
+          module_key: "pk_course_mod26",
+          module_title: "26. Практикум расчётов: кэшбэк, вклады и комиссии",
+          result_text: resText,
+          score_pct: pct,
+          duration_text: timeStr,
+          details_text: detText
+        })
+      }).catch(function() {});
+    }
+
+    renderTask();
+  </script>
+  <script src="app.js?v=15"></script>
+</body>
+</html>

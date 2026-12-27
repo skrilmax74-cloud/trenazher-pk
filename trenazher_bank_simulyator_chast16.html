@@ -32,23 +32,21 @@
 <style>#startScreen, .start-screen { display: block !important; } #bankStartCard.hidden, .start-screen.hidden, #startScreen[style*='none'], .start-screen[style*='none'] { display: none !important; }</style>
 
 <style>
-  #bankStartCard { display: block !important; max-width: 760px !important; margin: 0 auto !important; }
+  #bankStartCard { display: block !important; max-width: 1140px !important; width: 100% !important; margin: 0 auto !important; }
   #bankStartCard.is-started { display: none !important; }
   body:has(#bankStartCard:not(.is-started)) .workspace,
   body:has(#bankStartCard:not(.is-started)) #endScreen { display: none !important; }
   body:has(#bankStartCard.is-started) .workspace { display: grid !important; }
   body:has(#bankStartCard.is-started) .workspace[style*="none"] { display: none !important; }
 </style>
+<style>body .container, body .container > div, #bankStartCard, .workspace { max-width: 1140px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }</style>
 </head>
 <body>
 
 <div class="container">
-  <div class="header">
-    <div>
-      <h1>🏦 Банковский симулятор чата поддержки</h1>
-      <p>Живая смена оператора: 18 клиентских обращений по всем банковским продуктам</p>
-    </div>
-    <div style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;"><span id="headerCounter">Смена: 18 клиентов</span></span></div>
+  <div class="topbar" style="max-width:1140px;width:100%;margin:0 auto 12px;padding:0;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;">
+    <a href="index.html" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;font-size:13px;font-weight:600;text-decoration:none;">← В главное меню</a>
+    <div id="headerCounter" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;">Модуль 16 • Смена: 18 клиентов</div>
   </div>
   <div class="progress-bar-wrap">
     <div class="progress-bar-fill" id="progressBar"></div>
@@ -56,7 +54,8 @@
 
   <!-- СТАРТОВЫЙ ЭКРАН -->
   <div id="bankStartCard" class="card-intro">
-    <h2>Готовы выйти на линию банковского чата?</h2>
+    <div class="badge" style="margin-bottom:8px;">Модуль 16 • Банковский симулятор чата поддержки</div>
+      <h2>Готовы выйти на линию банковского чата?</h2>
     <p>
       В этой смене вам напишут <strong>18 реальных клиентов</strong> с вопросами по дебетовым и кредитным картам, «Кубышке», вкладам, кредитам, страховкам, СБП, 115-ФЗ, арестам ФССП, блокировкам ФНС и оспариванию операций (Чарджбэк).<br><br>
       Выберите подходящий шаблон, <strong>замените данные в квадратных скобках [ ]</strong> на информацию из профиля клиента справа и зафиксируйте категорию обращения.
@@ -1021,7 +1020,7 @@ function downloadReport() {
   };
 })();
 </script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
 

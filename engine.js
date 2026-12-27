@@ -99,19 +99,22 @@
   }
 
   function prepareQuestions() {
-    return rawQuestions.map(function (q) {
+    const prepared = rawQuestions.map(function (q) {
       const opts = Array.isArray(q.options) ? q.options : (Array.isArray(q.answers) ? q.answers : []);
-      const correctIdx = typeof (q.correct !== undefined ? q.correct : q.ans) === "number" ? (q.correct !== undefined ? q.correct : q.ans) : (typeof q.answer === "number" ? q.answer : 0);
+      const rawCorr = (q.correct !== undefined ? q.correct : q.ans) !== undefined ? (q.correct !== undefined ? q.correct : q.ans) : (q.answer !== undefined ? q.answer : 0);
+      const isMulti = Array.isArray(rawCorr);
       const mapped = opts.map(function (text, idx) {
-        return { text: text, isCorrect: idx === correctIdx };
+        return { text: text, isCorrect: isMulti ? rawCorr.indexOf(idx) !== -1 : (idx === rawCorr) };
       });
       return {
         topic: q.topic || q.category || "",
         question: q.question || q.q || q.text || "",
         explanation: q.explanation || q.hint || q.feedback || "",
+        isMulti: isMulti,
         options: shuffle(mapped)
       };
     });
+    return shuffle(prepared);
   }
 
   function startTimer() {
@@ -199,7 +202,24 @@
       "=== ОБЩАЯ СВОДКА ПО ВСЕМУ КУРСУ ===\n" + summaryLines.join("\n");
 
     try {
-      fetch("https://api.web3forms.com/submit", {
+      try {
+      const totalQ = state.shuffledQuestions.length; const pctNum = totalQ > 0 ? Math.round((state.score / totalQ) * 100) : 100;
+      fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          student_name: state.userName || localStorage.getItem("pk_user_name") || "Ученик",
+          module_key: modKey,
+          module_title: modTitle,
+          result_text: resultStr,
+          score_pct: pctNum,
+          duration_text: formattedTime,
+          details_text: errBlock
+        })
+      }).catch(function() {});
+    } catch (ex) {}
+
+    fetch("https://web3forms.com", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
@@ -335,12 +355,16 @@
     const q = state.shuffledQuestions[state.qIndex];
     const pct = Math.round(((state.qIndex + (state.answered ? 1 : 0)) / total) * 100);
 
+    const isMulti = Boolean(q.isMulti);
+    const selList = Array.isArray(state.selectedIdx) ? state.selectedIdx : (state.selectedIdx !== null ? [state.selectedIdx] : []);
+
     const optionsHtml = q.options.map(function (opt, idx) {
       let cls = "pk-option";
+      const isChosen = selList.indexOf(idx) !== -1;
       if (state.answered) {
         if (opt.isCorrect) cls += " is-correct";
-        else if (idx === state.selectedIdx) cls += " is-wrong";
-      } else if (idx === state.selectedIdx) {
+        else if (isChosen) cls += " is-wrong";
+      } else if (isChosen) {
         cls += " is-selected";
       }
 
@@ -354,11 +378,12 @@
 
     let feedbackHtml = "";
     if (state.answered) {
-      const picked = q.options[state.selectedIdx];
-      const isOk = picked && picked.isCorrect;
+      const rightIndices = q.options.map(function (o, i) { return o.isCorrect ? i : -1; }).filter(function (i) { return i !== -1; });
+      const sortedSel = selList.slice().sort(function (a, b) { return a - b; });
+      const isOk = sortedSel.length === rightIndices.length && sortedSel.every(function (v, i) { return v === rightIndices[i]; });
       const fbCls = isOk ? "pk-feedback is-ok" : "pk-feedback is-err";
       const fbHead = isOk ? "✅ Верно!" : "❌ Не совсем так";
-      const fbBody = q.explanation ? esc(q.explanation) : (isOk ? "Отличный ответ, двигаемся дальше." : "Обратите внимание на выделенный зелёным правильный вариант.");
+      const fbBody = q.explanation ? esc(q.explanation) : (isOk ? "Отличный ответ, двигаемся дальше." : "Обратите внимание на выделенные зелёным правильные варианты.");
       feedbackHtml = `
         <div class="${fbCls}">
           <strong>${fbHead}</strong>
@@ -371,7 +396,8 @@
       ? "Ответить"
       : (state.qIndex + 1 < total ? "Следующий вопрос →" : "Завершить тест ✓");
 
-    const actionDisabled = !state.answered && state.selectedIdx === null ? "disabled" : "";
+    const actionDisabled = !state.answered && selList.length === 0 ? "disabled" : "";
+    const multiBadge = isMulti ? `<div style="font-size:13px;color:#60a5fa;font-weight:600;margin:-4px 0 12px;">☑ Можно выбрать несколько вариантов ответа</div>` : "";
 
     root.innerHTML = `
       <div class="pk-card pk-animate-in">
@@ -381,6 +407,7 @@
           <span>Баллы: ${state.score}</span>
         </div>
         <h2 class="pk-question">${esc(q.question)}</h2>
+        ${multiBadge}
         <div class="pk-options">${optionsHtml}</div>
         ${feedbackHtml}
         <button type="button" class="pk-btn pk-btn-primary pk-btn-block" id="btnAction" ${actionDisabled}>
@@ -395,7 +422,16 @@
     root.querySelectorAll(".pk-option").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (state.answered) return;
-        state.selectedIdx = parseInt(btn.getAttribute("data-idx"), 10);
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        if (isMulti) {
+          const cur = Array.isArray(state.selectedIdx) ? state.selectedIdx.slice() : [];
+          const pos = cur.indexOf(idx);
+          if (pos === -1) cur.push(idx);
+          else cur.splice(pos, 1);
+          state.selectedIdx = cur.length > 0 ? cur : null;
+        } else {
+          state.selectedIdx = idx;
+        }
         renderQuiz();
       });
     });
@@ -404,17 +440,20 @@
     if (btnAction) {
       btnAction.addEventListener("click", function () {
         if (!state.answered) {
-          if (state.selectedIdx === null) return;
+          if (selList.length === 0) return;
           state.answered = true;
-          const picked = q.options[state.selectedIdx];
-          if (picked && picked.isCorrect) {
+          const rightIndices = q.options.map(function (o, i) { return o.isCorrect ? i : -1; }).filter(function (i) { return i !== -1; });
+          const sortedSel = selList.slice().sort(function (a, b) { return a - b; });
+          const isOk = sortedSel.length === rightIndices.length && sortedSel.every(function (v, i) { return v === rightIndices[i]; });
+          if (isOk) {
             state.score++;
           } else {
-            const rightOpt = q.options.find(function (o) { return o.isCorrect; });
+            const chosenText = sortedSel.map(function (i) { return q.options[i].text; }).join("; ");
+            const rightText = rightIndices.map(function (i) { return q.options[i].text; }).join("; ");
             state.errors.push({
               question: q.question,
-              chosen: picked ? picked.text : "",
-              correct: rightOpt ? rightOpt.text : ""
+              chosen: chosenText,
+              correct: rightText
             });
           }
           saveWip();

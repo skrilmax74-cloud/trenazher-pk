@@ -1,3 +1,4 @@
+document.documentElement.classList.add('pk-dark-mode'); localStorage.setItem('pk_theme', 'dark');
 document.addEventListener('DOMContentLoaded', function() {
   var MODULES = [
     { key: 'pk_course_mod1', title: '1. База ПК и Windows' },
@@ -210,7 +211,7 @@ var shortVal = String(parsedVal).replace(/\s*\(\d+%\)/, '').replace(' из ', '/
   if (resetBtn) {
     resetBtn.addEventListener('click', function(e) {
       e.preventDefault();
-      if (!confirm('Сбросить весь прогресс, время и историю ошибок по всем 23 модулям?')) return;
+      if (!confirm('Сбросить весь прогресс, время и историю ошибок по всем 27 модулям?')) return;
       var toRemove = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
@@ -299,4 +300,126 @@ var shortVal = String(parsedVal).replace(/\s*\(\d+%\)/, '').replace(' из ', '/
   }
 
   setInterval(checkFinish, 800);
+})();
+/* pk_universal_db_sync: автоматическая отправка любого пройденного модуля в базу SQLite */
+(function() {
+  const MOD_NAMES = {
+    pk_course_mod1: "1. База ПК и Windows",
+    pk_course_mod7: "2. Установка и удаление ПО",
+    pk_course_mod6: "3. Продвинутый пользователь",
+    pk_course_mod2: "4. Практика Office (Excel и Word)",
+    pk_course_mod20: "5. Онлайн-созвоны и Контур.Толк",
+    pk_course_mod21: "6. Облачные диски (Яндекс и Google)",
+    pk_course_mod22: "7. Рабочие мессенджеры",
+    pk_course_mod3: "8. Горячие клавиши",
+    pk_course_mod4: "9. Скорость печати",
+    pk_course_mod5: "10. Слепая печать",
+    pk_course_mod8: "11. Работа в CRM и чат-поддержке",
+    pk_course_mod9: "12. Голосовая линия и звонки",
+    pk_course_mod10: "13. Симулятор: Чат + CRM (15 кейсов)",
+    pk_course_mod11: "14. Дебетовые карты и СБП",
+    pk_course_mod13: "15. Овердрафт и «Кубышка»",
+    pk_course_mod12: "16. Кредитные карты",
+    pk_course_mod14: "17. Вклады и накопительные счета",
+    pk_course_mod15: "18. Потребительские кредиты",
+    pk_course_mod17: "19. 115-ФЗ и финмониторинг (AML)",
+    pk_course_mod18: "20. ФССП и ФНС: аресты и блокировки",
+    pk_course_mod19: "21. Чарджбэк (Chargeback) и диспуты",
+    pk_course_mod16: "22. Банковский симулятор чата (18 кейсов)",
+    pk_course_mod23: "23. Банковский голосовой симулятор звонков",
+    pk_course_mod24: "24. Самозапрет на кредиты, период охлаждения и СБП",
+    pk_course_mod25: "25. Деэскалация конфликтов и претензии",
+    pk_course_mod26: "26. Практикум расчётов: кэшбэк, вклады и комиссии",
+    pk_course_mod27: "27. Итоговый экзамен (30 вопросов)"
+  };
+
+  function sendToBackend(key, val) {
+    if (!key || !key.startsWith("pk_course_") || window.MODULE_CONFIG) return;
+    const student = localStorage.getItem("pk_user_name") || "Ученик";
+    const timeKey = key.replace("pk_course_", "pk_time_");
+    const duration = localStorage.getItem(timeKey) || "";
+    const detKey = key.replace("pk_course_", "pk_details_");
+    const errKey = key.replace("pk_course_", "pk_errors_");
+    let details = localStorage.getItem(detKey) || "";
+    if (!details && localStorage.getItem(errKey)) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(errKey));
+        if (Array.isArray(arr) && arr.length > 0) {
+          details = arr.map(function(e, i) {
+            return (i + 1) + ". Вопрос: " + e.question + "\n   ❌ Выбрано: " + e.chosen + (e.correct ? "\n   ✅ Верно: " + e.correct : "");
+          }).join("\n\n");
+        }
+      } catch (ex) {}
+    }
+    if (!details) {
+      const logBox = document.querySelector("#finalLog, .errors-list, .mistakes-list, .result-details, #endScreen, .end-screen, .result-card");
+      if (logBox) details = logBox.innerText.trim().slice(0, 2500);
+    }
+    let pct = 100;
+    const m = String(val).match(/(\d+)\s*\/\s*(\d+)/);
+    if (m && Number(m[2]) > 0) pct = Math.round((Number(m[1]) / Number(m[2])) * 100);
+
+    fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        student_name: student,
+        module_key: key,
+        module_title: MOD_NAMES[key] || key,
+        result_text: String(val),
+        score_pct: pct,
+        duration_text: duration,
+        details_text: details
+      })
+    }).catch(function() {});
+  }
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, val) {
+    origSetItem(key, val);
+    if (key === "pk_user_name" && val && val.trim()) {
+      fetch("/api/rename", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ old_name: "Ученик", new_name: val.trim() })
+      }).catch(function() {});
+    }
+    setTimeout(function() { sendToBackend(key, val); }, 80);
+  };
+
+  // При открытии главной страницы синхронизируем уже пройденные в этом браузере модули, если база пуста
+  if (location.pathname === "/" || location.pathname.endsWith("index.html")) {
+    Object.keys(localStorage).forEach(function(k) {
+      if (k.startsWith("pk_course_") && !sessionStorage.getItem("synced_" + k)) {
+        sessionStorage.setItem("synced_" + k, "1");
+        sendToBackend(k, localStorage.getItem(k));
+      }
+    });
+  }
+})();
+/* Поле ввода имени ученика прямо в шапке главной страницы */
+(function() {
+  function mountStudentNameInput() {
+    if (!location.pathname.endsWith("index.html") && location.pathname !== "/") return;
+    const actions = document.querySelector(".header-actions, .top-controls, .progress-wrap");
+    if (!actions || document.getElementById("pk_header_name_input")) return;
+
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;";
+    const saved = localStorage.getItem("pk_user_name") || "";
+    wrap.innerHTML = '<span style="font-size:13px;color:#94a3b8;font-weight:600;">👤 Имя ученика:</span>' +
+      '<input type="text" id="pk_header_name_input" value="' + saved.replace(/"/g, '&quot;') + '" placeholder="Введите ваше имя..." style="height:34px;padding:0 12px;font-size:13px;width:210px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;margin:0;">' +
+      '<span id="pk_name_saved_badge" style="font-size:12px;color:#34d399;display:' + (saved ? 'inline' : 'none') + ';">✓ Сохранено</span>';
+
+    actions.parentNode.insertBefore(wrap, actions.nextSibling);
+
+    const inp = document.getElementById("pk_header_name_input");
+    inp.addEventListener("input", function() {
+      const val = inp.value.trim();
+      localStorage.setItem("pk_user_name", val);
+      document.getElementById("pk_name_saved_badge").style.display = val ? "inline" : "none";
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountStudentNameInput);
+  else mountStudentNameInput();
 })();

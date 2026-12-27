@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru" class="pk-dark-mode">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>База знаний и шпаргалки оператора</title>
+  <script>
+    if (localStorage.getItem("pk_theme") === "dark" || localStorage.getItem("pk_dark_mode") === "1" || !localStorage.getItem("pk_theme")) {
+      document.documentElement.classList.add("pk-dark-mode");
+    }
+  </script>
+  <link rel="stylesheet" href="theme-pro.css?v=3">
+  <style>
+    .bz-wrap { max-width:980px; margin:24px auto; padding:0 16px 40px; }
+    .bz-section { margin-top:20px; }
+    .bz-sec-title { font-size:18px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+    .svg-box { background:var(--surface-2, rgba(15,23,42,0.65)); border:1px solid var(--border, #2a3954); border-radius:16px; padding:14px; overflow-x:auto; }
+    .limits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .lim-card { background:var(--surface-2, rgba(15,23,42,0.65)); border:1px solid var(--border, #2a3954); border-radius:14px; padding:14px; }
+    .lim-num { font-size:21px; font-weight:800; color:#60a5fa; margin:4px 0; }
+    .lim-lbl { font-size:12.5px; opacity:0.85; line-height:1.4; }
+    .kbd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+    .kbd-row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--surface-2, rgba(15,23,42,0.65)); border:1px solid var(--border, #2a3954); border-radius:12px; padding:10px 14px; font-size:13px; }
+    .kbd-key { display:inline-block; background:#1e293b; color:#f8fafc; border:1px solid #475569; border-bottom-width:3px; border-radius:7px; padding:3px 8px; font-family:monospace; font-size:12px; font-weight:700; white-space:nowrap; }
+    .script-card { background:var(--surface-2, rgba(15,23,42,0.65)); border:1px solid var(--border, #2a3954); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+    .script-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+    .script-text { font-size:13.5px; line-height:1.5; background:rgba(2,6,23,0.45); padding:10px 12px; border-radius:10px; border-left:3px solid #3b82f6; }
+  </style>
+</head>
+<body>
+  <div class="bz-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <a href="index.html" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:8px 14px;text-decoration:none;">← Вернуться в главное меню</a>
+      
+    </div>
+
+    <div class="pk-card pk-animate-in">
+      <div class="pk-badge">Справочник специалиста • Все схемы и цифры</div>
+      <h1 class="pk-title">📖 База знаний и шпаргалки оператора</h1>
+      <p class="pk-subtitle">Визуальные схемы диалогов, карта банковских лимитов, горячие клавиши и готовые скрипты ответов для работы на линии.</p>
+
+      <div class="pk-field" style="margin-bottom:6px;">
+        <input class="pk-input" id="bzSearch" type="text" placeholder="🔍 Быстрый поиск по шпаргалке (например: СБП, 115-ФЗ, самозапрет, Ctrl, приставы)...">
+      </div>
+
+      <div class="bz-section searchable" data-tags="алгоритм звонок чат верификация приветствие last конфликт">
+        <h2 class="bz-sec-title">1. Визуальная схема: идеальный диалог и гашение конфликта (LAST)</h2>
+        <div class="svg-box">
+          <svg viewBox="0 0 900 220" width="100%" style="min-width:680px;display:block;" xmlns="http://w3.org">
+            <defs>
+              <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+              <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+              <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+            </defs>
+            <!-- Верхний ряд: 5 шагов стандартного диалога -->
+            <text x="10" y="20" fill="#93c5fd" font-family="sans-serif" font-size="13" font-weight="bold">СТАНДАРТНЫЙ ДИАЛОГ (5 ШАГОВ):</text>
+            <rect x="10" y="32" width="155" height="68" rx="12" fill="url(#gBlue)"/>
+            <text x="87" y="57" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">1. Приветствие</text>
+            <text x="87" y="77" fill="#dbeafe" font-family="sans-serif" font-size="11" text-anchor="middle">Имя + готовность помочь</text>
+
+            <path d="M168 66 L188 66" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#arr)"/>
+            <rect x="192" y="32" width="155" height="68" rx="12" fill="url(#gBlue)"/>
+            <text x="269" y="57" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">2. Верификация</text>
+            <text x="269" y="77" fill="#dbeafe" font-family="sans-serif" font-size="11" text-anchor="middle">ФИО, дата, кодовое слово</text>
+
+            <path d="M350 66 L370 66" stroke="#60a5fa" stroke-width="2.5"/>
+            <rect x="374" y="32" width="155" height="68" rx="12" fill="url(#gBlue)"/>
+            <text x="451" y="57" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">3. Суть вопроса</text>
+            <text x="451" y="77" fill="#dbeafe" font-family="sans-serif" font-size="11" text-anchor="middle">Уточнить детали и CRM</text>
+
+            <path d="M532 66 L552 66" stroke="#60a5fa" stroke-width="2.5"/>
+            <rect x="556" y="32" width="155" height="68" rx="12" fill="url(#gGreen)"/>
+            <text x="633" y="57" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">4. Решение</text>
+            <text x="633" y="77" fill="#d1fae5" font-family="sans-serif" font-size="11" text-anchor="middle">Чёткий ответ + действие</text>
+
+            <path d="M714 66 L734 66" stroke="#60a5fa" stroke-width="2.5"/>
+            <rect x="738" y="32" width="152" height="68" rx="12" fill="url(#gGreen)"/>
+            <text x="814" y="57" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">5. Финал</text>
+            <text x="814" y="77" fill="#d1fae5" font-family="sans-serif" font-size="11" text-anchor="middle">«Остались ли вопросы?»</text>
+
+            <!-- Нижний ряд: алгоритм LAST при конфликте -->
+            <text x="10" y="130" fill="#fcd34d" font-family="sans-serif" font-size="13" font-weight="bold">ЕСЛИ КЛИЕНТ ЗОЛ — АЛГОРИТМ LAST:</text>
+            <rect x="10" y="142" width="205" height="64" rx="12" fill="url(#gAmber)"/>
+            <text x="112" y="166" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">L — Выслушать</text>
+            <text x="112" y="186" fill="#fef3c7" font-family="sans-serif" font-size="11" text-anchor="middle">Не перебивать, дать выговориться</text>
+
+            <rect x="235" y="142" width="205" height="64" rx="12" fill="url(#gAmber)"/>
+            <text x="337" y="166" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">A — Признать эмоции</text>
+            <text x="337" y="186" fill="#fef3c7" font-family="sans-serif" font-size="11" text-anchor="middle">«Понимаю ваше недовольство...»</text>
+
+            <rect x="460" y="142" width="205" height="64" rx="12" fill="url(#gGreen)"/>
+            <text x="562" y="166" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">S — Решить задачу</text>
+            <text x="562" y="186" fill="#d1fae5" font-family="sans-serif" font-size="11" text-anchor="middle">Назвать действие и точный срок</text>
+
+            <rect x="685" y="142" width="205" height="64" rx="12" fill="url(#gGreen)"/>
+            <text x="787" y="166" fill="#fff" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">T — Поблагодарить</text>
+            <text x="787" y="186" fill="#d1fae5" font-family="sans-serif" font-size="11" text-anchor="middle">Закрепить позитивный итог</text>
+          </svg>
+        </div>
+      </div>
+      <div class="bz-section searchable" data-tags="лимиты цифры сроки сбп асв холд чарджбэк самозапрет период охлаждения">
+        <h2 class="bz-sec-title">2. Карта главных банковских цифр, лимитов и сроков</h2>
+        <div class="limits-grid">
+          <div class="lim-card">
+            <div style="font-size:12px;color:#93c5fd;font-weight:700;">СБП САМОМУ СЕБЕ</div>
+            <div class="lim-num">30 000 000 ₽</div>
+            <div class="lim-lbl">В месяц без комиссии между своими счетами в разных банках.</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#93c5fd;font-weight:700;">СБП ДРУГИМ ЛЮДЯМ</div>
+            <div class="lim-num">100 000 ₽</div>
+            <div class="lim-lbl">В месяц бесплатно. Свыше — комиссия 0,5% (максимум 1 500 ₽ за перевод).</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#34d399;font-weight:700;">СТРАХОВАНИЕ ВКЛАДОВ (АСВ)</div>
+            <div class="lim-num">1 400 000 ₽</div>
+            <div class="lim-lbl">Гарантировано государством в одном банке (вклады + накопительные счета).</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#fbbf24;font-weight:700;">ПЕРИОД ОХЛАЖДЕНИЯ (КРЕДИТ)</div>
+            <div class="lim-num">4 ч / 48 ч</div>
+            <div class="lim-lbl">4 часа для сумм 50–200 тыс. ₽; 48 часов для кредитов свыше 200 тыс. ₽.</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#fbbf24;font-weight:700;">СНЯТИЕ САМОЗАПРЕТА</div>
+            <div class="lim-num">2-й день</div>
+            <div class="lim-lbl">Самозапрет снимается на второй календарный день после подачи заявления на Госуслугах.</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#34d399;font-weight:700;">ОТКАЗ ОТ СТРАХОВКИ</div>
+            <div class="lim-num">30 дней</div>
+            <div class="lim-lbl">Возврат 100% стоимости добровольной страховки при кредите (без страхового случая).</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#93c5fd;font-weight:700;">ХОЛД ПО КАРТЕ</div>
+            <div class="lim-num">1–3 раб. дня</div>
+            <div class="lim-lbl">Срок окончательного списания средств после авторизации покупки в магазине.</div>
+          </div>
+          <div class="lim-card">
+            <div style="font-size:12px;color:#f87171;font-weight:700;">ЧАРДЖБЭК (СПОР ПО КАРТЕ)</div>
+            <div class="lim-num">до 120 дней</div>
+            <div class="lim-lbl">Работает только при оплате картой (не СБП!). Рассмотрение 30–60 дней.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bz-section searchable" data-tags="клавиши горячие windows excel браузер скриншот диспетчер задач">
+        <h2 class="bz-sec-title">3. Визуальная шпаргалка горячих клавиш для смены</h2>
+        <div class="kbd-grid">
+          <div class="kbd-row"><span>Сбросить кэш и обновить сайт</span><span class="kbd-key">Ctrl + F5</span></div>
+          <div class="kbd-row"><span>Заблокировать экран ПК</span><span class="kbd-key">Win + L</span></div>
+          <div class="kbd-row"><span>Скриншот области экрана</span><span class="kbd-key">Win + Shift + S</span></div>
+          <div class="kbd-row"><span>Диспетчер задач (зависшая программа)</span><span class="kbd-key">Ctrl + Shift + Esc</span></div>
+          <div class="kbd-row"><span>Быстрый поиск по странице / PDF</span><span class="kbd-key">Ctrl + F</span></div>
+          <div class="kbd-row"><span>Включить фильтры в таблице Excel</span><span class="kbd-key">Ctrl + Shift + L</span></div>
+          <div class="kbd-row"><span>Переключить окно / программу</span><span class="kbd-key">Alt + Tab</span></div>
+          <div class="kbd-row"><span>Окно инкогнито в браузере</span><span class="kbd-key">Ctrl + Shift + N</span></div>
+        </div>
+      </div>
+      <div class="bz-section searchable" data-tags="скрипты ответы 115-фз фссп приставы самозапрет чарджбэк сбп конфликт">
+        <h2 class="bz-sec-title">4. Готовые скрипты ответов для линии (копирование в 1 клик)</h2>
+
+        <div class="script-card searchable" data-tags="115-фз блокировка проверка документы">
+          <div class="script-head">
+            <b>🛡 Ограничения по 115-ФЗ (запрос документов)</b>
+            <button type="button" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:5px 12px;font-size:12px;" onclick="copyScript(this)">📋 Скопировать</button>
+          </div>
+          <div class="script-text">Понимаю ваше беспокойство. В соответствии с Федеральным законом № 115-ФЗ банк обязан проводить проверку операций и не раскрывает внутренние критерии анализа. Чтобы мы могли как можно быстрее снять ограничения, направьте, пожалуйста, в чат документы, подтверждающие источник средств и экономический смысл операций (чеки, договоры или справку о доходах).</div>
+        </div>
+
+        <div class="script-card searchable" data-tags="фссп приставы арест пособия списание">
+          <div class="script-head">
+            <b>⚖️ Арест судебных приставов (ФССП)</b>
+            <button type="button" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:5px 12px;font-size:12px;" onclick="copyScript(this)">📋 Скопировать</button>
+          </div>
+          <div class="script-text">Банк обязан исполнять постановления службы судебных приставов и не может снять арест самостоятельно. Ограничения будут сняты сразу после поступления официального постановления от пристава. Если списанные средства являются детским пособием или алиментами, уточните у отправителя код вида дохода и обратитесь в ФССП для возврата удержанной суммы.</div>
+        </div>
+
+        <div class="script-card searchable" data-tags="самозапрет отказ кредит госуслуги">
+          <div class="script-head">
+            <b>🚫 Отказ в кредите из-за самозапрета</b>
+            <button type="button" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:5px 12px;font-size:12px;" onclick="copyScript(this)">📋 Скопировать</button>
+          </div>
+          <div class="script-text">По вашей кредитной истории установлен добровольный самозапрет на оформление кредитов и карт. Чтобы оформить заявку, снимите ограничение через портал Госуслуги — по закону оно деактивируется на второй календарный день после обновления данных в базе кредитных историй, после чего мы сразу сможем оформить продукт.</div>
+        </div>
+
+        <div class="script-card searchable" data-tags="чарджбэк сбп спор мошенники возврат">
+          <div class="script-head">
+            <b>🔄 Спорная покупка: карта (Чарджбэк) vs СБП</b>
+            <button type="button" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:5px 12px;font-size:12px;" onclick="copyScript(this)">📋 Скопировать</button>
+          </div>
+          <div class="script-text">Если покупка оплачена банковской картой и продавец не выполнил обязательства, мы можем инициировать процедуру чарджбэка — приложите, пожалуйста, чек и скриншоты переписки с продавцом. Если перевод был выполнен по СБП физлицу, чарджбэк по правилам платёжных систем не применяется — в этом случае необходимо обратиться в полицию и подать заявление на оспаривание перевода.</div>
+        </div>
+
+        <div class="script-card searchable" data-tags="конфликт гнев претензия цб жалоба">
+          <div class="script-head">
+            <b>🧯 Снятие накала и фиксация претензии</b>
+            <button type="button" class="pk-btn pk-btn-secondary" style="width:auto;margin:0;padding:5px 12px;font-size:12px;" onclick="copyScript(this)">📋 Скопировать</button>
+          </div>
+          <div class="script-text">Понимаю ваше недовольство ситуацией и хочу помочь разобраться как можно быстрее. Я уже зафиксировал ваше официальное обращение в системе — его номер направлен вам в СМС. Специалисты профильного отдела проверят все начисления и предоставят ответ в установленный срок.</div>
+        </div>
+      </div>
+      <div class="bz-section searchable" data-tags="компьютер пк файлы архив zip pdf excel зависла программа контур толк безопасность">
+        <h2 class="bz-sec-title">5. Практическая памятка по работе за компьютером</h2>
+        <div class="limits-grid">
+          <div class="lim-card searchable" data-tags="файлы архив zip rar pdf распаковка">
+            <div style="font-size:12px;color:#60a5fa;font-weight:700;">📁 ФАЙЛЫ И АРХИВЫ</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Сначала распаковать</div>
+            <div class="lim-lbl">Если файл пришёл в архиве <b>.zip / .rar</b>, сначала извлеките его в папку, и только потом открывайте. Официальные справки отправляйте в <b>.pdf</b>, чтобы не «поехал» текст.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="excel таблицы формулы текстовый формат">
+            <div style="font-size:12px;color:#34d399;font-weight:700;">📊 РАБОТА В EXCEL</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Длинные номера и формулы</div>
+            <div class="lim-lbl">Чтобы номер счёта или карты не превратился в <b>4,08E+19</b>, заранее ставьте <b>Текстовый</b> формат ячейки. Любая формула начинается со знака <b>=</b>.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="зависла программа браузер кэш диспетчер задач интернет">
+            <div style="font-size:12px;color:#fbbf24;font-weight:700;">🛠 ЕСЛИ ВСЁ ЗАВИСЛО</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">3 шага самопомощи</div>
+            <div class="lim-lbl">1) Криво открылся сайт — <b>Ctrl + F5</b> или окно Инкогнито.<br>2) Зависла программа — <b>Ctrl + Shift + Esc</b> → «Снять задачу».<br>3) Не грузится CRM — проверьте сеть и рабочий <b>VPN</b>.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="контур толк созвон демонстрация экрана безопасность">
+            <div style="font-size:12px;color:#f87171;font-weight:700;">🔒 СОЗВОНЫ И ЗАЩИТА</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Правила смены</div>
+            <div class="lim-lbl">В <b>Контур.Толке</b> включайте показ только нужного окна/вкладки (не всего экрана). Уходя от ПК — нажимайте <b>Win + L</b>. Никогда не пересылайте CVV и коды из СМС.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="setup.exe msi установщик программа инсталлятор">
+            <div style="font-size:12px;color:#60a5fa;font-weight:700;">💿 УСТАНОВЩИКИ (SETUP.EXE)</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Что такое .exe и .msi</div>
+            <div class="lim-lbl"><b>setup.exe</b> или <b>install.msi</b> — это файл-установщик программы. При установке выбирайте <b>Выборочную настройку</b>, чтобы снять лишние галочки с рекламных сервисов.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="utorrent qbittorrent торрент пиратство вирусы">
+            <div style="font-size:12px;color:#f87171;font-weight:700;">🧲 ТОРРЕНТЫ (uTorrent)</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Обмен файлами между ПК</div>
+            <div class="lim-lbl"><b>uTorrent / qBittorrent</b> — программы для скачивания крупных файлов напрямую с компьютеров других людей. На рабочем ПК использовать <b>запрещено</b> из-за риска вирусов.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="расширения файлов docx xlsx pdf jpg png mp4">
+            <div style="font-size:12px;color:#34d399;font-weight:700;">📄 РАСШИРЕНИЯ ФАЙЛОВ</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Подсказка после точки</div>
+            <div class="lim-lbl"><b>.docx</b> — текст Word, <b>.xlsx</b> — таблица Excel, <b>.pdf</b> — электронный документ, <b>.jpg / .png</b> — картинка/скриншот, <b>.zip / .rar</b> — архив.</div>
+          </div>
+          <div class="lim-card searchable" data-tags="удаление программ деинсталляция автозагрузка диск">
+            <div style="font-size:12px;color:#fbbf24;font-weight:700;">🗑 УДАЛЕНИЕ ПРОГРАММ</div>
+            <div style="font-size:14.5px;font-weight:700;margin:4px 0;">Не удаляйте папку вручную</div>
+            <div class="lim-lbl">Чтобы удалить программу без «хвостов», откройте <b>Пуск → Параметры → Приложения</b> и нажмите <b>«Удалить»</b>. Лишние программы при старте ПК отключайте во вкладке <b>Автозагрузка</b>.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function copyScript(btn) {
+      const textEl = btn.closest(".script-card").querySelector(".script-text");
+      if (!textEl) return;
+      navigator.clipboard.writeText(textEl.textContent.trim()).then(function() {
+        const old = btn.textContent;
+        btn.textContent = "✅ Скопировано!";
+        setTimeout(() => btn.textContent = old, 1800);
+      });
+    }
+
+    document.getElementById("bzSearch").addEventListener("input", function() {
+      const q = this.value.trim().toLowerCase();
+      document.querySelectorAll(".searchable").forEach(function(el) {
+        const hay = (el.textContent + " " + (el.getAttribute("data-tags") || "")).toLowerCase();
+        el.style.display = (!q || hay.includes(q)) ? "" : "none";
+      });
+    });
+  </script>
+</body>
+</html>
