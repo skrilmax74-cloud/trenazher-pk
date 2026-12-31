@@ -15,12 +15,45 @@
 
 
 <style>body .container, body .container > div { max-width: 1140px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }</style>
+<style id="chast10-smart">
+  /* 1. На стартовом экране: компактная карточка по центру (720px) и шапка ровно по её краям */
+  body:has(.card-intro:not([style*="none"])) .topbar,
+  body:has(.card-intro:not([style*="none"])) .card-intro {
+    max-width: 720px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  /* 2. В рабочем режиме (чат + CRM): широкая сетка (1140px) и шапка ровно по её краям */
+  body:has(.card-intro[style*="none"]) .topbar,
+  body:has(.card-intro[style*="none"]) .workspace,
+  body:has(.card-intro[style*="none"]) #endScreen {
+    max-width: 1140px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  .topbar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 0 !important;
+    margin-bottom: 14px !important;
+  }
+  textarea {
+    min-height: 130px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+</style>
 </head>
 <body>
 <div class="container">
   <div class="topbar" style="max-width:1140px;width:100%;margin:0 auto 12px;padding:0;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;">
     <a href="index.html" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;font-size:13px;font-weight:600;text-decoration:none;">← В главное меню</a>
-    <div id="topCounter" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;">Модуль 10 • 15 рабочих диалогов</div>
+    <div id="topCounter" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;" id="stepBadge">Модуль 10 • 15 рабочих диалогов</div>
   </div>
   <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
 
@@ -417,8 +450,8 @@ function loadCase(idx) {
   selectedTpl = -1;
   const c = CASES[idx];
 
-  document.getElementById("stepBadge").textContent = `Диалог ${idx + 1} из ${CASES.length}`;
-  document.getElementById("progressBar").style.width = `${((idx) / CASES.length) * 100}%`;
+  if(document.getElementById("stepBadge")) document.getElementById("stepBadge").textContent = `Диалог ${idx + 1} из ${CASES.length}`;
+  if(document.getElementById("progressBar")) if(document.getElementById("progressBar")) document.getElementById("progressBar").style.width = `${((idx) / CASES.length) * 100}%`;
 
   const chat = document.getElementById("chatHistory");
   chat.innerHTML = `<div class="msg msg-client"><div class="sender">${c.clientFull}</div>${c.message}</div>`;
@@ -542,8 +575,8 @@ function nextCase() {
 }
 
 function finishSim() {
-  document.getElementById("progressBar").style.width = "100%";
-  document.getElementById("stepBadge").textContent = "Смена завершена";
+  if(document.getElementById("progressBar")) if(document.getElementById("progressBar")) document.getElementById("progressBar").style.width = "100%";
+  if(document.getElementById("stepBadge")) document.getElementById("stepBadge").textContent = "Смена завершена";
   document.getElementById("workScreen").classList.add("hidden");
   document.getElementById("endScreen").classList.remove("hidden");
 

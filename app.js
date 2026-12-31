@@ -23,7 +23,11 @@ document.addEventListener('DOMContentLoaded', function() {
     { key: 'pk_course_mod18', title: '20. ФССП и ФНС: аресты и блокировки' },
     { key: 'pk_course_mod19', title: '21. Чарджбэк (Chargeback) и диспуты' },
     { key: 'pk_course_mod16', title: '22. Банковский симулятор чата (18 кейсов)' },
-    { key: 'pk_course_mod23', title: '23. Банковский голосовой симулятор звонков' }
+    { key: 'pk_course_mod23', title: '23. Банковский голосовой симулятор звонков' },
+    { key: 'pk_course_mod24', title: '24. Самозапрет на кредиты, период охлаждения и СБП' },
+    { key: 'pk_course_mod25', title: '25. Деэскалация конфликтов и претензии' },
+    { key: 'pk_course_mod26', title: '26. Практикум расчётов: кэшбэк, вклады и комиссии' },
+    { key: 'pk_course_mod27', title: '27. Итоговый экзамен (30 вопросов)' }
   ];
 
   // 1. Тема (Светлая / Тёмная)
@@ -286,7 +290,7 @@ var shortVal = String(parsedVal).replace(/\s*\(\d+%\)/, '').replace(' из ', '/
     } catch (e) {}
 
     try {
-      fetch("https://web3forms.com", {
+      fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
@@ -422,4 +426,38 @@ var shortVal = String(parsedVal).replace(/\s*\(\d+%\)/, '').replace(' из ', '/
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountStudentNameInput);
   else mountStudentNameInput();
+})();
+
+// Автоматический расчёт карьерного ранга на главной странице
+(function updateCareerRank() {
+  function renderRank() {
+    const titleEl = document.getElementById("careerRankTitle");
+    if (!titleEl) return;
+    let done = 0;
+    for (let i = 1; i <= 27; i++) {
+      try {
+        const raw = localStorage.getItem("pk_course_mod" + i);
+        if (raw) {
+          if (raw && raw.trim().length > 0) done++;
+        }
+      } catch (e) {}
+    }
+    const ranks = [
+      { min: 27, title: "🏆 Старший эксперт поддержки ФЛ", next: "Максимальный ранг достигнут! Вы полностью готовы к работе на линии." },
+      { min: 23, title: "⭐ Ведущий специалист линии ФЛ", next: "До ранга «Старший эксперт» осталось модулей: " + (27 - done) },
+      { min: 15, title: "💼 Специалист поддержки ФЛ", next: "До ранга «Ведущий специалист» осталось модулей: " + (23 - done) },
+      { min: 7,  title: "🎧 Младший специалист линии ФЛ", next: "До ранга «Специалист поддержки ФЛ» осталось модулей: " + (15 - done) },
+      { min: 0,  title: "🌱 Стажёр учебного центра", next: "До повышения до «Младшего специалиста» осталось модулей: " + (7 - done) }
+    ];
+    const current = ranks.find(r => done >= r.min) || ranks[ranks.length - 1];
+    titleEl.textContent = current.title;
+    const nextEl = document.getElementById("careerRankNext");
+    if (nextEl) nextEl.textContent = current.next;
+    const countEl = document.getElementById("careerRankCount");
+    if (countEl) countEl.textContent = done + " / 27 модулей";
+    const barEl = document.getElementById("careerRankBar");
+    if (barEl) barEl.style.width = Math.round((done / 27) * 100) + "%";
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderRank);
+  else renderRank();
 })();

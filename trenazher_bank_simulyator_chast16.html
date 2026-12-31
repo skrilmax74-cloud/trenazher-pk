@@ -5,48 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Банковский симулятор чата поддержки (18 диалогов)</title>
 <link rel="stylesheet" href="theme-pro.css?v=3"><script>if(localStorage.getItem("pk_theme")==="dark")document.documentElement.classList.add("pk-dark-mode");</script>
-<style>
-  body, .container, .main-wrap, .topbar, .workspace { max-width: 1140px !important; }
-  .topbar {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    margin: 0 auto 14px !important;
-  }
-  .topbar > *:last-child {
-    display: inline-flex !important;
-    align-items: center !important;
-    padding: 6px 14px !important;
-    border-radius: 999px !important;
-    background: rgba(37, 99, 235, 0.16) !important;
-    border: 1px solid rgba(59, 130, 246, 0.35) !important;
-    color: #60a5fa !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-  }
-  .workspace { grid-template-columns: 1.2fr 0.8fr !important; }
-  .tpl-btns button, .tpl-list button { justify-content: flex-start !important; text-align: left !important; }
-</style>
-<style>#startScreen, .start-screen { display: block !important; } #bankStartCard.hidden, .start-screen.hidden, #startScreen[style*='none'], .start-screen[style*='none'] { display: none !important; }</style>
+
+
+
+
+
+
 
 <style>
-  #bankStartCard { display: block !important; max-width: 1140px !important; width: 100% !important; margin: 0 auto !important; }
+  body, .container, .main-wrap, .header, .workspace { max-width: 1140px !important; }
+  .workspace { grid-template-columns: 1.2fr 0.8fr !important; }
+  body { display: block !important; padding: 20px 16px 40px !important; margin: 0 !important; }
+  .workspace textarea {
+    min-height: 150px !important;
+    height: 150px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    padding: 12px 14px !important;
+  }
+</style>
+<style>
   #bankStartCard.is-started { display: none !important; }
   body:has(#bankStartCard:not(.is-started)) .workspace,
   body:has(#bankStartCard:not(.is-started)) #endScreen { display: none !important; }
   body:has(#bankStartCard.is-started) .workspace { display: grid !important; }
   body:has(#bankStartCard.is-started) .workspace[style*="none"] { display: none !important; }
+  textarea { min-height: 130px !important; font-size: 14px !important; line-height: 1.5 !important; }
+  body { display: block !important; padding: 20px 16px 40px !important; margin: 0 !important; }
+  .workspace textarea {
+    min-height: 150px !important;
+    height: 150px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    padding: 12px 14px !important;
+  }
 </style>
-<style>body .container, body .container > div, #bankStartCard, .workspace { max-width: 1140px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }</style>
+<style id="chast16-smart">
+  /* 1. На стартовом экране: компактная карточка по центру (720px) и шапка ровно по её краям */
+  body:has(#bankStartCard:not(.is-started)) .topbar,
+  body:has(#bankStartCard:not(.is-started)) #bankStartCard {
+    max-width: 720px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  /* 2. В рабочем режиме (чат + CRM): широкая сетка (1140px) и шапка ровно по её краям */
+  body:has(#bankStartCard.is-started) .topbar,
+  body:has(#bankStartCard.is-started) .workspace,
+  body:has(#bankStartCard.is-started) #endScreen {
+    max-width: 1140px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  .topbar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 0 !important;
+    margin-bottom: 14px !important;
+  }
+  body { display: block !important; padding: 20px 16px 40px !important; margin: 0 !important; }
+  .workspace textarea {
+    min-height: 150px !important;
+    height: 150px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    padding: 12px 14px !important;
+  }
+</style>
 </head>
 <body>
 
 <div class="container">
   <div class="topbar" style="max-width:1140px;width:100%;margin:0 auto 12px;padding:0;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;">
     <a href="index.html" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;font-size:13px;font-weight:600;text-decoration:none;">← В главное меню</a>
-    <div id="headerCounter" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;">Модуль 16 • Смена: 18 клиентов</div>
+    <div id="topCounter" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(37,99,235,0.16);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:12.5px;font-weight:700;white-space:nowrap;" id="headerCounter">Модуль 16 • Смена: 18 клиентов</div>
   </div>
   <div class="progress-bar-wrap">
     <div class="progress-bar-fill" id="progressBar"></div>

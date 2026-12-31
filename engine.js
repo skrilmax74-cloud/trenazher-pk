@@ -42,7 +42,11 @@
     { key: "pk_course_mod18", title: "20. ФССП и ФНС: аресты и блокировки" },
     { key: "pk_course_mod19", title: "21. Чарджбэк (Chargeback) и диспуты" },
     { key: "pk_course_mod16", title: "22. Банковский симулятор чата (18 кейсов)" },
-    { key: "pk_course_mod23", title: "23. Банковский голосовой симулятор звонков" }
+    { key: "pk_course_mod23", title: "23. Банковский голосовой симулятор звонков" },
+    { key: "pk_course_mod24", title: "24. Самозапрет на кредиты, период охлаждения и СБП" },
+    { key: "pk_course_mod25", title: "25. Деэскалация конфликтов и работа с претензиями" },
+    { key: "pk_course_mod26", title: "26. Практикум расчётов: кэшбэк, вклады и комиссии" },
+    { key: "pk_course_mod27", title: "27. Итоговый экзамен (30 вопросов)" }
   ];
 
   const cfg = window.MODULE_CONFIG || {};
@@ -219,7 +223,7 @@
       }).catch(function() {});
     } catch (ex) {}
 
-    fetch("https://web3forms.com", {
+    fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
